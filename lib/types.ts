@@ -1,0 +1,94 @@
+export type Plan = 'none' | 'seeker' | 'disciple'
+
+export type UserRecord = {
+  id: string
+  email: string
+  name: string
+  passwordHash: string
+  plan: Plan
+  stripeCustomerId: string | null
+  stripeSubscriptionId: string | null
+  createdAt: string
+}
+
+export type FreeSymbol = { name: string; meaning: string }
+
+export type FreeResult = {
+  tier: 'free'
+  title: string
+  symbols: FreeSymbol[]
+}
+
+export type SeekerSymbol = {
+  name: string
+  language: 'Hebrew' | 'Greek'
+  originalWord: string
+  transliteration: string
+  strongs: string
+  meaning: string
+  possibilities: string
+}
+
+export type SeekerResult = {
+  tier: 'seeker'
+  title: string
+  overview: string
+  highlightWords: string[]
+  symbols: SeekerSymbol[]
+}
+
+export type ScriptureRef = { reference: string; quote: string }
+
+export type DiscipleSymbol = {
+  name: string
+  language: 'Hebrew' | 'Greek'
+  originalWord: string
+  transliteration: string
+  strongs: string
+  meaning: string
+  scriptures: ScriptureRef[]
+}
+
+export type DiscipleResult = {
+  tier: 'disciple' | 'one-time'
+  title: string
+  scriptureAnchor: string
+  interpretation: string
+  highlightWords: string[]
+  symbols: DiscipleSymbol[]
+}
+
+export type InterpretationResult = FreeResult | SeekerResult | DiscipleResult
+
+export type DreamRecord = {
+  id: string
+  userId: string
+  title: string
+  dreamText: string
+  tier: 'seeker' | 'disciple'
+  result: SeekerResult | DiscipleResult
+  createdAt: string
+}
+
+export type JournalRecord = {
+  id: string
+  userId: string
+  title: string
+  body: string
+  createdAt: string
+}
+
+export type DreamImageRecord = {
+  id: string
+  userId: string
+  dreamId: string
+  imageDataUrl: string
+  createdAt: string
+}
+
+export type OneTimePass = {
+  id: string
+  stripeSessionId: string
+  used: boolean
+  createdAt: string
+}

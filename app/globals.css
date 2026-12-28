@@ -35,7 +35,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-serif antialiased;
+    @apply bg-background text-foreground antialiased;
     line-height: 1.6;
     overflow-x: hidden;
   }
@@ -44,4 +44,11 @@
     background: var(--gold);
     color: var(--gold-foreground);
   }
+}
+
+.home-shell {
+  min-height: 100vh;
+  font-family: var(--font-cormorant), ui-serif, Georgia, 'Times New Roman', serif;
+  background: var(--background);
+  color: var(--foreground);
 }

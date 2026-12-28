@@ -1,0 +1,52 @@
+import bcrypt from 'bcryptjs'
+import { getCurrentUser } from '@/lib/session'
+import { deleteUser, listDreams, listJournal, updateUser } from '@/lib/store'
+
+export async function POST(req: Request) {
+  const user = await getCurrentUser()
+  if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
+
+  let body: { action?: string; name?: string; currentPassword?: string; newPassword?: string }
+  try {
+    body = await req.json()
+  } catch {
+    return Response.json({ error: 'Invalid request.' }, { status: 400 })
+  }
+
+  if (body.action === 'profile') {
+    await updateUser(user.id, { name: body.name?.trim() ?? '' })
+    return Response.json({ ok: true })
+  }
+
+  if (body.action === 'password') {
+    const current = body.currentPassword ?? ''
+    const next = body.newPassword ?? ''
+    if (next.length < 8) {
+      return Response.json({ error: 'Please choose a password of at least 8 characters.' }, { status: 400 })
+    }
+    const ok = await bcrypt.compare(current, user.passwordHash)
+    if (!ok) return Response.json({ error: 'The current password is not correct.' }, { status: 400 })
+    await updateUser(user.id, { passwordHash: await bcrypt.hash(next, 10) })
+    return Response.json({ ok: true })
+  }
+
+  if (body.action === 'delete') {
+    await deleteUser(user.id)
+    return Response.json({ ok: true })
+  }
+
+  return Response.json({ error: 'Unknown action.' }, { status: 400 })
+}
+
+export async function GET() {
+  const user = await getCurrentUser()
+  if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
+  const [dreams, journal] = await Promise.all([listDreams(user.id), listJournal(user.id)])
+  return Response.json({
+    email: user.email,
+    name: user.name,
+    plan: user.plan,
+    dreams,
+    journal,
+  })
+}

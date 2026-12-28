@@ -1,4 +1,5 @@
 import './globals.css'
+import './owner.css'
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond } from 'next/font/google'
 
