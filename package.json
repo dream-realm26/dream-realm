@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^4.0.145",
     "@ai-sdk/react": "^4.0.217",
     "ai": "^7.1.21",
     "next": "^14.2.5",

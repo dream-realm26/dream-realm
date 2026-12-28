@@ -1,3 +1,4 @@
+import { openai } from '@ai-sdk/openai'
 import { createUIMessageStreamResponse, streamText, toUIMessageStream } from 'ai'
 
 export const maxDuration = 60
@@ -25,6 +26,11 @@ Rules:
 - Keep the whole response under 450 words.`
 
 export async function POST(req: Request) {
+  if (!process.env.OPENAI_API_KEY) {
+    console.error('OPENAI_API_KEY is not set')
+    return Response.json({ error: 'The interpreter is not configured yet.' }, { status: 503 })
+  }
+
   let prompt: unknown
   try {
     ;({ prompt } = await req.json())
@@ -44,7 +50,7 @@ export async function POST(req: Request) {
   }
 
   const result = streamText({
-    model: 'anthropic/claude-sonnet-5.6',
+    model: openai('gpt-5.5'),
     instructions: INSTRUCTIONS,
     prompt: prompt.trim(),
     maxOutputTokens: 1200,
