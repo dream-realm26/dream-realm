@@ -1,52 +1,23 @@
+import Link from 'next/link'
+
 export default function Home() {
   return (
-    <main style={{
-      minHeight: '100vh',
-      background: '#0a0a0a',
-      color: '#f5f5f0',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      textAlign: 'center',
-      padding: '2rem'
-    }}>
-      <h1 style={{
-        fontSize: '4.5rem',
-        fontWeight: 400,
-        letterSpacing: '0.05em',
-        marginBottom: '1rem',
-        textShadow: '0 0 40px rgba(255, 255, 240, 0.3)'
-      }}>
-        Dream Realm
-      </h1>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-10 p-8 text-center">
+      <div className="flex flex-col items-center gap-4">
+        <h1 className="font-serif text-6xl font-normal tracking-wide text-balance [text-shadow:var(--shadow-glow)] md:text-7xl">
+          Dream Realm
+        </h1>
+        <p className="max-w-md font-serif text-xl italic leading-relaxed text-muted-foreground text-pretty md:text-2xl">
+          An AI-Powered Biblical Dream Interpretation Platform.
+        </p>
+      </div>
 
-      <p style={{
-        fontSize: '1.25rem',
-        fontStyle: 'italic',
-        color: '#d4d4c8',
-        marginBottom: '2.5rem',
-        maxWidth: '500px'
-      }}>
-        An AI-Powered Biblical Dream Interpretation Platform.
-      </p>
-
-      <a
+      <Link
         href="/interpret"
-        style={{
-          display: 'inline-block',
-          border: '1px solid #c9b896',
-          color: '#c9b896',
-          padding: '0.9rem 2rem',
-          fontSize: '0.85rem',
-          letterSpacing: '0.15em',
-          textDecoration: 'none',
-          textTransform: 'uppercase',
-          transition: 'all 0.3s ease'
-        }}
+        className="inline-block border border-gold px-8 py-3.5 text-sm uppercase tracking-[0.15em] text-gold transition-colors duration-300 hover:bg-gold hover:text-gold-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
       >
         Enter Your Dream Realm
-      </a>
+      </Link>
     </main>
-  );
+  )
 }
