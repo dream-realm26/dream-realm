@@ -6,13 +6,16 @@ import { InterpretationView } from './interpretation-view'
 
 const MAX_LENGTH = 4000
 
+const FRIENDLY_ERROR =
+  'The interpretation could not be completed just now. Please try again in a moment.'
+
 export function DreamInterpreter({ initialDream = '' }: { initialDream?: string }) {
   const { completion, complete, input, handleInputChange, isLoading, error, stop } =
     useCompletion({ api: '/api/interpret', initialInput: initialDream })
 
   const canSubmit = input.trim().length > 0 && !isLoading
 
-  // Dreams submitted from the homepage search bar start interpreting right away.
+  // If a dream arrives in the query string, start interpreting after mount.
   // Deferring to a timer (cleared on unmount) lets React's development
   // mount/unmount/remount cycle settle, so exactly one request streams into the mounted hook.
   const autoStarted = useRef(false)
@@ -52,17 +55,17 @@ export function DreamInterpreter({ initialDream = '' }: { initialDream?: string 
           rows={7}
           required
           placeholder="I was standing by a river at dusk when a white dove landed on my shoulder..."
-          className="w-full resize-y rounded-xl border border-gold/40 bg-surface p-5 text-base leading-relaxed text-foreground shadow-[var(--shadow-panel)] placeholder:text-subtle focus:border-gold focus:outline-none"
+          className="w-full resize-y border border-gold/50 bg-surface p-4 font-serif text-lg leading-relaxed text-foreground placeholder:text-subtle focus:border-gold focus:outline-none sm:p-5"
         />
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-xs text-muted-foreground" aria-live="polite">
+        <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-center font-serif text-sm tracking-wide text-muted-foreground sm:text-left" aria-live="polite">
             {input.length} / {MAX_LENGTH}
           </span>
           {isLoading ? (
             <button
               type="button"
               onClick={stop}
-              className="rounded-md border border-border px-7 py-3 text-[0.95rem] text-muted-foreground transition-colors hover:border-gold hover:text-gold"
+              className="border border-gold/60 px-6 py-3 font-serif text-[0.7rem] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-gold hover:text-gold sm:text-sm"
             >
               Stop
             </button>
@@ -70,17 +73,20 @@ export function DreamInterpreter({ initialDream = '' }: { initialDream?: string 
             <button
               type="submit"
               disabled={!canSubmit}
-              className="rounded-md bg-gold px-7 py-3 text-[0.95rem] font-semibold text-gold-foreground transition-colors hover:bg-gold-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-gold"
+              className="border border-gold px-6 py-3 font-serif text-[0.7rem] uppercase tracking-[0.16em] text-gold transition-colors duration-300 hover:bg-gold hover:text-gold-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-gold sm:px-8 sm:text-sm sm:tracking-[0.18em]"
             >
-              Interpret My Dream <span aria-hidden="true">&rsaquo;</span>
+              Interpret
             </button>
           )}
         </div>
       </form>
 
       {error && (
-        <p role="alert" className="rounded-md border border-destructive/40 p-4 text-sm leading-relaxed text-destructive">
-          The interpretation could not be completed. Please try again in a moment.
+        <p
+          role="alert"
+          className="border border-gold/35 bg-surface px-4 py-4 text-center font-serif text-base leading-relaxed text-muted-foreground"
+        >
+          {FRIENDLY_ERROR}
         </p>
       )}
 

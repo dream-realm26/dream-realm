@@ -6,37 +6,36 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-subtle: var(--subtle);
   --color-surface: var(--surface);
-  --color-card: var(--card);
   --color-border: var(--border);
   --color-gold: var(--gold);
-  --color-gold-light: var(--gold-light);
   --color-gold-foreground: var(--gold-foreground);
   --color-destructive: var(--destructive);
 
-  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, 'Times New Roman', serif;
 
-  --shadow-glow: 0 0 40px rgba(212, 175, 55, 0.25);
-  --shadow-panel: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 22px rgba(255, 240, 214, 0.42), 0 0 56px rgba(255, 220, 170, 0.2);
 }
 
 :root {
-  --background: #0a0e1a;
-  --foreground: #f5f0e6;
-  --muted-foreground: #c9c2b0;
-  --subtle: #8a8070;
-  --surface: rgba(8, 14, 28, 0.9);
-  --card: rgba(10, 16, 32, 0.85);
-  --border: rgba(212, 175, 55, 0.35);
-  --gold: #d4af37;
-  --gold-light: #f0d78c;
-  --gold-foreground: #050810;
-  --destructive: #e07a6a;
+  --background: #06080e;
+  --foreground: #f6f0e4;
+  --muted-foreground: #d8d0c2;
+  --subtle: #9a9184;
+  --surface: #0c1018;
+  --border: rgba(201, 184, 150, 0.45);
+  --gold: #c9b896;
+  --gold-foreground: #07090f;
+  --destructive: #e0a090;
 }
 
 @layer base {
+  html,
   body {
-    /* No body background: it would paint over the fixed .sky and .stars layers. */
-    @apply text-foreground font-serif antialiased;
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-serif antialiased;
     line-height: 1.6;
     overflow-x: hidden;
   }
@@ -45,41 +44,4 @@
     background: var(--gold);
     color: var(--gold-foreground);
   }
-}
-
-/* Night sky behind every page, carried over from the original Dream Realm design. */
-.sky {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background:
-    radial-gradient(ellipse at 20% 80%, rgba(20, 40, 80, 0.6) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 70%, rgba(30, 50, 90, 0.5) 0%, transparent 50%),
-    linear-gradient(180deg, #050a18 0%, #0c1428 40%, #152040 70%, #0a1020 100%);
-}
-
-.stars {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.8;
-  background-image:
-    radial-gradient(1px 1px at 10% 20%, #fff, transparent),
-    radial-gradient(1px 1px at 20% 40%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 30% 10%, #ffd78c, transparent),
-    radial-gradient(1px 1px at 40% 30%, #fff, transparent),
-    radial-gradient(1px 1px at 50% 15%, #fff, transparent),
-    radial-gradient(2px 2px at 60% 25%, #ffd78c, transparent),
-    radial-gradient(1px 1px at 70% 35%, #fff, transparent),
-    radial-gradient(1px 1px at 80% 20%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 90% 40%, #fff, transparent),
-    radial-gradient(1px 1px at 15% 60%, #fff, transparent),
-    radial-gradient(1px 1px at 25% 70%, #fff, transparent),
-    radial-gradient(1px 1px at 35% 55%, #fff, transparent),
-    radial-gradient(1px 1px at 45% 75%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 55% 65%, #ffd78c, transparent),
-    radial-gradient(1px 1px at 65% 80%, #fff, transparent),
-    radial-gradient(1px 1px at 75% 55%, #fff, transparent),
-    radial-gradient(1px 1px at 85% 70%, #fff, transparent),
-    radial-gradient(1px 1px at 95% 60%, #fff, transparent);
 }

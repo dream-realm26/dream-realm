@@ -4,6 +4,9 @@ export const maxDuration = 60
 
 const MAX_DREAM_LENGTH = 4000
 
+const FRIENDLY_ERROR =
+  'The interpretation could not be completed just now. Please try again in a moment.'
+
 // Free-tier default for testing. Set AI_MODEL (e.g. "anthropic/claude-sonnet-5.6") to switch models.
 const MODEL = process.env.AI_MODEL || 'openai/gpt-5-mini'
 
@@ -46,16 +49,23 @@ export async function POST(req: Request) {
     )
   }
 
-  const result = streamText({
-    model: MODEL,
-    instructions: INSTRUCTIONS,
-    prompt: prompt.trim(),
-    // Reasoning models (like gpt-5-mini) spend part of this budget thinking before they write.
-    maxOutputTokens: 4000,
-    abortSignal: req.signal,
-  })
+  try {
+    const result = streamText({
+      model: MODEL,
+      instructions: INSTRUCTIONS,
+      prompt: prompt.trim(),
+      // Reasoning models (like gpt-5-mini) spend part of this budget thinking before they write.
+      maxOutputTokens: 4000,
+      abortSignal: req.signal,
+    })
 
-  return createUIMessageStreamResponse({
-    stream: toUIMessageStream({ stream: result.stream }),
-  })
+    return createUIMessageStreamResponse({
+      stream: toUIMessageStream({
+        stream: result.stream,
+        onError: () => FRIENDLY_ERROR,
+      }),
+    })
+  } catch {
+    return Response.json({ error: FRIENDLY_ERROR }, { status: 503 })
+  }
 }

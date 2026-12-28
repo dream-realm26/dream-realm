@@ -42,10 +42,10 @@ export function InterpretationView({ text, isStreaming }: { text: string; isStre
     <section
       aria-label="Dream interpretation"
       aria-busy={isStreaming}
-      className="flex flex-col gap-5 border-t border-border pt-10"
+      className="flex flex-col gap-5 border-t border-gold/30 pt-10"
     >
       {blocks.length === 0 && (
-        <p className="font-serif text-lg italic text-muted-foreground animate-pulse">
+        <p className="text-center font-serif text-lg italic text-muted-foreground animate-pulse">
           Seeking understanding...
         </p>
       )}
@@ -65,7 +65,7 @@ export function InterpretationView({ text, isStreaming }: { text: string; isStre
           return (
             <ul key={i} className="flex flex-col gap-3">
               {block.items.map((item, j) => (
-                <li key={j} className="border-l border-border pl-4 leading-relaxed text-foreground/90">
+                <li key={j} className="border-l border-gold/40 pl-4 font-serif text-lg leading-relaxed text-foreground/90">
                   <ListItem text={item} />
                 </li>
               ))}

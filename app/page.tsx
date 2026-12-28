@@ -1,29 +1,22 @@
-import { FeatureCards } from '@/components/home/feature-cards'
-import { HeroDreamForm } from '@/components/home/hero-dream-form'
+import Link from 'next/link'
 
 export default function Home() {
   return (
-    <main className="flex flex-col gap-12 pb-12">
-      <section className="flex flex-col items-center gap-3 px-6 pt-10 text-center md:pt-12">
-        <h1 className="text-5xl font-medium tracking-wide text-gold text-balance md:text-7xl">
-          Biblical Dream Interpretation
-        </h1>
-        <p className="mb-6 text-lg text-muted-foreground text-pretty">
-          Hebrew &amp; Greek word-based insights grounded in Scripture
-        </p>
-        <HeroDreamForm />
-      </section>
+    <main className="flex min-h-screen flex-col items-center justify-center px-5 py-16 text-center sm:px-8">
+      <h1 className="max-w-full font-serif text-[clamp(2.4rem,10vw,5.15rem)] font-normal leading-[1.05] tracking-[0.03em] text-foreground [text-shadow:var(--shadow-glow)]">
+        Dream Realm
+      </h1>
 
-      <FeatureCards />
+      <p className="mt-2 max-w-[22rem] font-serif text-[clamp(0.95rem,3.2vw,1.2rem)] italic leading-relaxed text-muted-foreground sm:mt-3 sm:max-w-xl">
+        An AI-Powered Biblical Dream Interpretation Platform.
+      </p>
 
-      <section id="about" className="mx-auto flex max-w-3xl flex-col gap-2 px-6 text-center">
-        <h2 className="text-lg text-gold">Disclaimer</h2>
-        <p className="leading-relaxed text-muted-foreground text-pretty">
-          Be in continual prayer about the dream before taking action. The purpose of this website
-          is to give biblical references using AI for interpretation. Test everything against
-          Scripture.
-        </p>
-      </section>
+      <Link
+        href="/interpret"
+        className="mt-7 inline-block max-w-full border border-gold px-5 py-2.5 font-serif text-[0.68rem] uppercase tracking-[0.16em] text-gold transition-colors duration-300 hover:bg-gold hover:text-gold-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:mt-8 sm:px-7 sm:py-3 sm:text-[0.8rem] sm:tracking-[0.18em]"
+      >
+        Enter Your Dream Realm
+      </Link>
     </main>
   )
 }
