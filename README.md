@@ -1,2 +1,6 @@
-# dream-realm
-Biblical dream interpretation website built with Next.js.
+# Dream Realm
+
+Biblical dream interpretation platform.
+
+## Deploy
+Import this repo into Vercel and set Framework Preset to Next.js.
