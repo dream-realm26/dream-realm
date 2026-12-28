@@ -32,7 +32,7 @@ export default function Home() {
       </p>
 
       <a
-        href="#interpret"
+        href="/interpret"
         style={{
           display: 'inline-block',
           border: '1px solid #c9b896',
