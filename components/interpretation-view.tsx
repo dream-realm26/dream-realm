@@ -23,13 +23,14 @@ function parseInterpretation(text: string): Block[] {
 }
 
 function ListItem({ text }: { text: string }) {
-  const colon = text.indexOf(':')
+  // Split on ": " so verse references like "Genesis 28:10-22" stay intact.
+  const colon = text.search(/:\s/)
   if (colon <= 0 || colon > 60) return <>{text}</>
   return (
     <>
       <span className="font-serif text-lg text-gold">{text.slice(0, colon)}</span>
       <span className="text-muted-foreground">{' — '}</span>
-      {text.slice(colon + 1).trim()}
+      {text.slice(colon + 2).trim()}
     </>
   )
 }
