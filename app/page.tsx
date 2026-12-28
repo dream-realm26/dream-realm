@@ -1,23 +1,29 @@
-import Link from 'next/link'
+import { FeatureCards } from '@/components/home/feature-cards'
+import { HeroDreamForm } from '@/components/home/hero-dream-form'
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-10 p-8 text-center">
-      <div className="flex flex-col items-center gap-4">
-        <h1 className="font-serif text-6xl font-normal tracking-wide text-balance [text-shadow:var(--shadow-glow)] md:text-7xl">
-          Dream Realm
+    <main className="flex flex-col gap-12 pb-12">
+      <section className="flex flex-col items-center gap-3 px-6 pt-10 text-center md:pt-12">
+        <h1 className="text-5xl font-medium tracking-wide text-gold text-balance md:text-7xl">
+          Biblical Dream Interpretation
         </h1>
-        <p className="max-w-md font-serif text-xl italic leading-relaxed text-muted-foreground text-pretty md:text-2xl">
-          An AI-Powered Biblical Dream Interpretation Platform.
+        <p className="mb-6 text-lg text-muted-foreground text-pretty">
+          Hebrew &amp; Greek word-based insights grounded in Scripture
         </p>
-      </div>
+        <HeroDreamForm />
+      </section>
 
-      <Link
-        href="/interpret"
-        className="inline-block border border-gold px-8 py-3.5 text-sm uppercase tracking-[0.15em] text-gold transition-colors duration-300 hover:bg-gold hover:text-gold-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
-      >
-        Enter Your Dream Realm
-      </Link>
+      <FeatureCards />
+
+      <section id="about" className="mx-auto flex max-w-3xl flex-col gap-2 px-6 text-center">
+        <h2 className="text-lg text-gold">Disclaimer</h2>
+        <p className="leading-relaxed text-muted-foreground text-pretty">
+          Be in continual prayer about the dream before taking action. The purpose of this website
+          is to give biblical references using AI for interpretation. Test everything against
+          Scripture.
+        </p>
+      </section>
     </main>
   )
 }
