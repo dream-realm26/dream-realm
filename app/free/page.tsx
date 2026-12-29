@@ -1,6 +1,8 @@
 import { DreamForm } from '@/components/owner/DreamForm'
 import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
 
+export const dynamic = 'force-dynamic'
+
 export default function FreePage() {
   return (
     <div className="owner-page">

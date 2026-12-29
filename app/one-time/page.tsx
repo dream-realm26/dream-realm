@@ -4,6 +4,8 @@ import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
 import { getOneTimePassBySession } from '@/lib/store'
 import { hasStripe } from '@/lib/stripe'
 
+export const dynamic = 'force-dynamic'
+
 export default async function OneTimePage() {
   const sessionId = cookies().get('dream_realm_onetime')?.value
   const pass = sessionId ? await getOneTimePassBySession(sessionId) : null

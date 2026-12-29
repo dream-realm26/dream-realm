@@ -38,10 +38,16 @@
   opacity: 0.8;
 }
 
+.owner-header nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem 1.25rem;
+}
 .owner-header nav a {
   color: #f5f0e6;
   text-decoration: none;
-  margin-left: 1.5rem;
   font-size: 0.95rem;
 }
 .owner-header nav a:hover { color: #ffd78c; }
@@ -593,11 +599,14 @@
   .sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(255, 215, 140, 0.15); }
   .sidebar-main { padding: 1.5rem 1.1rem; }
   .owner-header { padding: 1rem; flex-wrap: wrap; gap: 0.6rem; }
+  .owner-header nav { margin-left: auto; }
   .free-symbols { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .plans { grid-template-columns: 1fr; }
   .search-row { flex-direction: column; }
+  .owner-header nav { gap: 0.25rem 0.85rem; }
+  .owner-header nav a { font-size: 0.85rem; }
 }
 
 button.nav-item.sign-out {
