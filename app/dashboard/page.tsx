@@ -48,7 +48,7 @@ export default async function DashboardPage({
           <div className="card" style={{ gridColumn: '1 / -1', textAlign: 'left' }}>
             <div className="label" style={{ marginBottom: '0.4rem' }}>Verse of the Day</div>
             <div style={{ fontSize: '0.95rem', lineHeight: 1.5 }}>{verse.text}</div>
-            <div style={{ fontSize: '0.8rem', color: '#c9b896', marginTop: '0.3rem' }}>{verse.ref}</div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--gold)', marginTop: '0.3rem' }}>{verse.ref}</div>
           </div>
         </div>
         <div className="dash-section-title">RECENT DREAMS</div>
