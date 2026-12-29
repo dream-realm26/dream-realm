@@ -310,7 +310,7 @@ export async function interpretDisciple(
 Return a Disciple reading:
 - title: a short name for the dream
 - scriptureAnchor: one real verse reference such as Proverbs 25:2
-- interpretation: two short paragraphs of tentative reflection on possible meanings. You may emphasize one sentence. Do not include advice, action steps, or instructions.
+- interpretation: two short paragraphs of tentative reflection on possible meanings. Hedge every symbolic meaning. Do not include advice, action steps, instructions, or meta-instructions such as "Emphasize this".
 - highlightWords: 1 to 12 symbol words as they appear in the dream text
 - symbols: 3 to 6 original-language cards, each with word, transliteration, Strong's number, possible meaning, and 2 or 3 related scriptures with short accurate quotes.`,
     prompt: dream,

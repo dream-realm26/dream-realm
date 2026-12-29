@@ -20,23 +20,105 @@ export const PREFERRED_TENTATIVE_PHRASES = [
 ]
 
 /**
- * Directive or counseling phrases the interpreter must not use.
- * Add a new banned phrase here if a reading starts sounding like advice.
+ * Commands and directives aimed at the reader.
+ * "don't" and "do not" are banned when they tell the reader what to do.
  */
-export const BANNED_DIRECTIVE_PHRASES = [
+export const BANNED_COMMAND_PHRASES = [
   'be open to',
   'consider',
   'you should',
   'you are being positioned to',
   'embrace',
   'step into',
-  'you are called to',
-  'this is your calling',
-  'your destiny',
   'take this step',
   'you need to',
   'you must',
+  'emphasize this',
+  'steward',
+  'make sure',
+  'be sure to',
+  'try to',
+  'remember to',
+  "it's time to",
+  "don't",
+  'do not',
+  'lean into',
 ]
+
+/**
+ * Speaking for God, or declaring calling, destiny, or a coming season.
+ */
+export const BANNED_CALLING_PHRASES = [
+  'you are called to',
+  'this is your calling',
+  'your destiny',
+  'a call to',
+  'God is telling you',
+  'God wants you to',
+  'you are chosen',
+  'you are anointed',
+  'your purpose is',
+  'this means you will',
+  'a season of',
+]
+
+/**
+ * Wording that states a meaning as fact.
+ */
+export const BANNED_CERTAINTY_PHRASES = [
+  'underscores authority',
+  'a new measure of responsibility',
+  'this means',
+  'this is a sign that',
+  'this clearly means',
+  'definitely',
+  'certainly',
+  'without a doubt',
+  'this confirms',
+  'this reveals that',
+  'underscores',
+  'signifies',
+]
+
+/**
+ * Counseling or therapy language.
+ * The approved prayer and biblical-counsel line below is still allowed.
+ */
+export const BANNED_COUNSELING_PHRASES = [
+  'I encourage you',
+  'I recommend',
+  'my advice',
+  'healing journey',
+  'process your emotions',
+  'set boundaries',
+  'seek therapy',
+  'professional help',
+]
+
+/**
+ * All banned phrases, grouped above by category.
+ * Add a new phrase to the matching category list.
+ */
+export const BANNED_DIRECTIVE_PHRASES = [
+  ...BANNED_COMMAND_PHRASES,
+  ...BANNED_CALLING_PHRASES,
+  ...BANNED_CERTAINTY_PHRASES,
+  ...BANNED_COUNSELING_PHRASES,
+]
+
+/**
+ * Close variants of banned phrases. These are also forbidden,
+ * even when the exact list item above does not appear.
+ */
+export const BANNED_PHRASE_VARIANTS = [
+  'stewardship',
+  'steward what',
+  'emphasize',
+  'Emphasize this',
+]
+
+/** Kept for the schema test and any older imports. */
+export const OVERLY_CERTAIN_PHRASES = BANNED_CERTAINTY_PHRASES
 
 /** Roles the interpreter must not take. */
 export const FORBIDDEN_ROLES = [
@@ -48,7 +130,7 @@ export const FORBIDDEN_ROLES = [
 
 /**
  * Where guidance would normally appear, use this gentle encouragement
- * instead of advice. Keep it tentative.
+ * instead of advice. Keep it tentative. This line is allowed.
  */
 export const PRAYER_AND_COUNSEL_ENCOURAGEMENT =
   'The person may pray about this and seek biblical and spiritual counsel, for example from Scripture, a pastor, or trusted spiritual mentors, for their own discernment.'
@@ -56,13 +138,13 @@ export const PRAYER_AND_COUNSEL_ENCOURAGEMENT =
 /** Short field descriptions used by the structured reading schemas. */
 export const INTERPRETATION_FIELD_DESCRIPTIONS = {
   meaning:
-    'A short possible symbolic meaning, framed tentatively. Not advice or an instruction.',
+    'A short possible symbolic meaning, always hedged with tentative language. Never stated as fact. Not advice or an instruction.',
   overview:
-    'One paragraph of possible biblical meanings, framed tentatively for reflection. Not advice, guidance, or action steps.',
+    'One paragraph of possible biblical meanings, framed tentatively for reflection. Never stated as fact. Not advice, guidance, or action steps.',
   possibilities:
-    'Short possible meanings, framed tentatively. Not advice or instructions.',
+    'Short possible meanings, always hedged with tentative language. Never stated as fact. Not advice or instructions.',
   interpretation:
-    'Two short paragraphs of tentative reflection on possible meanings. Reflections and prayer prompts only. Not advice, counseling, or action steps.',
+    'Two short paragraphs of tentative reflection on possible meanings. Every symbolic meaning must be hedged. Reflections and prayer prompts only. Not advice, counseling, action steps, or meta-instructions.',
 }
 
 function quotedList(items: string[]): string {
@@ -86,8 +168,16 @@ Do not act as a ${joinWithOr(FORBIDDEN_ROLES)}.
 Do not tell the person what to do, feel, become, or how to act.
 Do not make declarations about the person's calling, destiny, or future.
 Use tentative, possibility language throughout, such as: ${quotedList(PREFERRED_TENTATIVE_PHRASES)}.
-Do not use imperatives or coaching phrases such as: ${quotedList(BANNED_DIRECTIVE_PHRASES)}.
+Do not use commands aimed at the reader, such as: ${quotedList(BANNED_COMMAND_PHRASES)}.
+"don't" and "do not" are banned when they are aimed at the reader.
+Do not speak for God or declare calling, destiny, or a coming season, such as: ${quotedList(BANNED_CALLING_PHRASES)}.
+Never state a symbolic meaning as fact. Every symbolic meaning must be hedged with tentative language.
+Do not use overly certain phrasing such as: ${quotedList(BANNED_CERTAINTY_PHRASES)}.
+Do not use counseling or therapy language such as: ${quotedList(BANNED_COUNSELING_PHRASES)}.
+Banned variants are also forbidden, including: ${quotedList(BANNED_PHRASE_VARIANTS)}.
+Do not output meta-instructions or labels such as "Emphasize this" or "emphasize this".
 Keep Scripture references and symbolic meanings, but frame every meaning as a possible reading.
 Where guidance would naturally appear, do not give it. Instead: ${PRAYER_AND_COUNSEL_ENCOURAGEMENT}
-Before finalizing, rewrite any sentence that reads as a directive, recommendation, or counseling into tentative possibility language.`
+This prayer and biblical-counsel encouragement is allowed.
+Before finalizing, rewrite any sentence that reads as a directive, recommendation, counseling, unhedged certainty, or meta-instruction into tentative possibility language.`
 }
