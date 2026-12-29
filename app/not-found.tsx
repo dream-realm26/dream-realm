@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
+import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { getCurrentUser } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'

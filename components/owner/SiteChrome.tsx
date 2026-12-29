@@ -9,21 +9,6 @@ export function OwnerFooter() {
   )
 }
 
-export function OwnerHeader({ back = true }: { back?: boolean }) {
-  return (
-    <header className="owner-header">
-      <Link href="/page2" className="owner-logo">
-        Dream Realm<span>BIBLICAL DREAM INTERPRETATION</span>
-      </Link>
-      {back ? (
-        <nav>
-          <Link href="/page2">Back</Link>
-        </nav>
-      ) : null}
-    </header>
-  )
-}
-
 const NAV = [
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/dreams', label: 'My Dreams' },
