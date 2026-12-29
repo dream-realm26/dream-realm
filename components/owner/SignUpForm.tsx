@@ -48,6 +48,11 @@ export function SignUpForm() {
       <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       {error ? <p className="form-error">{error}</p> : null}
       <button className="gold-btn" type="submit">Create Account</button>
+      <p className="legal-agree">
+        By signing up you agree to the{' '}
+        <Link href="/terms">Terms of Service</Link> and{' '}
+        <Link href="/privacy">Privacy Policy</Link>.
+      </p>
       <p className="lead" style={{ marginTop: '1rem' }}>
         Already have an account? <Link href={signInLink} className="list-link">Sign in</Link>
       </p>

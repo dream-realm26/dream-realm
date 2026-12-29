@@ -33,6 +33,11 @@ export default async function Home() {
       >
         Enter Your Dream Realm
       </Link>
+      <footer className="home-footer">
+        <Link href="/privacy">Privacy Policy</Link>
+        {' · '}
+        <Link href="/terms">Terms of Service</Link>
+      </footer>
     </main>
   )
 }
