@@ -61,15 +61,35 @@ Use the test keys and test price IDs first. When you are ready for real payments
 
 ## 5. Add the AI Gateway
 
-Dream readings and Disciple Dream Images use the Vercel AI Gateway.
+Dream readings and Disciple Dream Images use the Vercel AI Gateway. The default text model is `openai/gpt-5-mini`. The site does not read `OPENAI_API_KEY`. Adding an OpenAI key alone will not turn interpretations on.
 
 1. In the Vercel project, open **AI Gateway** (or the AI settings for the project).
 2. Enable the gateway and add a payment card if Vercel asks for customer verification.
-3. If Vercel gives you a key, add it as `AI_GATEWAY_API_KEY`.
+3. If Vercel gives you a key, add it as `AI_GATEWAY_API_KEY`. On Vercel, the gateway can also authenticate with the project's OIDC token when that is enabled.
 
 Optional:
 - `AI_MODEL` — text model, default `openai/gpt-5-mini`
 - `AI_IMAGE_MODEL` — image model, default `openai/gpt-image-1`
+
+Keep `AI_GATEWAY_API_KEY` server-only. Do not add a `NEXT_PUBLIC_` version.
+
+Also set a spend budget in Vercel AI Gateway and leave auto top-up off. App limits reduce abuse, and the Gateway budget is the backstop if a key is misused.
+
+## 5b. Optional AI usage limits
+
+The site already applies these defaults. Change a value in Vercel only if you want a different cap. After saving, redeploy.
+
+| Name | Default | What it limits |
+| --- | --- | --- |
+| `LIMIT_DREAM_TEXT_MAX` | `4000` | Maximum dream length in characters |
+| `LIMIT_REQUEST_BODY_BYTES` | `20000` | Maximum AI request body size |
+| `LIMIT_INTERPRET_FREE_DAILY` | `3` | Free readings per IP address per UTC day |
+| `LIMIT_INTERPRET_SEEKER_MONTHLY` | `30` | Seeker readings per member per UTC month |
+| `LIMIT_INTERPRET_DISCIPLE_MONTHLY` | `60` | Disciple readings per member per UTC month |
+| `LIMIT_INTERPRET_ONETIME` | `1` | Readings included with one $20 purchase |
+| `LIMIT_IMAGE_MONTHLY` | `10` | Dream Images per Disciple member per UTC month |
+| `RATE_LIMIT_INTERPRET_PER_MINUTE` | `5` | Interpretation requests per user or IP per minute |
+| `RATE_LIMIT_IMAGE_PER_MINUTE` | `3` | Dream Image requests per member per minute |
 
 ## 6. Redeploy
 
@@ -91,6 +111,17 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway key, if your project needs one |
 | `AI_MODEL` | Optional text model name |
 | `AI_IMAGE_MODEL` | Optional image model name |
+| `LIMIT_DREAM_TEXT_MAX` | Optional. Default `4000` |
+| `LIMIT_REQUEST_BODY_BYTES` | Optional. Default `20000` |
+| `LIMIT_INTERPRET_FREE_DAILY` | Optional. Default `3` free readings per IP per UTC day |
+| `LIMIT_INTERPRET_SEEKER_MONTHLY` | Optional. Default `30` Seeker readings per member per UTC month |
+| `LIMIT_INTERPRET_DISCIPLE_MONTHLY` | Optional. Default `60` Disciple readings per member per UTC month |
+| `LIMIT_INTERPRET_ONETIME` | Optional. Default `1` reading per one-time purchase |
+| `LIMIT_IMAGE_MONTHLY` | Optional. Default `10` Dream Images per Disciple per UTC month |
+| `RATE_LIMIT_INTERPRET_PER_MINUTE` | Optional. Default `5` |
+| `RATE_LIMIT_IMAGE_PER_MINUTE` | Optional. Default `3` |
+
+`OPENAI_API_KEY` is not used.
 
 ## What each paid plan does
 
@@ -104,4 +135,4 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 - No `NEXTAUTH_SECRET`: sign-in pages say sign-in is not set up yet.
 - No Stripe secret or price IDs: paid buttons say payments are not set up yet.
 - No `DATABASE_URL`: the site still opens, but accounts are only kept in temporary memory and will disappear.
-- AI Gateway not verified: interpretation pages show a friendly error instead of crashing.
+- AI Gateway not verified, or no Gateway key/OIDC: interpretation pages say the interpreter is not configured yet.

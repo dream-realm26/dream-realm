@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { OwnerFooter, OwnerHeader } from './SiteChrome'
+import { OwnerHeader } from './OwnerHeader'
+import { OwnerFooter } from './SiteChrome'
 
 export function LegalPlaceholder({ children }: { children: string }) {
   return <span className="legal-placeholder">{children}</span>

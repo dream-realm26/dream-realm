@@ -1,11 +1,26 @@
-import { createDreamImage, FRIENDLY_AI_ERROR } from '@/lib/ai'
+import { createDreamImage, logAiError, publicAiError } from '@/lib/ai'
+import { aiMockEnabled, mockCreateDreamImage } from '@/lib/ai-mock'
 import { createId } from '@/lib/ids'
+import {
+  getAiLimits,
+  inFlightMessage,
+  monthlyImageLimitMessage,
+  rateLimitMessage,
+  utcMinuteKey,
+  utcMonthKey,
+} from '@/lib/limits'
+import { readJsonBody } from '@/lib/request'
 import { getCurrentUser } from '@/lib/session'
-import { countDreamImagesThisMonth, getDream, saveDreamImage } from '@/lib/store'
+import { countDreamImagesThisMonth, getDream, listDreamImages, saveDreamImage } from '@/lib/store'
+import {
+  acquireInflight,
+  ensureUsageFloor,
+  refundUsage,
+  releaseInflight,
+  reserveUsage,
+} from '@/lib/usage'
 
-export const maxDuration = 60
-
-const MONTHLY_LIMIT = 10
+export const maxDuration = 300
 
 export async function POST(req: Request) {
   const user = await getCurrentUser()
@@ -14,10 +29,10 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Dream Image is available on the Disciple Account.' }, { status: 403 })
   }
 
-  let dreamId: string
-  try {
-    ;({ dreamId } = await req.json())
-  } catch {
+  const parsed = await readJsonBody<{ dreamId?: unknown }>(req)
+  if (!parsed.ok) return parsed.response
+  const dreamId = typeof parsed.body.dreamId === 'string' ? parsed.body.dreamId.trim() : ''
+  if (!dreamId) {
     return Response.json({ error: 'Invalid request.' }, { status: 400 })
   }
 
@@ -26,22 +41,62 @@ export async function POST(req: Request) {
     return Response.json({ error: 'That Disciple reading could not be found.' }, { status: 404 })
   }
 
-  const used = await countDreamImagesThisMonth(user.id)
-  if (used >= MONTHLY_LIMIT) {
-    return Response.json({ error: 'You have used all 10 Dream Images for this month.', imagesLeft: 0 }, { status: 429 })
+  const limits = getAiLimits()
+  const subjectKey = `user:${user.id}`
+  const period = utcMonthKey()
+
+  const rate = await reserveUsage(subjectKey, 'rate_image', utcMinuteKey(), limits.rateImagePerMinute)
+  if (!rate.ok) {
+    return Response.json({ error: rateLimitMessage('dream image') }, { status: 429 })
+  }
+
+  const recent = (await listDreamImages(user.id, dream.id)).find((image) => {
+    return Date.now() - new Date(image.createdAt).getTime() < 30_000
+  })
+  if (recent) {
+    const used = await countDreamImagesThisMonth(user.id)
+    return Response.json({
+      imageDataUrl: recent.imageDataUrl,
+      imagesLeft: Math.max(0, limits.imageMonthly - used),
+    })
+  }
+
+  await ensureUsageFloor(subjectKey, 'image', period, await countDreamImagesThisMonth(user.id))
+
+  const lockKey = `image:${user.id}:${dream.id}`
+  const locked = await acquireInflight(lockKey)
+  if (!locked) {
+    return Response.json({ error: inFlightMessage() }, { status: 409 })
   }
 
   try {
-    const imageDataUrl = await createDreamImage(dream.dreamText)
-    await saveDreamImage({
-      id: createId('img_'),
-      userId: user.id,
-      dreamId: dream.id,
-      imageDataUrl,
-      createdAt: new Date().toISOString(),
-    })
-    return Response.json({ imageDataUrl, imagesLeft: MONTHLY_LIMIT - used - 1 })
-  } catch {
-    return Response.json({ error: FRIENDLY_AI_ERROR }, { status: 503 })
+    const usage = await reserveUsage(subjectKey, 'image', period, limits.imageMonthly)
+    if (!usage.ok) {
+      return Response.json(
+        { error: monthlyImageLimitMessage(limits.imageMonthly), imagesLeft: 0 },
+        { status: 429 },
+      )
+    }
+
+    try {
+      const imageDataUrl = aiMockEnabled() ? await mockCreateDreamImage() : await createDreamImage(dream.dreamText)
+      await saveDreamImage({
+        id: createId('img_'),
+        userId: user.id,
+        dreamId: dream.id,
+        imageDataUrl,
+        createdAt: new Date().toISOString(),
+      })
+      return Response.json({
+        imageDataUrl,
+        imagesLeft: Math.max(0, limits.imageMonthly - usage.count),
+      })
+    } catch (error) {
+      await refundUsage(subjectKey, 'image', period)
+      logAiError('dream-image', error)
+      return Response.json({ error: publicAiError(error) }, { status: 503 })
+    }
+  } finally {
+    await releaseInflight(lockKey)
   }
 }
