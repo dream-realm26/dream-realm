@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { getCurrentUser } from '@/lib/session'
 
-export async function OwnerHeader({ back = true }: { back?: boolean }) {
+export async function OwnerHeader({ back = true, logoHref = '/page2' }: { back?: boolean; logoHref?: string }) {
   const user = await getCurrentUser()
 
   return (
     <header className="owner-header">
-      <Link href="/page2" className="owner-logo">
+      <Link href={logoHref} className="owner-logo">
         Dream Realm<span>BIBLICAL DREAM INTERPRETATION</span>
       </Link>
       <nav>
