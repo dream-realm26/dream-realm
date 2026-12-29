@@ -1,4 +1,5 @@
-import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
+import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { Page2Plans } from '@/components/owner/Page2Plans'
 import { hasStripe } from '@/lib/stripe'
 

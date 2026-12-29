@@ -1,8 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { formatDate, highlightDream } from '@/lib/format'
-import { MemberSidebar } from '@/components/owner/SiteChrome'
 import type { DiscipleResult, DreamRecord, FreeResult, SeekerResult } from '@/lib/types'
 
 export function FreeResultView({
@@ -13,33 +13,28 @@ export function FreeResultView({
   result: FreeResult
 }) {
   return (
-    <div className="owner-page">
-      <header className="free-result-header">
-        <div className="free-result-logo">
-          Dream Realm<span>BIBLICAL DREAM INTERPRETATION</span>
-        </div>
-      </header>
-      <div className="free-result-wrap">
-        <div className="free-kicker">✦ FREE INTERPRETATION ✦</div>
-        <h1>{result.title}</h1>
-        <div className="free-section-title">YOUR DREAM</div>
-        <p className="dream-text-plain">{dream}</p>
-        <div className="free-section-title">KEY SYMBOLS</div>
-        <div className="free-symbols">
-          {result.symbols.map((symbol) => (
-            <div className="free-symbol" key={symbol.name}>
-              <strong>{symbol.name}</strong>
-              {symbol.meaning}
-            </div>
-          ))}
-        </div>
-        <div className="upgrade-note">
-          Free view gives a short overview and basic symbols. For Strong’s numbers, more possibilities, and saved history, see Seeker Access. For full Hebrew & Greek studies, see Disciple.
-        </div>
-        <p className="footer-note">
-          This free interpretation is not saved. Copy it if you wish to keep it. For study and reflection only.
-        </p>
+    <div className="free-result-wrap">
+      <div className="free-kicker">✦ FREE INTERPRETATION ✦</div>
+      <h1>{result.title}</h1>
+      <div className="free-section-title">YOUR DREAM</div>
+      <p className="dream-text-plain">{dream}</p>
+      <div className="free-section-title">KEY SYMBOLS</div>
+      <div className="free-symbols">
+        {result.symbols.map((symbol) => (
+          <div className="free-symbol" key={symbol.name}>
+            <strong>{symbol.name}</strong>
+            {symbol.meaning}
+          </div>
+        ))}
       </div>
+      <div className="upgrade-note">
+        Free view gives a short overview and basic symbols. For Strong’s numbers, more possibilities, and saved history, see{' '}
+        <Link href="/page2" className="list-link">Seeker Access</Link>. For full Hebrew & Greek studies, see{' '}
+        <Link href="/page2" className="list-link">Disciple</Link>.
+      </div>
+      <p className="footer-note">
+        This free interpretation is not saved. Copy it if you wish to keep it. For study and reflection only.
+      </p>
     </div>
   )
 }
@@ -184,7 +179,8 @@ export function DiscipleResultView({
       ) : null}
       {oneTime ? (
         <p className="footer-note">
-          Copy your report now if you want to keep it. It is not saved to an account. If you want to save reports on this website, sign up for the Disciple Account.
+          Copy your report now if you want to keep it. It is not saved to an account. If you want to save reports on this website,{' '}
+          <Link href="/sign-up" className="list-link">sign up for the Disciple Account</Link>.
         </p>
       ) : (
         <p className="footer-note">
@@ -201,21 +197,31 @@ export function StoredResultLoader({ kind }: { kind: 'free' | 'one-time' }) {
     result: FreeResult | DiscipleResult
     createdAt: string
   } | null>(null)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const raw = sessionStorage.getItem('dream-realm-result')
-    if (!raw) return
-    try {
-      setPayload(JSON.parse(raw))
-    } catch {
-      setPayload(null)
+    if (raw) {
+      try {
+        setPayload(JSON.parse(raw))
+      } catch {
+        setPayload(null)
+      }
     }
+    setReady(true)
   }, [])
 
+  if (!ready) return null
+
   if (!payload) {
+    const startHref = kind === 'free' ? '/free' : '/one-time'
     return (
-      <div className="owner-page">
+      <div className="owner-container">
         <p className="setup-note">No interpretation is ready to show. Please enter a dream first.</p>
+        <p className="result-empty-actions">
+          <Link href={startHref} className="list-link">Start a new interpretation</Link>
+          <Link href="/page2" className="list-link">View plans</Link>
+        </p>
       </div>
     )
   }
@@ -225,16 +231,13 @@ export function StoredResultLoader({ kind }: { kind: 'free' | 'one-time' }) {
   }
 
   return (
-    <div className="sidebar-shell">
-      <MemberSidebar active="/interpretations" />
-      <main className="sidebar-main">
-        <DiscipleResultView
-          dreamText={payload.dream}
-          result={payload.result as DiscipleResult}
-          createdAt={payload.createdAt}
-          oneTime
-        />
-      </main>
+    <div className="owner-container wide">
+      <DiscipleResultView
+        dreamText={payload.dream}
+        result={payload.result as DiscipleResult}
+        createdAt={payload.createdAt}
+        oneTime
+      />
     </div>
   )
 }

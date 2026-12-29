@@ -1,13 +1,19 @@
 import { redirect } from 'next/navigation'
 import { DreamForm } from '@/components/owner/DreamForm'
-import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
+import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { OwnerFooter } from '@/components/owner/SiteChrome'
+import { pathWithQuery, signInHref } from '@/lib/safe-next'
 import { getCurrentUser } from '@/lib/session'
 
 
 export const dynamic = 'force-dynamic'
-export default async function DisciplePage() {
+export default async function DisciplePage({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>
+}) {
   const user = await getCurrentUser()
-  if (!user) redirect('/sign-in?next=/disciple')
+  if (!user) redirect(signInHref(pathWithQuery('/disciple', searchParams)))
   if (user.plan !== 'disciple') redirect('/page2?upgrade=disciple')
 
   return (

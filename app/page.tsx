@@ -1,8 +1,24 @@
 import Link from 'next/link'
+import { getCurrentUser } from '@/lib/session'
 
-export default function Home() {
+export const dynamic = 'force-dynamic'
+
+export default async function Home() {
+  const user = await getCurrentUser()
+
   return (
-    <main className="home-shell flex min-h-screen flex-col items-center justify-center px-5 py-16 text-center sm:px-8">
+    <main className="home-shell relative flex min-h-screen flex-col items-center justify-center px-5 py-16 text-center sm:px-8">
+      <nav className="home-auth" aria-label="Account">
+        {user ? (
+          <Link href="/dashboard">Dashboard</Link>
+        ) : (
+          <>
+            <Link href="/sign-in">Sign In</Link>
+            <Link href="/sign-up">Sign Up</Link>
+          </>
+        )}
+      </nav>
+
       <h1 className="max-w-full font-serif text-[clamp(2.4rem,10vw,5.15rem)] font-normal leading-[1.05] tracking-[0.03em] text-foreground [text-shadow:var(--shadow-glow)]">
         Dream Realm
       </h1>
