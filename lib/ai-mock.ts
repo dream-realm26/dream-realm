@@ -21,7 +21,7 @@ export async function mockInterpretFree(dream: string): Promise<FreeResult> {
     title: 'Mock Free Reading',
     symbols: [
       { name: 'Water', meaning: 'Cleansing' },
-      { name: 'Light', meaning: dream.slice(0, 24) || 'Guidance' },
+      { name: 'Light', meaning: dream.slice(0, 24) || 'Possible guidance' },
     ],
   }
 }
@@ -50,7 +50,7 @@ export async function mockInterpretSeeker(): Promise<SeekerResult> {
         transliteration: 'phos',
         strongs: 'G5457',
         meaning: 'Light',
-        possibilities: 'Guidance.',
+        possibilities: 'Possible guidance.',
       },
     ],
   }

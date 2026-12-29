@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "test:limits": "node scripts/test-ai-limits.mjs",
-    "test:schema": "node --experimental-strip-types scripts/test-disciple-schema.ts"
+    "test:schema": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-disciple-schema.ts"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.217",
