@@ -21,7 +21,6 @@ export default async function SeekerPage({
       <OwnerHeader />
       <div className="owner-container seeker">
         <h1 className="page-title">Seeker Access</h1>
-        <div className="price">$16 / month</div>
         <p className="lead">Deeper look at symbols with Strong’s numbers and multiple biblical possibilities. Saved to your account.</p>
         <div className="input-disclaimer">
           <strong>Please note</strong>
