@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { SignOutButton } from './SignOutButton'
 
 export function OwnerFooter() {
   return (
@@ -49,6 +50,7 @@ export function MemberSidebar({ active }: { active: string }) {
           {item.label}
         </Link>
       ))}
+      <SignOutButton />
       <div className="sidebar-quote">
         “For God speaks in one way, and in two, though man does not perceive it.”
         <br />— Job 33:14

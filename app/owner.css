@@ -599,3 +599,16 @@
   .plans { grid-template-columns: 1fr; }
   .search-row { flex-direction: column; }
 }
+
+button.nav-item.sign-out {
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+button.nav-item.sign-out:hover {
+  background: rgba(255, 215, 140, 0.1);
+  color: #ffd78c;
+}
