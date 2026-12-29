@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { SignUpForm } from '@/components/owner/SignUpForm'
@@ -8,7 +9,9 @@ export default function SignUpPage() {
   return (
     <div className="owner-page">
       <OwnerHeader />
-      <SignUpForm />
+      <Suspense>
+        <SignUpForm />
+      </Suspense>
       <OwnerFooter />
     </div>
   )

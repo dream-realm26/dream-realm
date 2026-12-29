@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
+import { safeNextPath, signUpHref } from '@/lib/safe-next'
 
 export function SignInForm() {
   const router = useRouter()
@@ -20,7 +21,7 @@ export function SignInForm() {
       setError(result.error === 'Sign-in is not set up yet.' ? result.error : 'Email or password is not correct.')
       return
     }
-    router.push(params.get('next') || '/dashboard')
+    router.push(safeNextPath(params.get('next')))
   }
 
   return (
@@ -33,7 +34,7 @@ export function SignInForm() {
       {error ? <p className="form-error">{error}</p> : null}
       <button className="gold-btn" type="submit">Sign In</button>
       <p className="lead" style={{ marginTop: '1rem' }}>
-        Need an account? <Link href="/sign-up" className="list-link">Sign up</Link>
+        Need an account? <Link href={signUpHref(params.get('next'))} className="list-link">Sign up</Link>
       </p>
     </form>
   )

@@ -2,13 +2,18 @@ import { redirect } from 'next/navigation'
 import { DreamForm } from '@/components/owner/DreamForm'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
+import { pathWithQuery, signInHref } from '@/lib/safe-next'
 import { getCurrentUser } from '@/lib/session'
 
 
 export const dynamic = 'force-dynamic'
-export default async function SeekerPage() {
+export default async function SeekerPage({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>
+}) {
   const user = await getCurrentUser()
-  if (!user) redirect('/sign-in?next=/seeker')
+  if (!user) redirect(signInHref(pathWithQuery('/seeker', searchParams)))
 
   return (
     <div className="owner-page">
