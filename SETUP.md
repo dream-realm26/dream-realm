@@ -71,6 +71,26 @@ Optional:
 - `AI_MODEL` — text model, default `openai/gpt-5-mini`
 - `AI_IMAGE_MODEL` — image model, default `openai/gpt-image-1`
 
+Keep `AI_GATEWAY_API_KEY` server-only. Do not add a `NEXT_PUBLIC_` version.
+
+Also set a spend budget in Vercel AI Gateway and leave auto top-up off. App limits reduce abuse, and the Gateway budget is the backstop if a key is misused.
+
+## 5b. Optional AI usage limits
+
+The site already applies these defaults. Change a value in Vercel only if you want a different cap. After saving, redeploy.
+
+| Name | Default | What it limits |
+| --- | --- | --- |
+| `LIMIT_DREAM_TEXT_MAX` | `4000` | Maximum dream length in characters |
+| `LIMIT_REQUEST_BODY_BYTES` | `20000` | Maximum AI request body size |
+| `LIMIT_INTERPRET_FREE_DAILY` | `3` | Free readings per IP address per UTC day |
+| `LIMIT_INTERPRET_SEEKER_MONTHLY` | `30` | Seeker readings per member per UTC month |
+| `LIMIT_INTERPRET_DISCIPLE_MONTHLY` | `60` | Disciple readings per member per UTC month |
+| `LIMIT_INTERPRET_ONETIME` | `1` | Readings included with one $20 purchase |
+| `LIMIT_IMAGE_MONTHLY` | `10` | Dream Images per Disciple member per UTC month |
+| `RATE_LIMIT_INTERPRET_PER_MINUTE` | `5` | Interpretation requests per user or IP per minute |
+| `RATE_LIMIT_IMAGE_PER_MINUTE` | `3` | Dream Image requests per member per minute |
+
 ## 6. Redeploy
 
 After the variables are saved, open **Deployments** and redeploy the latest version.
@@ -91,6 +111,15 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway key, if your project needs one |
 | `AI_MODEL` | Optional text model name |
 | `AI_IMAGE_MODEL` | Optional image model name |
+| `LIMIT_DREAM_TEXT_MAX` | Optional. Default `4000` |
+| `LIMIT_REQUEST_BODY_BYTES` | Optional. Default `20000` |
+| `LIMIT_INTERPRET_FREE_DAILY` | Optional. Default `3` free readings per IP per UTC day |
+| `LIMIT_INTERPRET_SEEKER_MONTHLY` | Optional. Default `30` Seeker readings per member per UTC month |
+| `LIMIT_INTERPRET_DISCIPLE_MONTHLY` | Optional. Default `60` Disciple readings per member per UTC month |
+| `LIMIT_INTERPRET_ONETIME` | Optional. Default `1` reading per one-time purchase |
+| `LIMIT_IMAGE_MONTHLY` | Optional. Default `10` Dream Images per Disciple per UTC month |
+| `RATE_LIMIT_INTERPRET_PER_MINUTE` | Optional. Default `5` |
+| `RATE_LIMIT_IMAGE_PER_MINUTE` | Optional. Default `3` |
 
 `OPENAI_API_KEY` is not used.
 

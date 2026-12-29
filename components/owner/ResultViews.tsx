@@ -97,6 +97,7 @@ export function DiscipleResultView({
   oneTime,
   dreamId,
   imagesLeft,
+  imageLimit,
   existingImage,
 }: {
   dreamText: string
@@ -105,8 +106,10 @@ export function DiscipleResultView({
   oneTime?: boolean
   dreamId?: string
   imagesLeft?: number
+  imageLimit?: number
   existingImage?: string | null
 }) {
+  const monthlyLimit = imageLimit ?? 10
   const [image, setImage] = useState(existingImage ?? null)
   const [left, setLeft] = useState(imagesLeft ?? 0)
   const [error, setError] = useState('')
@@ -172,7 +175,7 @@ export function DiscipleResultView({
           <button className="gold-btn" type="button" onClick={makeImage} disabled={loading || left <= 0}>
             {loading ? 'Creating Dream Image...' : 'Create Dream Image'}
           </button>
-          <p className="footer-note">{left} of 10 Dream Images left this month.</p>
+          <p className="footer-note">{left} of {monthlyLimit} Dream Images left this month.</p>
           {error ? <p className="form-error">{error}</p> : null}
           {image ? <img src={image} alt="Dream image" /> : null}
         </div>
