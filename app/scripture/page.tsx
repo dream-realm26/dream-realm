@@ -1,13 +1,18 @@
 import Link from 'next/link'
 import { MemberSidebar } from '@/components/owner/SiteChrome'
 import { requireMember } from '@/lib/require-member'
+import { pathWithQuery } from '@/lib/safe-next'
 import { listDreams } from '@/lib/store'
 import type { DiscipleResult } from '@/lib/types'
 
 
 export const dynamic = 'force-dynamic'
-export default async function ScripturePage() {
-  const user = await requireMember()
+export default async function ScripturePage({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>
+}) {
+  const user = await requireMember(pathWithQuery('/scripture', searchParams))
   const dreams = await listDreams(user.id)
   const items: { reference: string; quote: string; dreamId: string; title: string }[] = []
 
