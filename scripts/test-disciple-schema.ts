@@ -1,7 +1,13 @@
 import { clipDiscipleOutput, discipleSchema } from '../lib/ai.ts'
 import {
+  BANNED_CALLING_PHRASES,
+  BANNED_CERTAINTY_PHRASES,
+  BANNED_COMMAND_PHRASES,
+  BANNED_COUNSELING_PHRASES,
   BANNED_DIRECTIVE_PHRASES,
+  BANNED_PHRASE_VARIANTS,
   INTERPRETATION_FIELD_DESCRIPTIONS,
+  OVERLY_CERTAIN_PHRASES,
   PRAYER_AND_COUNSEL_ENCOURAGEMENT,
   PREFERRED_TENTATIVE_PHRASES,
   interpretationStyleRules,
@@ -91,10 +97,25 @@ if (clipped.symbols.some((symbol) => symbol.scriptures.length > 3)) {
 }
 
 const styleRules = interpretationStyleRules()
-for (const phrase of [...PREFERRED_TENTATIVE_PHRASES, ...BANNED_DIRECTIVE_PHRASES]) {
+for (const phrase of [
+  ...PREFERRED_TENTATIVE_PHRASES,
+  ...BANNED_COMMAND_PHRASES,
+  ...BANNED_CALLING_PHRASES,
+  ...BANNED_CERTAINTY_PHRASES,
+  ...BANNED_COUNSELING_PHRASES,
+  ...BANNED_DIRECTIVE_PHRASES,
+  ...BANNED_PHRASE_VARIANTS,
+  ...OVERLY_CERTAIN_PHRASES,
+]) {
   if (!styleRules.includes(phrase)) {
     throw new Error(`Style rules are missing phrase: ${phrase}`)
   }
+}
+if (!styleRules.includes('Every symbolic meaning must be hedged')) {
+  throw new Error('Style rules must require hedged symbolic meanings')
+}
+if (!styleRules.includes('meta-instructions')) {
+  throw new Error('Style rules must forbid meta-instructions')
 }
 if (!styleRules.includes(PRAYER_AND_COUNSEL_ENCOURAGEMENT)) {
   throw new Error('Style rules are missing the prayer and counsel encouragement')
