@@ -224,6 +224,32 @@
   color: #ffd78c;
 }
 
+.not-found {
+  text-align: center;
+  padding-top: 2.5rem;
+  padding-bottom: 3rem;
+}
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+.not-found-actions .gold-btn {
+  display: inline-block;
+  margin: 0;
+  text-decoration: none;
+  color: #0a0a18;
+}
+.not-found-actions .gold-btn.not-found-secondary {
+  background: transparent;
+  color: #ffd78c;
+  border: 1px solid #ffd78c;
+}
+.not-found-actions .gold-btn.not-found-secondary:hover {
+  background: rgba(255, 215, 140, 0.12);
+}
+
 .free-result-header {
   background: rgba(10, 10, 24, 0.95);
   padding: 1rem 2rem;
