@@ -1,10 +1,17 @@
 import { clipDiscipleOutput, discipleSchema } from '../lib/ai.ts'
+import {
+  BANNED_DIRECTIVE_PHRASES,
+  INTERPRETATION_FIELD_DESCRIPTIONS,
+  PRAYER_AND_COUNSEL_ENCOURAGEMENT,
+  PREFERRED_TENTATIVE_PHRASES,
+  interpretationStyleRules,
+} from '../lib/interpretation-style.ts'
 
 const sample = {
   title: 'Still Waters and a Lamp',
   scriptureAnchor: 'Proverbs 25:2',
   interpretation:
-    'The water in this dream can be read as cleansing and rest. The lamp suggests guidance for the next step. Hold both images in prayer and notice which one feels closer to your waking life.',
+    'The water in this dream may suggest cleansing and rest. The lamp could point to possible guidance. Some may see both images as invitations to pray and seek biblical counsel.',
   highlightWords: ['water', 'lamp', 'path'],
   symbols: [
     {
@@ -81,6 +88,19 @@ if (clipped.symbols.length !== 8) {
 }
 if (clipped.symbols.some((symbol) => symbol.scriptures.length > 3)) {
   throw new Error('Expected scriptures to clip to 3')
+}
+
+const styleRules = interpretationStyleRules()
+for (const phrase of [...PREFERRED_TENTATIVE_PHRASES, ...BANNED_DIRECTIVE_PHRASES]) {
+  if (!styleRules.includes(phrase)) {
+    throw new Error(`Style rules are missing phrase: ${phrase}`)
+  }
+}
+if (!styleRules.includes(PRAYER_AND_COUNSEL_ENCOURAGEMENT)) {
+  throw new Error('Style rules are missing the prayer and counsel encouragement')
+}
+if (!INTERPRETATION_FIELD_DESCRIPTIONS.interpretation.includes('Reflections and prayer prompts')) {
+  throw new Error('Interpretation field description should stay tentative reflection')
 }
 
 console.log('disciple schema sample validated')

@@ -66,7 +66,7 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
         </div>
         <div className="plan">
           <h3>Disciple Report</h3>
-          <p>Receive a comprehensive report with Hebrew & Greek insights and practical application.</p>
+          <p>Receive a comprehensive report with Hebrew & Greek insights and biblical reflection.</p>
           <button disabled={busy !== null} id="btn-disciple" onClick={() => goPaid('disciple')}>
             Choose Disciple
           </button>
