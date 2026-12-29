@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { DreamForm } from '@/components/owner/DreamForm'
-import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
+import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { getCurrentUser } from '@/lib/session'
 
 

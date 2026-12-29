@@ -1,4 +1,5 @@
-import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
+import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { SignUpForm } from '@/components/owner/SignUpForm'
 
 export const dynamic = 'force-dynamic'

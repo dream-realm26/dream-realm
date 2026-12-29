@@ -1,5 +1,6 @@
 import { DreamForm } from '@/components/owner/DreamForm'
-import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
+import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { OwnerFooter } from '@/components/owner/SiteChrome'
 
 export const dynamic = 'force-dynamic'
 

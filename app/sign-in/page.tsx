@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
-import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
+import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { SignInForm } from '@/components/owner/SignInForm'
 
 export const dynamic = 'force-dynamic'
