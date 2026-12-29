@@ -1,4 +1,4 @@
-import { createDreamImage, FRIENDLY_AI_ERROR } from '@/lib/ai'
+import { createDreamImage, logAiError, publicAiError } from '@/lib/ai'
 import { aiMockEnabled, mockCreateDreamImage } from '@/lib/ai-mock'
 import { createId } from '@/lib/ids'
 import {
@@ -20,7 +20,7 @@ import {
   reserveUsage,
 } from '@/lib/usage'
 
-export const maxDuration = 60
+export const maxDuration = 300
 
 export async function POST(req: Request) {
   const user = await getCurrentUser()
@@ -91,9 +91,10 @@ export async function POST(req: Request) {
         imageDataUrl,
         imagesLeft: Math.max(0, limits.imageMonthly - usage.count),
       })
-    } catch {
+    } catch (error) {
       await refundUsage(subjectKey, 'image', period)
-      return Response.json({ error: FRIENDLY_AI_ERROR }, { status: 503 })
+      logAiError('dream-image', error)
+      return Response.json({ error: publicAiError(error) }, { status: 503 })
     }
   } finally {
     await releaseInflight(lockKey)

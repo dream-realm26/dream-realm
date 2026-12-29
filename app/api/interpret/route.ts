@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import { interpretDisciple, interpretFree, interpretSeeker, FRIENDLY_AI_ERROR } from '@/lib/ai'
+import { interpretDisciple, interpretFree, interpretSeeker, logAiError, publicAiError } from '@/lib/ai'
 import {
   aiMockEnabled,
   mockInterpretDisciple,
@@ -40,7 +40,7 @@ import {
   writeIdempotentResponse,
 } from '@/lib/usage'
 
-export const maxDuration = 60
+export const maxDuration = 300
 
 type InterpretBody = { dream?: unknown; tier?: unknown }
 type CachedInterpret = { result?: FreeResult | DiscipleResult; redirect?: string }
@@ -178,8 +178,9 @@ export async function POST(req: Request) {
     }
 
     return jsonError('Unknown interpretation type.', 400)
-  } catch {
-    return jsonError(FRIENDLY_AI_ERROR, 503)
+  } catch (error) {
+    logAiError('interpret', error)
+    return jsonError(publicAiError(error), 503)
   }
 }
 

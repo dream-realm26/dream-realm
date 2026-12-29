@@ -2,13 +2,18 @@ import Link from 'next/link'
 import { MemberSidebar } from '@/components/owner/SiteChrome'
 import { formatDate, recurringPatterns, verseOfTheDay } from '@/lib/format'
 import { requireMember } from '@/lib/require-member'
+import { pathWithQuery } from '@/lib/safe-next'
 import { listDreams, listJournal } from '@/lib/store'
 import type { DiscipleResult, SeekerResult } from '@/lib/types'
 
 
 export const dynamic = 'force-dynamic'
-export default async function DashboardPage() {
-  const user = await requireMember()
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: Record<string, string | string[] | undefined>
+}) {
+  const user = await requireMember(pathWithQuery('/dashboard', searchParams))
   const [dreams, journal] = await Promise.all([listDreams(user.id), listJournal(user.id)])
   const scriptures = new Set<string>()
   let hebrew = 0

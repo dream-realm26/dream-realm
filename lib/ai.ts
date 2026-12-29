@@ -5,8 +5,33 @@ import type { DiscipleResult, FreeResult, SeekerResult } from './types'
 export const FRIENDLY_AI_ERROR =
   'The interpretation could not be completed just now. Please try again in a moment.'
 
+export const AI_NOT_CONFIGURED_ERROR =
+  'The interpreter is not configured yet. The AI Gateway key is missing or invalid.'
+
 const MODEL = process.env.AI_MODEL || 'openai/gpt-5-mini'
 const IMAGE_MODEL = process.env.AI_IMAGE_MODEL || 'openai/gpt-image-1'
+
+function aiErrorText(error: unknown): string {
+  if (error instanceof Error) return `${error.name} ${error.message}`
+  return String(error)
+}
+
+export function isAiConfigurationError(error: unknown): boolean {
+  return /unauthenticated|authentication failed|no authentication provided|AI_GATEWAY_API_KEY|invalid api key|customer_verification_required/i.test(
+    aiErrorText(error),
+  )
+}
+
+export function publicAiError(error: unknown): string {
+  return isAiConfigurationError(error) ? AI_NOT_CONFIGURED_ERROR : FRIENDLY_AI_ERROR
+}
+
+export function logAiError(scope: string, error: unknown): void {
+  const name = error instanceof Error ? error.name : 'Error'
+  const message =
+    error instanceof Error ? error.message.replace(/\u001b\[[0-9;]*m/g, '') : String(error)
+  console.error(`[dream-realm] ${scope} failed: ${name}: ${message}`)
+}
 
 const scriptureSchema = z.object({
   reference: z.string(),
