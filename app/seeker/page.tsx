@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic'
 export default async function SeekerPage() {
   const user = await getCurrentUser()
   if (!user) redirect('/sign-in?next=/seeker')
+  if (user.plan !== 'seeker' && user.plan !== 'disciple') redirect('/page2?upgrade=seeker')
 
   return (
     <div className="owner-page">
@@ -20,9 +21,6 @@ export default async function SeekerPage() {
           <strong>Please note</strong>
           Stay in prayer as you review what is shared here. Dream Realm supplies biblical references and AI-supported interpretations so you can study your dreams in the light of Scripture. It does not give personal advice. Weigh every result against God’s Word and seek the Holy Spirit, your pastor, and trusted advisors before any decision.
         </div>
-        {user.plan !== 'seeker' && user.plan !== 'disciple' ? (
-          <p className="setup-note">Seeker Access is available after the monthly subscription is active.</p>
-        ) : null}
         <DreamForm
           tier="seeker"
           formClass="seeker-form"
