@@ -27,10 +27,6 @@ export default function Page2({
           <p className="page2-subtitle">Hebrew & Greek word-based insights grounded in Scripture</p>
         </div>
       </section>
-      <div className="disclaimer-box">
-        <strong>Disclaimer</strong>
-        Please remain in continual prayer about your dream before taking any action based on what you find here. The purpose of this website is to provide biblical references and AI-assisted interpretations to help you reflect on and study your dreams in light of Scripture. Exercise spiritual discernment in all things—test everything against God’s Word, and always seek the guidance of the Holy Spirit, your pastor, and trusted spiritual advisors as you consider any next steps.
-      </div>
       {upgradeNote ? <p className="setup-note">{upgradeNote}</p> : null}
       <Page2Plans paymentsReady={hasStripe()} />
       <OwnerFooter />
