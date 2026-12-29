@@ -8,10 +8,12 @@ export function AccountClient({
   email,
   name,
   plan,
+  marketingOptIn,
 }: {
   email: string
   name: string
   plan: Plan
+  marketingOptIn: boolean
 }) {
   const [profileName, setProfileName] = useState(name)
   const [editing, setEditing] = useState(false)
@@ -19,6 +21,8 @@ export function AccountClient({
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [message, setMessage] = useState('')
+  const [offersOn, setOffersOn] = useState(marketingOptIn)
+  const [offersNote, setOffersNote] = useState('')
 
   const planLabel =
     plan === 'disciple' ? 'Disciple' : plan === 'seeker' ? 'Seeker' : 'No paid plan'
@@ -89,6 +93,36 @@ export function AccountClient({
             </button>
           </>
         )}
+      </div>
+
+      <div className="account-section">
+        <h3>Email offers and updates</h3>
+        <label className="account-opt-in" htmlFor="marketing-opt-in">
+          <input
+            id="marketing-opt-in"
+            type="checkbox"
+            checked={offersOn}
+            onChange={async (e) => {
+              const next = e.target.checked
+              setOffersOn(next)
+              setOffersNote('')
+              const res = await fetch('/api/account', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'marketing', marketingOptIn: next }),
+              })
+              const data = await res.json()
+              if (!res.ok) {
+                setOffersOn(!next)
+                setOffersNote(data.error || 'Could not save that preference.')
+                return
+              }
+              setOffersNote(next ? 'Email offers are on.' : 'Email offers are off.')
+            }}
+          />
+          Send me occasional offers, upgrade discounts, and updates from Dream Realm
+        </label>
+        {offersNote ? <p className="setup-note">{offersNote}</p> : null}
       </div>
 
       <div className="account-section">

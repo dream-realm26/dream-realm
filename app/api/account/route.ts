@@ -1,12 +1,12 @@
 import bcrypt from 'bcryptjs'
 import { getCurrentUser } from '@/lib/session'
-import { deleteUser, listDreams, listJournal, updateUser } from '@/lib/store'
+import { deleteUser, listDreams, listJournal, setMarketingOptIn, updateUser } from '@/lib/store'
 
 export async function POST(req: Request) {
   const user = await getCurrentUser()
   if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
 
-  let body: { action?: string; name?: string; currentPassword?: string; newPassword?: string }
+  let body: { action?: string; name?: string; currentPassword?: string; newPassword?: string; marketingOptIn?: boolean }
   try {
     body = await req.json()
   } catch {
@@ -28,6 +28,14 @@ export async function POST(req: Request) {
     if (!ok) return Response.json({ error: 'The current password is not correct.' }, { status: 400 })
     await updateUser(user.id, { passwordHash: await bcrypt.hash(next, 10) })
     return Response.json({ ok: true })
+  }
+
+  if (body.action === 'marketing') {
+    const updated = await setMarketingOptIn(user.id, body.marketingOptIn === true)
+    return Response.json({
+      ok: true,
+      marketingOptIn: updated?.marketingOptIn ?? false,
+    })
   }
 
   if (body.action === 'delete') {

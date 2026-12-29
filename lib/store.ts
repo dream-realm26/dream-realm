@@ -73,8 +73,23 @@ async function ensureSchema() {
           plan TEXT NOT NULL DEFAULT 'none',
           stripe_customer_id TEXT,
           stripe_subscription_id TEXT,
+          marketing_opt_in BOOLEAN NOT NULL DEFAULT FALSE,
+          marketing_opt_in_at TIMESTAMPTZ,
+          unsubscribe_token TEXT,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
+      `
+      await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS marketing_opt_in BOOLEAN NOT NULL DEFAULT FALSE`
+      await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS marketing_opt_in_at TIMESTAMPTZ`
+      await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS unsubscribe_token TEXT`
+      const missingTokens = await db`SELECT id FROM users WHERE unsubscribe_token IS NULL OR unsubscribe_token = ''`
+      for (const row of missingTokens) {
+        await db`UPDATE users SET unsubscribe_token = ${createId('unsub_')} WHERE id = ${String(row.id)}`
+      }
+      await db`
+        CREATE UNIQUE INDEX IF NOT EXISTS users_unsubscribe_token_idx
+        ON users (unsubscribe_token)
+        WHERE unsubscribe_token IS NOT NULL
       `
       await db`
         CREATE TABLE IF NOT EXISTS dreams (
@@ -150,6 +165,9 @@ function mapUser(row: Record<string, unknown>): UserRecord {
     plan: (row.plan as Plan) || 'none',
     stripeCustomerId: row.stripe_customer_id ? String(row.stripe_customer_id) : null,
     stripeSubscriptionId: row.stripe_subscription_id ? String(row.stripe_subscription_id) : null,
+    marketingOptIn: Boolean(row.marketing_opt_in),
+    marketingOptInAt: row.marketing_opt_in_at ? new Date(String(row.marketing_opt_in_at)).toISOString() : null,
+    unsubscribeToken: row.unsubscribe_token ? String(row.unsubscribe_token) : '',
     createdAt: new Date(String(row.created_at)).toISOString(),
   }
 }
@@ -158,7 +176,9 @@ export async function createUser(input: {
   email: string
   name: string
   passwordHash: string
+  marketingOptIn?: boolean
 }): Promise<UserRecord> {
+  const marketingOptIn = Boolean(input.marketingOptIn)
   const user: UserRecord = {
     id: createId('usr_'),
     email: input.email.toLowerCase().trim(),
@@ -167,6 +187,9 @@ export async function createUser(input: {
     plan: 'none',
     stripeCustomerId: null,
     stripeSubscriptionId: null,
+    marketingOptIn,
+    marketingOptInAt: marketingOptIn ? new Date().toISOString() : null,
+    unsubscribeToken: createId('unsub_'),
     createdAt: new Date().toISOString(),
   }
 
@@ -181,8 +204,13 @@ export async function createUser(input: {
   await ensureSchema()
   try {
     await sql()`
-      INSERT INTO users (id, email, name, password_hash, plan, created_at)
-      VALUES (${user.id}, ${user.email}, ${user.name}, ${user.passwordHash}, ${user.plan}, ${user.createdAt})
+      INSERT INTO users (
+        id, email, name, password_hash, plan, marketing_opt_in, marketing_opt_in_at, unsubscribe_token, created_at
+      )
+      VALUES (
+        ${user.id}, ${user.email}, ${user.name}, ${user.passwordHash}, ${user.plan},
+        ${user.marketingOptIn}, ${user.marketingOptInAt}, ${user.unsubscribeToken}, ${user.createdAt}
+      )
     `
   } catch {
     throw new Error('An account with that email already exists.')
@@ -211,7 +239,7 @@ export async function findUserById(id: string): Promise<UserRecord | null> {
 
 export async function updateUser(
   id: string,
-  patch: Partial<Pick<UserRecord, 'name' | 'passwordHash' | 'plan' | 'stripeCustomerId' | 'stripeSubscriptionId'>>,
+  patch: Partial<Pick<UserRecord, 'name' | 'passwordHash' | 'plan' | 'stripeCustomerId' | 'stripeSubscriptionId' | 'marketingOptIn' | 'marketingOptInAt' | 'unsubscribeToken'>>,
 ): Promise<UserRecord | null> {
   const current = await findUserById(id)
   if (!current) return null
@@ -229,10 +257,53 @@ export async function updateUser(
       password_hash = ${next.passwordHash},
       plan = ${next.plan},
       stripe_customer_id = ${next.stripeCustomerId},
-      stripe_subscription_id = ${next.stripeSubscriptionId}
+      stripe_subscription_id = ${next.stripeSubscriptionId},
+      marketing_opt_in = ${next.marketingOptIn},
+      marketing_opt_in_at = ${next.marketingOptInAt},
+      unsubscribe_token = ${next.unsubscribeToken}
     WHERE id = ${id}
   `
   return next
+}
+
+export async function setMarketingOptIn(id: string, optedIn: boolean): Promise<UserRecord | null> {
+  const current = await findUserById(id)
+  if (!current) return null
+  return updateUser(id, {
+    marketingOptIn: optedIn,
+    marketingOptInAt: optedIn ? new Date().toISOString() : current.marketingOptInAt,
+  })
+}
+
+export async function findUserByUnsubscribeToken(token: string): Promise<UserRecord | null> {
+  const normalized = token.trim()
+  if (!normalized) return null
+  if (!hasDatabase()) {
+    return memory().users.find((u) => u.unsubscribeToken === normalized) ?? null
+  }
+  await ensureSchema()
+  const rows = await sql()`SELECT * FROM users WHERE unsubscribe_token = ${normalized} LIMIT 1`
+  return rows[0] ? mapUser(rows[0] as Record<string, unknown>) : null
+}
+
+export async function listMarketingOptIns(): Promise<Array<{ email: string; name: string; optedInAt: string | null }>> {
+  if (!hasDatabase()) {
+    return memory().users
+      .filter((u) => u.marketingOptIn)
+      .map((u) => ({ email: u.email, name: u.name, optedInAt: u.marketingOptInAt }))
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT email, name, marketing_opt_in_at
+    FROM users
+    WHERE marketing_opt_in = TRUE
+    ORDER BY marketing_opt_in_at DESC NULLS LAST, email ASC
+  `
+  return rows.map((row) => ({
+    email: String(row.email),
+    name: String(row.name ?? ''),
+    optedInAt: row.marketing_opt_in_at ? new Date(String(row.marketing_opt_in_at)).toISOString() : null,
+  }))
 }
 
 export async function deleteUser(id: string): Promise<void> {

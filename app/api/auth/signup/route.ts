@@ -7,7 +7,7 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Sign-in is not set up yet.' }, { status: 503 })
   }
 
-  let body: { email?: string; password?: string; name?: string }
+  let body: { email?: string; password?: string; name?: string; marketingOptIn?: boolean }
   try {
     body = await req.json()
   } catch {
@@ -26,6 +26,7 @@ export async function POST(req: Request) {
       email,
       name,
       passwordHash: await bcrypt.hash(password, 10),
+      marketingOptIn: body.marketingOptIn === true,
     })
     return Response.json({ ok: true })
   } catch (error) {

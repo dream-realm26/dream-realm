@@ -8,6 +8,9 @@ export type UserRecord = {
   plan: Plan
   stripeCustomerId: string | null
   stripeSubscriptionId: string | null
+  marketingOptIn: boolean
+  marketingOptInAt: string | null
+  unsubscribeToken: string
   createdAt: string
 }
 

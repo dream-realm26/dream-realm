@@ -660,6 +660,33 @@
   font-family: inherit;
 }
 .auth-box input:focus { outline: 2px solid var(--gold); }
+.auth-box input[type="checkbox"],
+.account-section input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  padding: 0;
+  display: inline-block;
+  accent-color: var(--gold);
+}
+.auth-box label.auth-opt-in,
+.account-opt-in {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0.2rem 0 1rem;
+  color: var(--foreground);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.account-opt-in { margin-bottom: 0.4rem; }
+.marketing-export-actions { text-align: center; }
+.marketing-export-actions .gold-btn {
+  display: inline-block;
+  text-decoration: none;
+  color: var(--gold-foreground);
+}
 
 .dream-image-box { margin-top: 1.5rem; text-align: center; }
 .dream-image-box img { max-width: 100%; border-radius: 10px; border: 1px solid var(--border); }

@@ -17,7 +17,7 @@ export default async function AccountPage({
       <div className="sidebar-shell">
         <MemberSidebar active="/account" />
         <main className="sidebar-main">
-          <AccountClient email={user.email} name={user.name} plan={user.plan} />
+          <AccountClient email={user.email} name={user.name} plan={user.plan} marketingOptIn={user.marketingOptIn} />
         </main>
       </div>
     </Providers>
