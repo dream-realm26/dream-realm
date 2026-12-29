@@ -42,6 +42,11 @@ export default function PrivacyPage() {
       <p>
         Sign-in uses email and password only. We do not offer Google, Apple, or other social login.
       </p>
+      <p>
+        Marketing emails are opt-in. We send offers, upgrade discounts, and updates only if you
+        choose that option. You can stop them at any time with the unsubscribe link in those emails
+        or in Account settings.
+      </p>
 
       <h3>Dream text and interpretations</h3>
       <p>

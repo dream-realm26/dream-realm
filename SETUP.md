@@ -104,6 +104,18 @@ The site already applies these defaults. Change a value in Vercel only if you wa
 | `RATE_LIMIT_INTERPRET_PER_MINUTE` | `5` | Interpretation requests per user or IP per minute |
 | `RATE_LIMIT_IMAGE_PER_MINUTE` | `3` | Dream Image requests per member per minute |
 
+## 5c. Marketing opt-in export
+
+The site can store whether a member asked for occasional offers. It does not send those emails yet.
+
+1. In Vercel, add `OWNER_EMAILS`.
+2. Set it to the owner account email: `dennisweveland@msn.com`.
+3. If more than one owner should download the list, separate the emails with commas.
+
+The owner can then open `/owner/marketing-export` while signed in and download a CSV of opted-in accounts. Anyone else is denied.
+
+The database columns are added automatically the first time the site uses Postgres after this change. If you prefer to apply them yourself, run `migrations/002_marketing_opt_in.sql`. Existing accounts stay opted out until they choose otherwise.
+
 ## 6. Redeploy
 
 After the variables are saved, open **Deployments** and redeploy the latest version.
@@ -135,6 +147,7 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `LIMIT_IMAGE_MONTHLY` | Optional. Default `10` Dream Images per Disciple per UTC month |
 | `RATE_LIMIT_INTERPRET_PER_MINUTE` | Optional. Default `5` |
 | `RATE_LIMIT_IMAGE_PER_MINUTE` | Optional. Default `3` |
+| `OWNER_EMAILS` | Comma-separated owner emails allowed to download the marketing opt-in CSV. Set this to `dennisweveland@msn.com`. |
 
 `OPENAI_API_KEY` is not used.
 
