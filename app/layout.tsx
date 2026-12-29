@@ -10,9 +10,28 @@ const cormorant = Cormorant_Garamond({
   variable: '--font-cormorant',
 })
 
+const siteUrl = 'https://www.dream-realm.com'
+const siteTitle = 'Dream Realm — Biblical Dream Interpretation'
+const siteDescription = 'An AI-Powered Biblical Dream Interpretation Platform.'
+
 export const metadata: Metadata = {
-  title: 'Dream Realm — Biblical Dream Interpretation',
-  description: 'An AI-Powered Biblical Dream Interpretation Platform.',
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
+  applicationName: 'Dream Realm',
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription,
+    url: siteUrl,
+    siteName: 'Dream Realm',
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: siteTitle,
+    description: siteDescription,
+  },
 }
 
 export const viewport: Viewport = {
