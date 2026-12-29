@@ -1,5 +1,8 @@
 import { StoredResultLoader } from '@/components/owner/ResultViews'
-import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
+import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { OwnerFooter } from '@/components/owner/SiteChrome'
+
+export const dynamic = 'force-dynamic'
 
 export default function OneTimeResultPage() {
   return (
