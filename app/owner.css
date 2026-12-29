@@ -98,37 +98,6 @@
 }
 .page2-subtitle { font-size: 1.15rem; opacity: 0.9; }
 
-.disclaimer-box {
-  max-width: 900px;
-  margin: 2.5rem auto;
-  padding: 1.8rem 1.6rem;
-  background: rgba(20, 20, 40, 0.85);
-  border: 1px solid rgba(255, 215, 140, 0.45);
-  border-radius: 10px;
-  font-size: 1.05rem;
-  line-height: 1.65;
-}
-.disclaimer-box strong {
-  color: #ffd78c;
-  display: block;
-  font-size: 1.25rem;
-  margin-bottom: 0.7rem;
-}
-
-.ack {
-  max-width: 900px;
-  margin: 1.2rem auto 2.5rem;
-  text-align: center;
-  font-size: 1.05rem;
-}
-.ack label {
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.ack input { width: 1.15rem; height: 1.15rem; cursor: pointer; }
-
 .plans {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
