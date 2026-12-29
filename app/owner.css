@@ -242,24 +242,24 @@
 .free-kicker {
   text-align: center;
   margin-bottom: 1rem;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   letter-spacing: 0.2em;
   color: var(--gold);
 }
 .free-result-wrap h1 {
-  font-size: 1.8rem;
+  font-size: 2.15rem;
   font-weight: 400;
   color: var(--gold);
   text-align: center;
   margin-bottom: 1.5rem;
 }
 .free-section-title {
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   letter-spacing: 0.15em;
   color: var(--gold);
   margin: 1.5rem 0 0.5rem;
 }
-.dream-text-plain { line-height: 1.7; margin-bottom: 1.2rem; font-size: 0.95rem; }
+.dream-text-plain { line-height: 1.75; margin-bottom: 1.2rem; font-size: 1.1875rem; overflow-wrap: anywhere; }
 .free-symbols {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -271,12 +271,14 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 1rem;
-  font-size: 0.85rem;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 .free-symbol strong { color: var(--gold); display: block; margin-bottom: 0.3rem; }
 .upgrade-note {
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   padding: 0.9rem;
   background: rgba(201, 184, 150, 0.08);
   border-radius: 6px;
@@ -285,7 +287,7 @@
 }
 .footer-note {
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   font-style: italic;
   opacity: 0.6;
 }
@@ -340,17 +342,18 @@
 .result-header {
   text-align: center;
   margin-bottom: 1.5rem;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   letter-spacing: 0.2em;
   color: var(--gold);
 }
 .sidebar-main h2.result-title,
 .owner-container h2.result-title {
-  font-size: 2.2rem;
+  font-size: 2.6rem;
   font-weight: 400;
   color: var(--gold);
   text-align: center;
   margin-bottom: 1rem;
+  overflow-wrap: anywhere;
 }
 .result-empty-actions {
   display: flex;
@@ -361,21 +364,21 @@
 }
 .meta {
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 1rem;
   opacity: 0.7;
   margin-bottom: 2rem;
 }
 .section-title {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   letter-spacing: 0.15em;
   color: var(--gold);
   margin: 1.5rem 0 0.6rem;
   border-bottom: 1px solid var(--border);
   padding-bottom: 0.3rem;
 }
-.dream-text { line-height: 1.8; margin-bottom: 1.5rem; }
+.dream-text { font-size: 1.1875rem; line-height: 1.75; margin-bottom: 1.5rem; overflow-wrap: anywhere; }
 .dream-text .highlight { color: var(--gold); font-weight: 600; }
-.interpretation { line-height: 1.8; margin-bottom: 2rem; }
+.interpretation { font-size: 1.1875rem; line-height: 1.75; margin-bottom: 2rem; overflow-wrap: anywhere; }
 .interpretation em { color: var(--gold); }
 .notes-grid {
   display: grid;
@@ -391,15 +394,15 @@
 }
 .note-card h4 {
   color: var(--gold);
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   letter-spacing: 0.12em;
   margin-bottom: 0.8rem;
   font-weight: 500;
 }
-.note-card .lang { font-size: 0.82rem; margin-bottom: 0.3rem; opacity: 0.9; }
-.note-card .strong { font-size: 0.78rem; color: var(--gold); margin-bottom: 0.6rem; }
-.note-card .meaning { font-size: 0.82rem; line-height: 1.5; margin-bottom: 0.5rem; opacity: 0.85; }
-.note-card .possibilities { font-size: 0.78rem; opacity: 0.75; font-style: italic; }
+.note-card .lang { font-size: 1rem; line-height: 1.6; margin-bottom: 0.3rem; opacity: 0.9; }
+.note-card .strong { font-size: 0.95rem; color: var(--gold); margin-bottom: 0.6rem; }
+.note-card .meaning { font-size: 1.0625rem; line-height: 1.65; margin-bottom: 0.5rem; opacity: 0.85; overflow-wrap: anywhere; }
+.note-card .possibilities { font-size: 0.95rem; line-height: 1.6; opacity: 0.75; font-style: italic; }
 .scripture-list {
   list-style: none;
   margin-top: 0.4rem;
@@ -407,9 +410,10 @@
   border-top: 1px solid var(--border);
 }
 .scripture-list li {
-  font-size: 0.78rem;
+  font-size: 0.95rem;
   margin-bottom: 0.45rem;
-  line-height: 1.4;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 .scripture-list strong { color: var(--gold); font-weight: 500; }
 
