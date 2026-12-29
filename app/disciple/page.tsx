@@ -21,7 +21,6 @@ export default async function DisciplePage({
       <OwnerHeader />
       <div className="owner-container wide">
         <h1 className="page-title">Disciple Account</h1>
-        <div className="price">$29 / month</div>
         <p className="lead">Full access to all research — every symbol, all biblical meanings, Hebrew & Greek word studies, and reflection points. Saved to your account.</p>
         <div className="input-disclaimer">
           <strong>A word before you continue</strong>
