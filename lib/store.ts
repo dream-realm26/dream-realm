@@ -47,9 +47,16 @@ function sql() {
   const url = databaseUrl()
   if (!url) throw new Error('DATABASE_URL is not set')
   if (!sqlClient) {
-    sqlClient = postgres(url, { max: 1, ssl: url.includes('localhost') ? false : 'require' })
+    const local = url.includes('localhost') || url.includes('127.0.0.1')
+    sqlClient = postgres(url, { max: 1, ssl: local ? false : 'require' })
   }
   return sqlClient
+}
+
+export async function getSql() {
+  if (!hasDatabase()) return null
+  await ensureSchema()
+  return sql()
 }
 
 async function ensureSchema() {
@@ -103,6 +110,29 @@ async function ensureSchema() {
           id TEXT PRIMARY KEY,
           stripe_session_id TEXT UNIQUE NOT NULL,
           used BOOLEAN NOT NULL DEFAULT FALSE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS ai_usage_counters (
+          subject_key TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          period TEXT NOT NULL,
+          count INTEGER NOT NULL DEFAULT 0,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY (subject_key, kind, period)
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS ai_inflight (
+          lock_key TEXT PRIMARY KEY,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS ai_idempotency (
+          idem_key TEXT PRIMARY KEY,
+          response JSONB NOT NULL,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `
@@ -311,12 +341,23 @@ export async function listDreamImages(userId: string, dreamId?: string): Promise
   }))
 }
 
-export async function countDreamImagesThisMonth(userId: string): Promise<number> {
-  const start = new Date()
+export function monthStartUtc(now = new Date()): Date {
+  const start = new Date(now)
   start.setUTCDate(1)
   start.setUTCHours(0, 0, 0, 0)
+  return start
+}
+
+export async function countDreamImagesThisMonth(userId: string): Promise<number> {
+  const start = monthStartUtc()
   const images = await listDreamImages(userId)
   return images.filter((img) => new Date(img.createdAt) >= start).length
+}
+
+export async function countDreamsThisMonth(userId: string, tier?: DreamRecord['tier']): Promise<number> {
+  const start = monthStartUtc()
+  const dreams = await listDreams(userId)
+  return dreams.filter((dream) => new Date(dream.createdAt) >= start && (!tier || dream.tier === tier)).length
 }
 
 export async function saveOneTimePass(pass: OneTimePass): Promise<OneTimePass> {
@@ -360,6 +401,34 @@ export async function markOneTimePassUsed(sessionId: string): Promise<void> {
   }
   await ensureSchema()
   await sql()`UPDATE one_time_passes SET used = TRUE WHERE stripe_session_id = ${sessionId}`
+}
+
+export async function claimOneTimePass(sessionId: string): Promise<boolean> {
+  if (!hasDatabase()) {
+    const pass = memory().oneTime.find((p) => p.stripeSessionId === sessionId)
+    if (!pass || pass.used) return false
+    pass.used = true
+    return true
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    UPDATE one_time_passes
+    SET used = TRUE
+    WHERE stripe_session_id = ${sessionId} AND used = FALSE
+    RETURNING id
+  `
+  return rows.length > 0
+}
+
+export async function releaseOneTimePass(sessionId: string): Promise<void> {
+  if (!hasDatabase()) {
+    memory().oneTime = memory().oneTime.map((p) =>
+      p.stripeSessionId === sessionId ? { ...p, used: false } : p,
+    )
+    return
+  }
+  await ensureSchema()
+  await sql()`UPDATE one_time_passes SET used = FALSE WHERE stripe_session_id = ${sessionId}`
 }
 
 export async function findUserByStripeCustomer(customerId: string): Promise<UserRecord | null> {

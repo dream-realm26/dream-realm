@@ -77,6 +77,7 @@ export function DreamForm({
           name="dream"
           placeholder="Describe your dream here..."
           required
+          maxLength={4000}
           value={dream}
           onChange={(e) => setDream(e.target.value)}
         />

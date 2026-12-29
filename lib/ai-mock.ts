@@ -1,0 +1,99 @@
+import type { DiscipleResult, FreeResult, SeekerResult } from './types'
+
+export function aiMockEnabled(): boolean {
+  return process.env.AI_MOCK === '1'
+}
+
+async function maybeDelayAndFail(): Promise<void> {
+  const delay = Number(process.env.AI_MOCK_DELAY_MS || 0)
+  if (delay > 0) {
+    await new Promise((resolve) => setTimeout(resolve, delay))
+  }
+  if (process.env.AI_MOCK_FAIL === '1') {
+    throw new Error('Mock AI failure')
+  }
+}
+
+export async function mockInterpretFree(dream: string): Promise<FreeResult> {
+  await maybeDelayAndFail()
+  return {
+    tier: 'free',
+    title: 'Mock Free Reading',
+    symbols: [
+      { name: 'Water', meaning: 'Cleansing' },
+      { name: 'Light', meaning: dream.slice(0, 24) || 'Guidance' },
+    ],
+  }
+}
+
+export async function mockInterpretSeeker(): Promise<SeekerResult> {
+  await maybeDelayAndFail()
+  return {
+    tier: 'seeker',
+    title: 'Mock Seeker Reading',
+    overview: 'A mocked Seeker overview for local limit tests.',
+    highlightWords: ['water'],
+    symbols: [
+      {
+        name: 'Water',
+        language: 'Hebrew',
+        originalWord: 'mayim',
+        transliteration: 'mayim',
+        strongs: 'H4325',
+        meaning: 'Water',
+        possibilities: 'Cleansing or trial.',
+      },
+      {
+        name: 'Light',
+        language: 'Greek',
+        originalWord: 'phos',
+        transliteration: 'phos',
+        strongs: 'G5457',
+        meaning: 'Light',
+        possibilities: 'Guidance.',
+      },
+    ],
+  }
+}
+
+export async function mockInterpretDisciple(tier: 'disciple' | 'one-time'): Promise<DiscipleResult> {
+  await maybeDelayAndFail()
+  return {
+    tier,
+    title: 'Mock Disciple Reading',
+    scriptureAnchor: 'Proverbs 25:2',
+    interpretation: 'A mocked Disciple interpretation for local limit tests.',
+    highlightWords: ['water'],
+    symbols: [
+      {
+        name: 'Water',
+        language: 'Hebrew',
+        originalWord: 'mayim',
+        transliteration: 'mayim',
+        strongs: 'H4325',
+        meaning: 'Water',
+        scriptures: [
+          { reference: 'Psalm 23:2', quote: 'He leads me beside still waters.' },
+          { reference: 'John 4:14', quote: 'The water that I will give him will become in him a spring of water.' },
+        ],
+      },
+      {
+        name: 'Light',
+        language: 'Greek',
+        originalWord: 'phos',
+        transliteration: 'phos',
+        strongs: 'G5457',
+        meaning: 'Light',
+        scriptures: [
+          { reference: 'Psalm 119:105', quote: 'Your word is a lamp to my feet.' },
+          { reference: 'John 8:12', quote: 'I am the light of the world.' },
+        ],
+      },
+    ],
+  }
+}
+
+export async function mockCreateDreamImage(): Promise<string> {
+  await maybeDelayAndFail()
+  return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+}
