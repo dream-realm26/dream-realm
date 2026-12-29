@@ -3,7 +3,7 @@ import { createId } from '@/lib/ids'
 import { getCurrentUser } from '@/lib/session'
 import { countDreamImagesThisMonth, getDream, saveDreamImage } from '@/lib/store'
 
-export const maxDuration = 60
+export const maxDuration = 300
 
 const MONTHLY_LIMIT = 10
 
