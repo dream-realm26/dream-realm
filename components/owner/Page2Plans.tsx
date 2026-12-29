@@ -4,10 +4,13 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
+type BillingInterval = 'month' | 'year'
+
 export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
   const router = useRouter()
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
+  const [billingInterval, setBillingInterval] = useState<BillingInterval>('month')
 
   async function goPaid(kind: 'seeker' | 'disciple' | 'one-time') {
     setMessage('')
@@ -20,7 +23,7 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind }),
+        body: JSON.stringify(kind === 'one-time' ? { kind } : { kind, interval: billingInterval }),
       })
       const data = await res.json()
       if (data.url) {
@@ -39,6 +42,8 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
     }
   }
 
+  const yearly = billingInterval === 'year'
+
   return (
     <>
       {message ? <p className="setup-note">{message}</p> : null}
@@ -48,6 +53,33 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
         <Link href="/terms">Terms of Service</Link> and{' '}
         <Link href="/privacy">Privacy Policy</Link>.
       </p>
+
+      <div className="billing-toggle-wrap">
+        <div className="billing-toggle" role="group" aria-label="Billing interval">
+          <button
+            type="button"
+            className={billingInterval === 'month' ? 'active' : undefined}
+            aria-pressed={billingInterval === 'month'}
+            onClick={() => setBillingInterval('month')}
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            className={billingInterval === 'year' ? 'active' : undefined}
+            aria-pressed={billingInterval === 'year'}
+            onClick={() => setBillingInterval('year')}
+          >
+            Yearly
+            <span className="save-badge">2 months free</span>
+          </button>
+        </div>
+        {yearly ? (
+          <p className="billing-yearly-note">Pay yearly, get 2 months free. Seeker $160/year · Disciple $290/year</p>
+        ) : (
+          <p className="billing-yearly-note">Pay yearly, get 2 months free.</p>
+        )}
+      </div>
 
       <section className="plans">
         <div className="plan">
@@ -61,14 +93,14 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
           <h3>Seeker Access</h3>
           <p>Explore symbols, numbers, and biblical meanings to deepen your understanding.</p>
           <button disabled={busy !== null} id="btn-seeker" onClick={() => goPaid('seeker')}>
-            Choose Seeker
+            {yearly ? 'Yearly - $160' : 'Choose Seeker'}
           </button>
         </div>
         <div className="plan">
           <h3>Disciple Report</h3>
           <p>Receive a comprehensive report with Hebrew & Greek insights and practical application.</p>
           <button disabled={busy !== null} id="btn-disciple" onClick={() => goPaid('disciple')}>
-            Choose Disciple
+            {yearly ? 'Yearly - $290' : 'Choose Disciple'}
           </button>
         </div>
         <div className="plan">

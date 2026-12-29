@@ -21,7 +21,7 @@ export function AccountClient({
   const [message, setMessage] = useState('')
 
   const planLabel =
-    plan === 'disciple' ? 'Disciple — $29/month' : plan === 'seeker' ? 'Seeker — $16/month' : 'No paid plan'
+    plan === 'disciple' ? 'Disciple' : plan === 'seeker' ? 'Seeker' : 'No paid plan'
   const planCopy =
     plan === 'disciple'
       ? 'Full access to all symbols, Hebrew & Greek notes, Strong’s numbers, reflection points, Journal research, and Dream Image (10/month).'

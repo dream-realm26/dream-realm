@@ -1,8 +1,7 @@
 import { headers } from 'next/headers'
 import { createId } from '@/lib/ids'
 import { findUserByStripeCustomer, saveOneTimePass, updateUser } from '@/lib/store'
-import { getStripe, planFromPriceId } from '@/lib/stripe'
-import type { Plan } from '@/lib/types'
+import { getStripe, resolvePaidPlan } from '@/lib/stripe'
 
 export async function POST(req: Request) {
   const stripe = getStripe()
@@ -33,13 +32,27 @@ export async function POST(req: Request) {
       })
     }
     if (session.mode === 'subscription') {
-      const userId = session.metadata?.userId
-      const plan = session.metadata?.plan as Plan | undefined
-      if (userId && (plan === 'seeker' || plan === 'disciple')) {
+      const subscriptionId = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id
+      let userId = session.metadata?.userId
+      let plan = resolvePaidPlan(session.metadata?.plan, undefined)
+
+      if (subscriptionId && (!userId || !plan)) {
+        try {
+          const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+          userId = userId || subscription.metadata?.userId
+          const price = subscription.items.data[0]?.price
+          const priceId = typeof price === 'string' ? price : price?.id
+          plan = plan || resolvePaidPlan(subscription.metadata?.plan, priceId)
+        } catch {
+          // Keep checkout metadata if the subscription cannot be loaded.
+        }
+      }
+
+      if (userId && plan) {
         await updateUser(userId, {
           plan,
           stripeCustomerId: typeof session.customer === 'string' ? session.customer : null,
-          stripeSubscriptionId: typeof session.subscription === 'string' ? session.subscription : null,
+          stripeSubscriptionId: subscriptionId || null,
         })
       }
     }
@@ -52,11 +65,9 @@ export async function POST(req: Request) {
       const user = await findUserByStripeCustomer(customerId)
       if (user) {
         const active = subscription.status === 'active' || subscription.status === 'trialing'
-        const planMeta = subscription.metadata?.plan
-        const priceId = subscription.items.data[0]?.price?.id
-        const planFromPrice = planFromPriceId(priceId)
-        const plan =
-          planMeta === 'seeker' || planMeta === 'disciple' ? planMeta : planFromPrice
+        const price = subscription.items.data[0]?.price
+        const priceId = typeof price === 'string' ? price : price?.id
+        const plan = resolvePaidPlan(subscription.metadata?.plan, priceId)
         await updateUser(user.id, {
           plan: active && plan ? plan : 'none',
           stripeSubscriptionId: subscription.id,

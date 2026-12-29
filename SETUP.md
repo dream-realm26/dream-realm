@@ -48,6 +48,19 @@ Those IDs are:
 - Disciple $29/month = `price_1Urn8FFVaoh6eFWuP6bFSShb`
 - One-Time Disciple Report $20 = `price_1Urn8HFVaoh6eFWuEPoQqD0m`
 
+Yearly billing is optional to configure. If you create yearly prices in Stripe, add them as:
+
+```
+STRIPE_PRICE_SEEKER_YEARLY=price_...
+STRIPE_PRICE_DISCIPLE_YEARLY=price_...
+```
+
+Those yearly prices should be:
+- Seeker $160/year (pay yearly, get 2 months free)
+- Disciple $290/year (pay yearly, get 2 months free)
+
+If those yearly variables are left blank, checkout still works. The site creates a yearly Checkout price of $160 or $290 on the same Stripe product as the matching monthly price. Payments stay available without the yearly variables.
+
 6. In Stripe, open **Developers → Webhooks → Add endpoint**.
 7. Set the endpoint URL to `https://YOUR-SITE.vercel.app/api/webhooks/stripe`.
 8. Select these events:
@@ -108,6 +121,8 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `STRIPE_PRICE_SEEKER` | Seeker monthly price ID. Test default: `price_1Urn8CFVaoh6eFWuDVodycJN` |
 | `STRIPE_PRICE_DISCIPLE` | Disciple monthly price ID. Test default: `price_1Urn8FFVaoh6eFWuP6bFSShb` |
 | `STRIPE_PRICE_ONETIME` | One-time report price ID. Test default: `price_1Urn8HFVaoh6eFWuEPoQqD0m` |
+| `STRIPE_PRICE_SEEKER_YEARLY` | Optional. Seeker yearly price ID for $160/year. If blank, checkout uses $160/year on the Seeker product |
+| `STRIPE_PRICE_DISCIPLE_YEARLY` | Optional. Disciple yearly price ID for $290/year. If blank, checkout uses $290/year on the Disciple product |
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway key, if your project needs one |
 | `AI_MODEL` | Optional text model name |
 | `AI_IMAGE_MODEL` | Optional image model name |
@@ -126,8 +141,8 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 ## What each paid plan does
 
 - **Free**: no account. The reading is not saved.
-- **Seeker ($16/month)**: account, saved dreams, journal, Strong’s numbers.
-- **Disciple ($29/month)**: everything in Seeker, plus full original-language notes, recurring journal patterns, and 10 Dream Images per month.
+- **Seeker ($16/month or $160/year)**: account, saved dreams, journal, Strong’s numbers. Yearly billing gives 2 months free.
+- **Disciple ($29/month or $290/year)**: everything in Seeker, plus full original-language notes, recurring journal patterns, and 10 Dream Images per month. Yearly billing gives 2 months free.
 - **One-time ($20)**: one Disciple-level report. It is not saved. The buyer should copy it.
 
 ## If something is missing

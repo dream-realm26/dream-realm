@@ -54,13 +54,13 @@ export default function TermsPage() {
           <strong>Free:</strong> no charge. The reading is not saved.
         </li>
         <li>
-          <strong>Seeker:</strong> $16 per month. Account, saved dreams, journal, and Strong’s
-          numbers.
+          <strong>Seeker:</strong> $16 per month, or $160 per year (2 months free). Account, saved
+          dreams, journal, and Strong’s numbers.
         </li>
         <li>
-          <strong>Disciple:</strong> $29 per month. Everything in Seeker, plus fuller
-          original-language notes, recurring journal patterns, and up to 10 Dream Images per
-          calendar month.
+          <strong>Disciple:</strong> $29 per month, or $290 per year (2 months free). Everything in
+          Seeker, plus fuller original-language notes, recurring journal patterns, and up to 10
+          Dream Images per calendar month.
         </li>
         <li>
           <strong>One-time Disciple report:</strong> $20 for a single Disciple-level report. It is
@@ -73,10 +73,11 @@ export default function TermsPage() {
       </p>
       <h3>Subscriptions</h3>
       <p>
-        Seeker and Disciple are monthly subscriptions. They renew automatically each month until
-        you cancel. Stripe charges the payment method on file at the start of each billing period.
-        You can update payment details or cancel through Manage Subscription on the Account page,
-        which opens the Stripe customer portal.
+        Seeker and Disciple are subscriptions billed monthly or yearly, as chosen at checkout.
+        They renew automatically at the end of each billing period until you cancel. Stripe charges
+        the payment method on file at the start of each billing period. You can update payment
+        details or cancel through Manage Subscription on the Account page, which opens the Stripe
+        customer portal.
       </p>
       <p>
         If you cancel, the subscription remains active through the end of the period you already
@@ -91,9 +92,9 @@ export default function TermsPage() {
       </p>
       <h3>Refunds for subscriptions</h3>
       <p>
-        Subscription fees are charged in advance for the monthly period. Except where required by
-        law, monthly fees already charged are non-refundable, including for unused time after you
-        cancel. If you believe you were charged in error, contact{' '}
+        Subscription fees are charged in advance for the monthly or yearly period. Except where
+        required by law, fees already charged are non-refundable, including for unused time after
+        you cancel. If you believe you were charged in error, contact{' '}
         <LegalPlaceholder>[CONTACT EMAIL]</LegalPlaceholder> within 14 days of the charge.
       </p>
       <h3>Refunds for the one-time report</h3>
