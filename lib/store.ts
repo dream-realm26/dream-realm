@@ -1,0 +1,372 @@
+import postgres from 'postgres'
+import { createId } from './ids'
+import type {
+  DreamImageRecord,
+  DreamRecord,
+  JournalRecord,
+  OneTimePass,
+  Plan,
+  UserRecord,
+} from './types'
+
+type MemoryDb = {
+  users: UserRecord[]
+  dreams: DreamRecord[]
+  journal: JournalRecord[]
+  images: DreamImageRecord[]
+  oneTime: OneTimePass[]
+}
+
+const globalStore = globalThis as typeof globalThis & { __dreamRealmDb?: MemoryDb }
+
+function memory(): MemoryDb {
+  if (!globalStore.__dreamRealmDb) {
+    globalStore.__dreamRealmDb = {
+      users: [],
+      dreams: [],
+      journal: [],
+      images: [],
+      oneTime: [],
+    }
+  }
+  return globalStore.__dreamRealmDb
+}
+
+function databaseUrl(): string | undefined {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL
+}
+
+export function hasDatabase(): boolean {
+  return Boolean(databaseUrl())
+}
+
+let sqlClient: ReturnType<typeof postgres> | null = null
+let schemaReady: Promise<void> | null = null
+
+function sql() {
+  const url = databaseUrl()
+  if (!url) throw new Error('DATABASE_URL is not set')
+  if (!sqlClient) {
+    sqlClient = postgres(url, { max: 1, ssl: url.includes('localhost') ? false : 'require' })
+  }
+  return sqlClient
+}
+
+async function ensureSchema() {
+  if (!hasDatabase()) return
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      const db = sql()
+      await db`
+        CREATE TABLE IF NOT EXISTS users (
+          id TEXT PRIMARY KEY,
+          email TEXT UNIQUE NOT NULL,
+          name TEXT NOT NULL DEFAULT '',
+          password_hash TEXT NOT NULL,
+          plan TEXT NOT NULL DEFAULT 'none',
+          stripe_customer_id TEXT,
+          stripe_subscription_id TEXT,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS dreams (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          title TEXT NOT NULL,
+          dream_text TEXT NOT NULL,
+          tier TEXT NOT NULL,
+          result JSONB NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS journal_entries (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          title TEXT NOT NULL,
+          body TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS dream_images (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          dream_id TEXT NOT NULL,
+          image_data_url TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS one_time_passes (
+          id TEXT PRIMARY KEY,
+          stripe_session_id TEXT UNIQUE NOT NULL,
+          used BOOLEAN NOT NULL DEFAULT FALSE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+    })()
+  }
+  await schemaReady
+}
+
+function mapUser(row: Record<string, unknown>): UserRecord {
+  return {
+    id: String(row.id),
+    email: String(row.email),
+    name: String(row.name ?? ''),
+    passwordHash: String(row.password_hash),
+    plan: (row.plan as Plan) || 'none',
+    stripeCustomerId: row.stripe_customer_id ? String(row.stripe_customer_id) : null,
+    stripeSubscriptionId: row.stripe_subscription_id ? String(row.stripe_subscription_id) : null,
+    createdAt: new Date(String(row.created_at)).toISOString(),
+  }
+}
+
+export async function createUser(input: {
+  email: string
+  name: string
+  passwordHash: string
+}): Promise<UserRecord> {
+  const user: UserRecord = {
+    id: createId('usr_'),
+    email: input.email.toLowerCase().trim(),
+    name: input.name.trim(),
+    passwordHash: input.passwordHash,
+    plan: 'none',
+    stripeCustomerId: null,
+    stripeSubscriptionId: null,
+    createdAt: new Date().toISOString(),
+  }
+
+  if (!hasDatabase()) {
+    if (memory().users.some((u) => u.email === user.email)) {
+      throw new Error('An account with that email already exists.')
+    }
+    memory().users.push(user)
+    return user
+  }
+
+  await ensureSchema()
+  try {
+    await sql()`
+      INSERT INTO users (id, email, name, password_hash, plan, created_at)
+      VALUES (${user.id}, ${user.email}, ${user.name}, ${user.passwordHash}, ${user.plan}, ${user.createdAt})
+    `
+  } catch {
+    throw new Error('An account with that email already exists.')
+  }
+  return user
+}
+
+export async function findUserByEmail(email: string): Promise<UserRecord | null> {
+  const normalized = email.toLowerCase().trim()
+  if (!hasDatabase()) {
+    return memory().users.find((u) => u.email === normalized) ?? null
+  }
+  await ensureSchema()
+  const rows = await sql()`SELECT * FROM users WHERE email = ${normalized} LIMIT 1`
+  return rows[0] ? mapUser(rows[0] as Record<string, unknown>) : null
+}
+
+export async function findUserById(id: string): Promise<UserRecord | null> {
+  if (!hasDatabase()) {
+    return memory().users.find((u) => u.id === id) ?? null
+  }
+  await ensureSchema()
+  const rows = await sql()`SELECT * FROM users WHERE id = ${id} LIMIT 1`
+  return rows[0] ? mapUser(rows[0] as Record<string, unknown>) : null
+}
+
+export async function updateUser(
+  id: string,
+  patch: Partial<Pick<UserRecord, 'name' | 'passwordHash' | 'plan' | 'stripeCustomerId' | 'stripeSubscriptionId'>>,
+): Promise<UserRecord | null> {
+  const current = await findUserById(id)
+  if (!current) return null
+  const next = { ...current, ...patch }
+
+  if (!hasDatabase()) {
+    memory().users = memory().users.map((u) => (u.id === id ? next : u))
+    return next
+  }
+
+  await ensureSchema()
+  await sql()`
+    UPDATE users SET
+      name = ${next.name},
+      password_hash = ${next.passwordHash},
+      plan = ${next.plan},
+      stripe_customer_id = ${next.stripeCustomerId},
+      stripe_subscription_id = ${next.stripeSubscriptionId}
+    WHERE id = ${id}
+  `
+  return next
+}
+
+export async function deleteUser(id: string): Promise<void> {
+  if (!hasDatabase()) {
+    const db = memory()
+    db.users = db.users.filter((u) => u.id !== id)
+    db.dreams = db.dreams.filter((d) => d.userId !== id)
+    db.journal = db.journal.filter((j) => j.userId !== id)
+    db.images = db.images.filter((i) => i.userId !== id)
+    return
+  }
+  await ensureSchema()
+  await sql()`DELETE FROM users WHERE id = ${id}`
+}
+
+export async function saveDream(dream: DreamRecord): Promise<DreamRecord> {
+  if (!hasDatabase()) {
+    memory().dreams.unshift(dream)
+    return dream
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO dreams (id, user_id, title, dream_text, tier, result, created_at)
+    VALUES (${dream.id}, ${dream.userId}, ${dream.title}, ${dream.dreamText}, ${dream.tier}, ${sql().json(dream.result)}, ${dream.createdAt})
+  `
+  return dream
+}
+
+export async function listDreams(userId: string): Promise<DreamRecord[]> {
+  if (!hasDatabase()) {
+    return memory().dreams.filter((d) => d.userId === userId)
+  }
+  await ensureSchema()
+  const rows = await sql()`SELECT * FROM dreams WHERE user_id = ${userId} ORDER BY created_at DESC`
+  return rows.map((row) => ({
+    id: String(row.id),
+    userId: String(row.user_id),
+    title: String(row.title),
+    dreamText: String(row.dream_text),
+    tier: row.tier as DreamRecord['tier'],
+    result: row.result as DreamRecord['result'],
+    createdAt: new Date(String(row.created_at)).toISOString(),
+  }))
+}
+
+export async function getDream(userId: string, id: string): Promise<DreamRecord | null> {
+  const dreams = await listDreams(userId)
+  return dreams.find((d) => d.id === id) ?? null
+}
+
+export async function saveJournal(entry: JournalRecord): Promise<JournalRecord> {
+  if (!hasDatabase()) {
+    memory().journal.unshift(entry)
+    return entry
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO journal_entries (id, user_id, title, body, created_at)
+    VALUES (${entry.id}, ${entry.userId}, ${entry.title}, ${entry.body}, ${entry.createdAt})
+  `
+  return entry
+}
+
+export async function listJournal(userId: string): Promise<JournalRecord[]> {
+  if (!hasDatabase()) {
+    return memory().journal.filter((j) => j.userId === userId)
+  }
+  await ensureSchema()
+  const rows = await sql()`SELECT * FROM journal_entries WHERE user_id = ${userId} ORDER BY created_at DESC`
+  return rows.map((row) => ({
+    id: String(row.id),
+    userId: String(row.user_id),
+    title: String(row.title),
+    body: String(row.body),
+    createdAt: new Date(String(row.created_at)).toISOString(),
+  }))
+}
+
+export async function saveDreamImage(image: DreamImageRecord): Promise<DreamImageRecord> {
+  if (!hasDatabase()) {
+    memory().images.unshift(image)
+    return image
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO dream_images (id, user_id, dream_id, image_data_url, created_at)
+    VALUES (${image.id}, ${image.userId}, ${image.dreamId}, ${image.imageDataUrl}, ${image.createdAt})
+  `
+  return image
+}
+
+export async function listDreamImages(userId: string, dreamId?: string): Promise<DreamImageRecord[]> {
+  if (!hasDatabase()) {
+    return memory().images.filter((i) => i.userId === userId && (!dreamId || i.dreamId === dreamId))
+  }
+  await ensureSchema()
+  const rows = dreamId
+    ? await sql()`SELECT * FROM dream_images WHERE user_id = ${userId} AND dream_id = ${dreamId} ORDER BY created_at DESC`
+    : await sql()`SELECT * FROM dream_images WHERE user_id = ${userId} ORDER BY created_at DESC`
+  return rows.map((row) => ({
+    id: String(row.id),
+    userId: String(row.user_id),
+    dreamId: String(row.dream_id),
+    imageDataUrl: String(row.image_data_url),
+    createdAt: new Date(String(row.created_at)).toISOString(),
+  }))
+}
+
+export async function countDreamImagesThisMonth(userId: string): Promise<number> {
+  const start = new Date()
+  start.setUTCDate(1)
+  start.setUTCHours(0, 0, 0, 0)
+  const images = await listDreamImages(userId)
+  return images.filter((img) => new Date(img.createdAt) >= start).length
+}
+
+export async function saveOneTimePass(pass: OneTimePass): Promise<OneTimePass> {
+  if (!hasDatabase()) {
+    const existing = memory().oneTime.find((p) => p.stripeSessionId === pass.stripeSessionId)
+    if (existing) return existing
+    memory().oneTime.push(pass)
+    return pass
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO one_time_passes (id, stripe_session_id, used, created_at)
+    VALUES (${pass.id}, ${pass.stripeSessionId}, ${pass.used}, ${pass.createdAt})
+    ON CONFLICT (stripe_session_id) DO NOTHING
+  `
+  return pass
+}
+
+export async function getOneTimePassBySession(sessionId: string): Promise<OneTimePass | null> {
+  if (!hasDatabase()) {
+    return memory().oneTime.find((p) => p.stripeSessionId === sessionId) ?? null
+  }
+  await ensureSchema()
+  const rows = await sql()`SELECT * FROM one_time_passes WHERE stripe_session_id = ${sessionId} LIMIT 1`
+  const row = rows[0]
+  if (!row) return null
+  return {
+    id: String(row.id),
+    stripeSessionId: String(row.stripe_session_id),
+    used: Boolean(row.used),
+    createdAt: new Date(String(row.created_at)).toISOString(),
+  }
+}
+
+export async function markOneTimePassUsed(sessionId: string): Promise<void> {
+  if (!hasDatabase()) {
+    memory().oneTime = memory().oneTime.map((p) =>
+      p.stripeSessionId === sessionId ? { ...p, used: true } : p,
+    )
+    return
+  }
+  await ensureSchema()
+  await sql()`UPDATE one_time_passes SET used = TRUE WHERE stripe_session_id = ${sessionId}`
+}
+
+export async function findUserByStripeCustomer(customerId: string): Promise<UserRecord | null> {
+  if (!hasDatabase()) {
+    return memory().users.find((u) => u.stripeCustomerId === customerId) ?? null
+  }
+  await ensureSchema()
+  const rows = await sql()`SELECT * FROM users WHERE stripe_customer_id = ${customerId} LIMIT 1`
+  return rows[0] ? mapUser(rows[0] as Record<string, unknown>) : null
+}
