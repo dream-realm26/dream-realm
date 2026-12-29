@@ -61,11 +61,11 @@ Use the test keys and test price IDs first. When you are ready for real payments
 
 ## 5. Add the AI Gateway
 
-Dream readings and Disciple Dream Images use the Vercel AI Gateway.
+Dream readings and Disciple Dream Images use the Vercel AI Gateway. The default text model is `openai/gpt-5-mini`. The site does not read `OPENAI_API_KEY`. Adding an OpenAI key alone will not turn interpretations on.
 
 1. In the Vercel project, open **AI Gateway** (or the AI settings for the project).
 2. Enable the gateway and add a payment card if Vercel asks for customer verification.
-3. If Vercel gives you a key, add it as `AI_GATEWAY_API_KEY`.
+3. If Vercel gives you a key, add it as `AI_GATEWAY_API_KEY`. On Vercel, the gateway can also authenticate with the project's OIDC token when that is enabled.
 
 Optional:
 - `AI_MODEL` — text model, default `openai/gpt-5-mini`
@@ -92,6 +92,8 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `AI_MODEL` | Optional text model name |
 | `AI_IMAGE_MODEL` | Optional image model name |
 
+`OPENAI_API_KEY` is not used.
+
 ## What each paid plan does
 
 - **Free**: no account. The reading is not saved.
@@ -104,4 +106,4 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 - No `NEXTAUTH_SECRET`: sign-in pages say sign-in is not set up yet.
 - No Stripe secret or price IDs: paid buttons say payments are not set up yet.
 - No `DATABASE_URL`: the site still opens, but accounts are only kept in temporary memory and will disappear.
-- AI Gateway not verified: interpretation pages show a friendly error instead of crashing.
+- AI Gateway not verified, or no Gateway key/OIDC: interpretation pages say the interpreter is not configured yet.

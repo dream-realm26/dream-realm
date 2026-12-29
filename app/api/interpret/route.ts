@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import { interpretDisciple, interpretFree, interpretSeeker, FRIENDLY_AI_ERROR } from '@/lib/ai'
+import { interpretDisciple, interpretFree, interpretSeeker, logAiError, publicAiError } from '@/lib/ai'
 import { createId } from '@/lib/ids'
 import { getCurrentUser } from '@/lib/session'
 import { getOneTimePassBySession, markOneTimePassUsed, saveDream } from '@/lib/store'
@@ -69,7 +69,8 @@ export async function POST(req: Request) {
     }
 
     return Response.json({ error: 'Unknown interpretation type.' }, { status: 400 })
-  } catch {
-    return Response.json({ error: FRIENDLY_AI_ERROR }, { status: 503 })
+  } catch (error) {
+    logAiError('interpret', error)
+    return Response.json({ error: publicAiError(error) }, { status: 503 })
   }
 }
