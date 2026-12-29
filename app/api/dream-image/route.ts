@@ -1,4 +1,4 @@
-import { createDreamImage, FRIENDLY_AI_ERROR } from '@/lib/ai'
+import { createDreamImage, logAiError, publicAiError } from '@/lib/ai'
 import { createId } from '@/lib/ids'
 import { getCurrentUser } from '@/lib/session'
 import { countDreamImagesThisMonth, getDream, saveDreamImage } from '@/lib/store'
@@ -41,7 +41,8 @@ export async function POST(req: Request) {
       createdAt: new Date().toISOString(),
     })
     return Response.json({ imageDataUrl, imagesLeft: MONTHLY_LIMIT - used - 1 })
-  } catch {
-    return Response.json({ error: FRIENDLY_AI_ERROR }, { status: 503 })
+  } catch (error) {
+    logAiError('dream-image', error)
+    return Response.json({ error: publicAiError(error) }, { status: 503 })
   }
 }
