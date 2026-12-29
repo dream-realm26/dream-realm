@@ -8,8 +8,14 @@ export const FRIENDLY_AI_ERROR =
 export const AI_NOT_CONFIGURED_ERROR =
   'The interpreter is not configured yet. The AI Gateway key is missing or invalid.'
 
+export const AI_MODEL_NOT_FOUND_ERROR =
+  'The configured AI model is not available on the AI Gateway. The site owner needs to update the model setting.'
+
+export const AI_CREDITS_ERROR =
+  'This request could not be completed because the AI Gateway is out of credits or needs payment. The site owner needs to add credits or update billing.'
+
 const MODEL = process.env.AI_MODEL || 'openai/gpt-5-mini'
-const IMAGE_MODEL = process.env.AI_IMAGE_MODEL || 'openai/gpt-image-1'
+const IMAGE_MODEL = process.env.AI_IMAGE_MODEL || 'bfl/flux-3.1-image'
 
 const FREE_MAX_OUTPUT_TOKENS = 8192
 const SEEKER_MAX_OUTPUT_TOKENS = 16384
@@ -24,14 +30,80 @@ function aiErrorText(error: unknown): string {
   return String(error)
 }
 
+function errorChain(error: unknown): unknown[] {
+  const seen = new Set<unknown>()
+  const chain: unknown[] = []
+  let current: unknown = error
+  while (current != null && !seen.has(current)) {
+    seen.add(current)
+    chain.push(current)
+    if (current instanceof Error) current = current.cause
+    else break
+  }
+  return chain
+}
+
+function errorName(error: unknown): string {
+  if (error && typeof error === 'object' && 'name' in error && typeof error.name === 'string') {
+    return error.name
+  }
+  return ''
+}
+
+function errorType(error: unknown): string {
+  if (error && typeof error === 'object' && 'type' in error && typeof error.type === 'string') {
+    return error.type
+  }
+  return ''
+}
+
+function errorStatus(error: unknown): number | undefined {
+  if (error && typeof error === 'object') {
+    if ('statusCode' in error && typeof error.statusCode === 'number') return error.statusCode
+    if ('status' in error && typeof error.status === 'number') return error.status
+  }
+  return undefined
+}
+
 export function isAiConfigurationError(error: unknown): boolean {
-  return /unauthenticated|authentication failed|no authentication provided|AI_GATEWAY_API_KEY|invalid api key|customer_verification_required/i.test(
-    aiErrorText(error),
+  return errorChain(error).some((item) =>
+    /unauthenticated|authentication failed|no authentication provided|AI_GATEWAY_API_KEY|invalid api key|customer_verification_required/i.test(
+      aiErrorText(item),
+    ),
   )
 }
 
+export function isAiModelNotFoundError(error: unknown): boolean {
+  return errorChain(error).some((item) => {
+    const name = errorName(item)
+    const type = errorType(item)
+    const text = aiErrorText(item)
+    return (
+      name === 'GatewayModelNotFoundError' ||
+      type === 'model_not_found' ||
+      /model ['"].+['"] not found|model_not_found/i.test(text)
+    )
+  })
+}
+
+export function isAiCreditsError(error: unknown): boolean {
+  return errorChain(error).some((item) => {
+    const status = errorStatus(item)
+    const text = aiErrorText(item)
+    return (
+      status === 402 ||
+      /insufficient[_ ]?(funds|credits)|quota_for_entity_exceeded|payment required|out of credits|credit balance/i.test(
+        text,
+      )
+    )
+  })
+}
+
 export function publicAiError(error: unknown): string {
-  return isAiConfigurationError(error) ? AI_NOT_CONFIGURED_ERROR : FRIENDLY_AI_ERROR
+  if (isAiConfigurationError(error)) return AI_NOT_CONFIGURED_ERROR
+  if (isAiModelNotFoundError(error)) return AI_MODEL_NOT_FOUND_ERROR
+  if (isAiCreditsError(error)) return AI_CREDITS_ERROR
+  return FRIENDLY_AI_ERROR
 }
 
 function stringifyCause(cause: unknown): string {
@@ -239,7 +311,8 @@ Return a Disciple reading:
 export async function createDreamImage(dream: string): Promise<string> {
   const { image } = await generateImage({
     model: IMAGE_MODEL,
-    prompt: `A reverent, painterly illustration of this dream, no text, no letters: ${dream.slice(0, 800)}`,
+    prompt: `A realistic, photographic, cinematic, reverent image of this dream, no text, no letters: ${dream.slice(0, 800)}`,
+    aspectRatio: '1:1',
   })
   const base64 = image.base64
   const mediaType = image.mediaType || 'image/png'

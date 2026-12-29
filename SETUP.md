@@ -61,7 +61,7 @@ Use the test keys and test price IDs first. When you are ready for real payments
 
 ## 5. Add the AI Gateway
 
-Dream readings and Disciple Dream Images use the Vercel AI Gateway. The default text model is `openai/gpt-5-mini`. The site does not read `OPENAI_API_KEY`. Adding an OpenAI key alone will not turn interpretations on.
+Dream readings and Disciple Dream Images use the Vercel AI Gateway. The default text model is `openai/gpt-5-mini`. The default image model is `bfl/flux-3.1-image`. The site does not read `OPENAI_API_KEY`. Adding an OpenAI key alone will not turn interpretations on. FLUX 3.1 Image needs purchased AI Gateway Credits.
 
 1. In the Vercel project, open **AI Gateway** (or the AI settings for the project).
 2. Enable the gateway and add a payment card if Vercel asks for customer verification.
@@ -69,7 +69,7 @@ Dream readings and Disciple Dream Images use the Vercel AI Gateway. The default 
 
 Optional:
 - `AI_MODEL` — text model, default `openai/gpt-5-mini`
-- `AI_IMAGE_MODEL` — image model, default `openai/gpt-image-1`
+- `AI_IMAGE_MODEL` — image model, default `bfl/flux-3.1-image`
 
 Keep `AI_GATEWAY_API_KEY` server-only. Do not add a `NEXT_PUBLIC_` version.
 
