@@ -176,9 +176,9 @@ export default function TermsPage() {
       <h2>8. Third-party services</h2>
       <p>
         The Service relies on third parties, including Vercel, the Vercel AI Gateway, OpenAI (the
-        default model provider), Stripe, and a Postgres database host. Their own terms and privacy
-        policies apply to their services. We are not responsible for third-party sites or services
-        we do not control.
+        default text model provider), Black Forest Labs (the default Dream Image model provider),
+        Stripe, and a Postgres database host. Their own terms and privacy policies apply to their
+        services. We are not responsible for third-party sites or services we do not control.
       </p>
 
       <h2>9. Disclaimer of warranties</h2>
