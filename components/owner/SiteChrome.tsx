@@ -9,10 +9,10 @@ export function OwnerFooter() {
   )
 }
 
-export function OwnerHeader({ back = true }: { back?: boolean }) {
+export function OwnerHeader({ back = true, logoHref = '/page2' }: { back?: boolean; logoHref?: string }) {
   return (
     <header className="owner-header">
-      <Link href="/page2" className="owner-logo">
+      <Link href={logoHref} className="owner-logo">
         Dream Realm<span>BIBLICAL DREAM INTERPRETATION</span>
       </Link>
       {back ? (
