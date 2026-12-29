@@ -2,16 +2,20 @@
 
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Suspense, useState } from 'react'
 import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
+import { safeNextPath } from '@/lib/safe-next'
 
-export default function SignUpPage() {
+function SignUpForm() {
   const router = useRouter()
+  const params = useSearchParams()
+  const next = params.get('next')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const signInLink = next ? `/sign-in?next=${encodeURIComponent(safeNextPath(next))}` : '/sign-in'
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -28,10 +32,10 @@ export default function SignUpPage() {
     }
     const result = await signIn('credentials', { email, password, redirect: false })
     if (result?.error) {
-      router.push('/sign-in')
+      router.push(signInLink)
       return
     }
-    router.push('/page2')
+    router.push(next ? safeNextPath(next, '/page2') : '/page2')
   }
 
   return (
@@ -48,10 +52,18 @@ export default function SignUpPage() {
         {error ? <p className="form-error">{error}</p> : null}
         <button className="gold-btn" type="submit">Create Account</button>
         <p className="lead" style={{ marginTop: '1rem' }}>
-          Already have an account? <Link href="/sign-in" className="list-link">Sign in</Link>
+          Already have an account? <Link href={signInLink} className="list-link">Sign in</Link>
         </p>
       </form>
       <OwnerFooter />
     </div>
+  )
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense>
+      <SignUpForm />
+    </Suspense>
   )
 }
