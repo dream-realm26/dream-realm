@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import Link from 'next/link'
 import { DreamForm } from '@/components/owner/DreamForm'
 import { OwnerFooter, OwnerHeader } from '@/components/owner/SiteChrome'
 import { getOneTimePassBySession } from '@/lib/store'
@@ -16,6 +17,11 @@ export default async function OneTimePage() {
         <h1 className="page-title">One-Time Disciple Report</h1>
         <div className="price">$20</div>
         <p className="lead">Full Disciple-level research for a single dream. All symbols, all biblical meanings, Hebrew & Greek studies, and reflection points. Not saved to an account.</p>
+        <p className="legal-agree">
+          By purchasing this report you agree to the{' '}
+          <Link href="/terms" className="list-link">Terms of Service</Link> and{' '}
+          <Link href="/privacy" className="list-link">Privacy Policy</Link>.
+        </p>
         <div className="input-disclaimer">
           <strong>Before you continue</strong>
           Remain in prayer as you consider this report. Dream Realm provides biblical references, original-language insights, and AI-assisted interpretations for study and reflection only. It does not offer personal advice. Compare everything with Scripture and seek the guidance of the Holy Spirit, your pastor, and trusted advisors before any decision. Copy your report if you wish to keep it — it will not be stored. If you want to save reports on this website, sign up for the Disciple Account.

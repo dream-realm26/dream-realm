@@ -5,6 +5,11 @@ export function OwnerFooter() {
   return (
     <footer className="owner-footer">
       © 2026 Dream Realm. All rights reserved. &nbsp;|&nbsp; Grounded in Scripture. Led by the Spirit.
+      <div className="owner-footer-links">
+        <Link href="/privacy">Privacy Policy</Link>
+        &nbsp;·&nbsp;
+        <Link href="/terms">Terms of Service</Link>
+      </div>
     </footer>
   )
 }
@@ -51,6 +56,11 @@ export function MemberSidebar({ active }: { active: string }) {
         </Link>
       ))}
       <SignOutButton />
+      <div className="sidebar-legal">
+        <Link href="/privacy">Privacy Policy</Link>
+        <br />
+        <Link href="/terms">Terms of Service</Link>
+      </div>
       <div className="sidebar-quote">
         “For God speaks in one way, and in two, though man does not perceive it.”
         <br />— Job 33:14

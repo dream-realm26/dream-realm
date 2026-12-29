@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 export default function Home() {
   return (
-    <main className="home-shell flex min-h-screen flex-col items-center justify-center px-5 py-16 text-center sm:px-8">
+    <main className="home-shell relative flex min-h-screen flex-col items-center justify-center px-5 py-16 text-center sm:px-8">
       <h1 className="max-w-full font-serif text-[clamp(2.4rem,10vw,5.15rem)] font-normal leading-[1.05] tracking-[0.03em] text-foreground [text-shadow:var(--shadow-glow)]">
         Dream Realm
       </h1>
@@ -17,6 +17,11 @@ export default function Home() {
       >
         Enter Your Dream Realm
       </Link>
+      <footer className="home-footer">
+        <Link href="/privacy">Privacy Policy</Link>
+        {' · '}
+        <Link href="/terms">Terms of Service</Link>
+      </footer>
     </main>
   )
 }

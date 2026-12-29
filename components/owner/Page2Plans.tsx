@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -55,6 +56,12 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
       </div>
 
       {message ? <p className="setup-note">{message}</p> : null}
+
+      <p className="legal-agree">
+        By choosing a plan or the one-time report, you agree to the{' '}
+        <Link href="/terms">Terms of Service</Link> and{' '}
+        <Link href="/privacy">Privacy Policy</Link>.
+      </p>
 
       <section className="plans">
         <div className="plan">

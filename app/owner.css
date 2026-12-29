@@ -53,6 +53,15 @@
   font-size: 0.8rem;
   color: #c9c0b0;
 }
+.owner-footer a {
+  color: #ffd78c;
+  text-decoration: none;
+}
+.owner-footer a:hover { text-decoration: underline; }
+.owner-footer-links {
+  margin-top: 0.7rem;
+  letter-spacing: 0.04em;
+}
 
 .page2-verse {
   text-align: center;
@@ -586,6 +595,89 @@
 .dream-image-box { margin-top: 1.5rem; text-align: center; }
 .dream-image-box img { max-width: 100%; border-radius: 10px; border: 1px solid rgba(255, 215, 140, 0.2); }
 .list-link { color: #ffd78c; }
+
+.legal-doc {
+  max-width: 740px;
+  margin: 2.4rem auto 3rem;
+  padding: 0 1.5rem 1rem;
+}
+.legal-kicker {
+  text-align: center;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: #ffd78c;
+}
+.legal-doc h1 {
+  color: #ffd78c;
+  font-weight: 400;
+  text-align: center;
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  margin-bottom: 0.4rem;
+}
+.legal-effective {
+  text-align: center;
+  opacity: 0.85;
+  margin-bottom: 2rem;
+}
+.legal-doc h2 {
+  color: #ffd78c;
+  font-weight: 400;
+  font-size: 1.35rem;
+  margin: 2rem 0 0.7rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid rgba(255, 215, 140, 0.2);
+}
+.legal-doc h3 {
+  color: #ffd78c;
+  font-weight: 400;
+  font-size: 1.12rem;
+  margin: 1.3rem 0 0.5rem;
+}
+.legal-doc p,
+.legal-doc li {
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+.legal-doc p { margin-bottom: 0.9rem; }
+.legal-doc ul {
+  margin: 0 0 1rem 1.2rem;
+  padding: 0;
+}
+.legal-doc li { margin-bottom: 0.45rem; }
+.legal-doc strong { color: #f6e7c4; font-weight: 600; }
+.legal-doc code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  color: #ffd78c;
+}
+.legal-placeholder {
+  color: #ffd78c;
+  font-style: italic;
+}
+.legal-crosslink {
+  margin-top: 2.2rem;
+  text-align: center;
+}
+.legal-agree {
+  text-align: center;
+  margin: 1rem auto 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  opacity: 0.92;
+}
+.legal-agree a { color: #ffd78c; }
+.sidebar-legal {
+  margin-top: 1.4rem;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.sidebar-legal a {
+  color: #ffd78c;
+  text-decoration: none;
+}
+.sidebar-legal a:hover { text-decoration: underline; }
 
 @media (max-width: 900px) {
   .plans { grid-template-columns: 1fr 1fr; }
