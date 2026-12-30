@@ -920,6 +920,44 @@
   text-decoration: underline;
 }
 
+.about-doc {
+  max-width: 740px;
+  margin: 2.4rem auto 3rem;
+  padding: 0 1.5rem 1rem;
+}
+.about-doc h1 {
+  color: var(--gold);
+  font-weight: 400;
+  text-align: center;
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  margin-bottom: 1.4rem;
+}
+.about-doc h2 {
+  color: var(--gold);
+  font-weight: 400;
+  font-size: 1.35rem;
+  margin: 2rem 0 0.7rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.about-doc p {
+  font-size: 1.08rem;
+  line-height: 1.8;
+  margin-bottom: 0.95rem;
+}
+.about-doc strong { color: var(--foreground); font-weight: 600; }
+.about-quote {
+  margin: 2rem 0 0;
+  padding: 1.2rem 1.3rem;
+  border-left: 2px solid var(--gold);
+  background: var(--surface);
+  color: var(--gold);
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.7;
+  text-align: center;
+}
+
 .legal-doc {
   max-width: 740px;
   margin: 2.4rem auto 3rem;

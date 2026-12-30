@@ -6,6 +6,8 @@ export function OwnerFooter() {
     <footer className="owner-footer">
       © 2026 Dream Realm. All rights reserved. &nbsp;|&nbsp; Grounded in Scripture. Led by the Spirit.
       <div className="owner-footer-links">
+        <Link href="/about">About</Link>
+        &nbsp;·&nbsp;
         <Link href="/privacy">Privacy Policy</Link>
         &nbsp;·&nbsp;
         <Link href="/terms">Terms of Service</Link>
@@ -16,6 +18,7 @@ export function OwnerFooter() {
 
 const NAV = [
   { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
   { href: '/page2', label: 'Plans' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/readings', label: 'Dream Readings' },
@@ -43,6 +46,8 @@ export function MemberSidebar({ active }: { active: string }) {
       ))}
       <SignOutButton />
       <div className="sidebar-legal">
+        <Link href="/about">About</Link>
+        <br />
         <Link href="/privacy">Privacy Policy</Link>
         <br />
         <Link href="/terms">Terms of Service</Link>

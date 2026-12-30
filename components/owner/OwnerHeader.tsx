@@ -11,6 +11,7 @@ export async function OwnerHeader({ back = true, logoHref = '/page2' }: { back?:
       </Link>
       <nav>
         <Link href="/">Home</Link>
+        <Link href="/about">About</Link>
         {back ? <Link href="/page2">Back</Link> : null}
         {user ? (
           <Link href="/dashboard">Dashboard</Link>
