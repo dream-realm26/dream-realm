@@ -13,7 +13,7 @@ export default async function JournalPage({
 }) {
   const user = await requireMember(pathWithQuery('/journal', searchParams))
   const journal = await listJournal(user.id)
-  const plan = user.plan === 'disciple' ? 'disciple' : 'seeker'
+  const plan = user.effectivePlan === 'disciple' ? 'disciple' : 'seeker'
 
   return (
     <MemberShell active="/journal">

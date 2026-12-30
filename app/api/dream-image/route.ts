@@ -1,4 +1,4 @@
-import { createDreamImage, logAiError, publicAiError } from '@/lib/ai'
+import { createDreamImage, isAiCreditsError, logAiError, publicAiError } from '@/lib/ai'
 import { aiMockEnabled, mockCreateDreamImage } from '@/lib/ai-mock'
 import { createId } from '@/lib/ids'
 import {
@@ -25,7 +25,7 @@ export const maxDuration = 300
 export async function POST(req: Request) {
   const user = await getCurrentUser()
   if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
-  if (user.plan !== 'disciple') {
+  if (user.effectivePlan !== 'disciple') {
     return Response.json({ error: 'Dream Image is available on the Disciple Account.' }, { status: 403 })
   }
 
@@ -94,6 +94,9 @@ export async function POST(req: Request) {
     } catch (error) {
       await refundUsage(subjectKey, 'image', period)
       logAiError('dream-image', error)
+      if (isAiCreditsError(error)) {
+        return Response.json({ notice: 'Coming soon feature' }, { status: 503 })
+      }
       return Response.json({ error: publicAiError(error) }, { status: 503 })
     }
   } finally {

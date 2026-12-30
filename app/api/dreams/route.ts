@@ -8,7 +8,7 @@ const UNFOLD_MAX = 4000
 export async function PATCH(req: Request) {
   const user = await getCurrentUser()
   if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
-  if (user.plan !== 'seeker' && user.plan !== 'disciple') {
+  if (user.effectivePlan !== 'seeker' && user.effectivePlan !== 'disciple') {
     return Response.json({ error: 'A Seeker or Disciple subscription is required.' }, { status: 403 })
   }
 
@@ -26,7 +26,7 @@ export async function PATCH(req: Request) {
   if (!current) return Response.json({ error: 'That dream could not be found.' }, { status: 404 })
 
   if (body.unfoldNote !== undefined) {
-    if (!canUseFeature(audienceFromPlan(user.plan), 'unfoldNote')) {
+    if (!canUseFeature(audienceFromPlan(user.effectivePlan), 'unfoldNote')) {
       return Response.json({ error: 'Available on Seeker.' }, { status: 403 })
     }
     if (typeof body.unfoldNote !== 'string') {

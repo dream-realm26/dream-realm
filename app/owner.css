@@ -371,6 +371,11 @@
 .gold-btn:disabled { background: #555; color: #aaa; cursor: not-allowed; }
 .gold-btn:not(:disabled):hover { background: var(--gold-hover); }
 
+.calm-notice {
+  margin-top: 0.7rem;
+  color: var(--gold);
+  font-size: 0.95rem;
+}
 .form-error, .setup-note {
   text-align: center;
   margin: 1rem 0;

@@ -88,10 +88,10 @@ export async function POST(req: Request) {
     if (tier === 'seeker' || tier === 'disciple') {
       const user = await getCurrentUser()
       if (!user) return jsonError('Please sign in first.', 401)
-      if (tier === 'seeker' && user.plan !== 'seeker' && user.plan !== 'disciple') {
+      if (tier === 'seeker' && user.effectivePlan !== 'seeker' && user.effectivePlan !== 'disciple') {
         return jsonError('A Seeker subscription is required.', 403)
       }
-      if (tier === 'disciple' && user.plan !== 'disciple') {
+      if (tier === 'disciple' && user.effectivePlan !== 'disciple') {
         return jsonError('A Disciple subscription is required.', 403)
       }
 

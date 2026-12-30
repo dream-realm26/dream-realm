@@ -23,7 +23,7 @@ export default async function InterpretationDetailPage({
   if (!dream) notFound()
 
   const images = dream.tier === 'disciple' ? await listDreamImages(user.id, dream.id) : []
-  const used = user.plan === 'disciple' ? await countDreamImagesThisMonth(user.id) : 0
+  const used = user.effectivePlan === 'disciple' ? await countDreamImagesThisMonth(user.id) : 0
   const imageLimit = getAiLimits().imageMonthly
 
   return (
@@ -32,7 +32,7 @@ export default async function InterpretationDetailPage({
         <Link href="/readings" className="list-link">Back to Dream Readings</Link>
       </p>
       {dream.tier === 'seeker' ? (
-        <SeekerResultView dream={dream} audience={audienceFromPlan(user.plan)} />
+        <SeekerResultView dream={dream} audience={audienceFromPlan(user.effectivePlan)} />
       ) : (
         <DiscipleResultView
           dreamText={dream.dreamText}
@@ -44,7 +44,7 @@ export default async function InterpretationDetailPage({
           imageLimit={imageLimit}
           existingImage={images[0]?.imageDataUrl ?? null}
           unfoldNote={dream.unfoldNote ?? ''}
-          audience={audienceFromPlan(user.plan)}
+          audience={audienceFromPlan(user.effectivePlan)}
         />
       )}
     </MemberShell>

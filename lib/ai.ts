@@ -252,10 +252,21 @@ Only cite Bible verses and quotations you are confident exist. Do not invent ref
 If unsure of a Strong's number or verse, choose a well-known accurate alternative rather than guessing.
 Keep language clear, humble, and suitable for study.`
 
+export const GATEWAY_PROVIDER_OPTIONS = {
+  gateway: {
+    disallowPromptTraining: true,
+  },
+} as const
+
 const INTERPRET_PROVIDER_OPTIONS = {
   openai: {
     reasoningEffort: 'low' as const,
   },
+  ...GATEWAY_PROVIDER_OPTIONS,
+}
+
+export const IMAGE_PROVIDER_OPTIONS = {
+  ...GATEWAY_PROVIDER_OPTIONS,
 }
 
 async function generateStructuredOutput<T>(options: {
@@ -351,6 +362,7 @@ export async function createDreamImage(dream: string): Promise<string> {
     model: IMAGE_MODEL,
     prompt: `A realistic, photographic, cinematic, reverent image of this dream, no text, no letters: ${dream.slice(0, 800)}`,
     aspectRatio: '1:1',
+    providerOptions: IMAGE_PROVIDER_OPTIONS,
   })
   const base64 = image.base64
   const mediaType = image.mediaType || 'image/png'

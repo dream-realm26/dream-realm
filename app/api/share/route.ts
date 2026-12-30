@@ -7,7 +7,7 @@ import { appUrl } from '@/lib/stripe'
 async function requireDiscipleDream(dreamId: string) {
   const user = await getCurrentUser()
   if (!user) return { error: Response.json({ error: 'Please sign in first.' }, { status: 401 }) }
-  if (!canUseFeature(audienceFromPlan(user.plan), 'sharePrivately')) {
+  if (!canUseFeature(audienceFromPlan(user.effectivePlan), 'sharePrivately')) {
     return { error: Response.json({ error: 'Available on Disciple.' }, { status: 403 }) }
   }
   const dream = await getDream(user.id, dreamId)

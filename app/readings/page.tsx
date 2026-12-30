@@ -13,7 +13,7 @@ export default async function ReadingsPage({
 }) {
   const user = await requireMember(pathWithQuery('/readings', searchParams))
   const dreams = await listDreams(user.id)
-  const plan = user.plan === 'disciple' ? 'disciple' : 'seeker'
+  const plan = user.effectivePlan === 'disciple' ? 'disciple' : 'seeker'
 
   return (
     <MemberShell active="/readings">
