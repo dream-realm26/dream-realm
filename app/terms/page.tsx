@@ -77,7 +77,9 @@ export default function TermsPage() {
         They renew automatically at the end of each billing period until you cancel. Stripe charges
         the payment method on file at the start of each billing period. You can update payment
         details or cancel through Manage Subscription on the Account page, which opens the Stripe
-        customer portal.
+        customer portal. Members can also switch between Seeker and Disciple, and between monthly
+        and yearly billing, from that portal. Plan changes take effect right away. Moving to a
+        lower plan gives a prorated credit toward future bills.
       </p>
       <p>
         If you cancel, the subscription remains active through the end of the period you already

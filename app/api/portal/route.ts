@@ -4,6 +4,7 @@ import {
   getStripe,
   hasStripe,
   PAYMENTS_UNSET_MESSAGE,
+  planSwitchPortalConfigurationId,
   PORTAL_FAILED_MESSAGE,
   PORTAL_NO_CUSTOMER_MESSAGE,
 } from '@/lib/stripe'
@@ -24,8 +25,10 @@ export async function POST() {
     return Response.json({ error: PORTAL_NO_CUSTOMER_MESSAGE }, { status: 400 })
   }
   try {
+    const configuration = await planSwitchPortalConfigurationId(stripe)
     const portal = await stripe.billingPortal.sessions.create({
       customer: user.stripeCustomerId,
+      configuration,
       return_url: `${appUrl()}/account`,
     })
     if (!portal.url) {

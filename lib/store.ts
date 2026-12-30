@@ -83,6 +83,7 @@ async function ensureSchema() {
       await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS marketing_opt_in BOOLEAN NOT NULL DEFAULT FALSE`
       await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS marketing_opt_in_at TIMESTAMPTZ`
       await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS unsubscribe_token TEXT`
+      await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS billing_interval TEXT`
       const missingTokens = await db`SELECT id FROM users WHERE unsubscribe_token IS NULL OR unsubscribe_token = ''`
       for (const row of missingTokens) {
         await db`UPDATE users SET unsubscribe_token = ${createId('unsub_')} WHERE id = ${String(row.id)}`
@@ -193,6 +194,7 @@ function mapUser(row: Record<string, unknown>): UserRecord {
     name: String(row.name ?? ''),
     passwordHash: String(row.password_hash),
     plan: (row.plan as Plan) || 'none',
+    billingInterval: row.billing_interval === 'year' || row.billing_interval === 'month' ? row.billing_interval : null,
     stripeCustomerId: row.stripe_customer_id ? String(row.stripe_customer_id) : null,
     stripeSubscriptionId: row.stripe_subscription_id ? String(row.stripe_subscription_id) : null,
     marketingOptIn: Boolean(row.marketing_opt_in),
@@ -215,6 +217,7 @@ export async function createUser(input: {
     name: input.name.trim(),
     passwordHash: input.passwordHash,
     plan: 'none',
+    billingInterval: null,
     stripeCustomerId: null,
     stripeSubscriptionId: null,
     marketingOptIn,
@@ -269,7 +272,7 @@ export async function findUserById(id: string): Promise<UserRecord | null> {
 
 export async function updateUser(
   id: string,
-  patch: Partial<Pick<UserRecord, 'name' | 'passwordHash' | 'plan' | 'stripeCustomerId' | 'stripeSubscriptionId' | 'marketingOptIn' | 'marketingOptInAt' | 'unsubscribeToken'>>,
+  patch: Partial<Pick<UserRecord, 'name' | 'passwordHash' | 'plan' | 'billingInterval' | 'stripeCustomerId' | 'stripeSubscriptionId' | 'marketingOptIn' | 'marketingOptInAt' | 'unsubscribeToken'>>,
 ): Promise<UserRecord | null> {
   const current = await findUserById(id)
   if (!current) return null
@@ -286,6 +289,7 @@ export async function updateUser(
       name = ${next.name},
       password_hash = ${next.passwordHash},
       plan = ${next.plan},
+      billing_interval = ${next.billingInterval},
       stripe_customer_id = ${next.stripeCustomerId},
       stripe_subscription_id = ${next.stripeSubscriptionId},
       marketing_opt_in = ${next.marketingOptIn},

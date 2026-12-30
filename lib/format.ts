@@ -1,4 +1,5 @@
 export function formatDate(iso: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return formatDay(iso)
   return new Date(iso).toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',

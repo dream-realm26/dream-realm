@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { localToday } from '@/lib/dates'
+import { useLocalToday } from '@/lib/use-local-today'
 import { VoiceCaptureButton } from './VoiceCapture'
 
 type Tier = 'free' | 'seeker' | 'disciple' | 'one-time'
@@ -19,10 +20,15 @@ export function DreamForm({
   formClass?: string
 }) {
   const router = useRouter()
-  const today = localToday()
+  const today = useLocalToday()
   const [acked, setAcked] = useState(false)
   const [dream, setDream] = useState('')
-  const [dreamDate, setDreamDate] = useState(today)
+  const [dreamDate, setDreamDate] = useState('')
+  const [dateTouched, setDateTouched] = useState(false)
+
+  useEffect(() => {
+    if (today && !dateTouched) setDreamDate(today)
+  }, [today, dateTouched])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -31,7 +37,9 @@ export function DreamForm({
     if (!acked) return
     const text = dream.trim()
     if (!text) return
-    if (dreamDate > today) {
+    const chosenDate = dreamDate || localToday()
+    const localMax = localToday()
+    if (chosenDate > localMax) {
       setError('The dream date cannot be in the future.')
       return
     }
@@ -41,7 +49,7 @@ export function DreamForm({
       const res = await fetch('/api/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dream: text, tier, dreamDate }),
+        body: JSON.stringify({ dream: text, tier, dreamDate: chosenDate }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -57,7 +65,7 @@ export function DreamForm({
         JSON.stringify({
           dream: text,
           result: data.result,
-          dreamDate: data.dreamDate || dreamDate,
+          dreamDate: data.dreamDate || chosenDate,
           createdAt: new Date().toISOString(),
         }),
       )
@@ -106,9 +114,12 @@ export function DreamForm({
           className="date-input"
           type="date"
           value={dreamDate}
-          max={today}
+          max={today || undefined}
           min="1900-01-01"
-          onChange={(e) => setDreamDate(e.target.value || today)}
+          onChange={(e) => {
+            setDateTouched(true)
+            setDreamDate(e.target.value || localToday())
+          }}
         />
         <button type="submit" id="submit-btn" className="gold-btn" disabled={!acked || loading}>
           {loading ? 'Interpreting...' : buttonLabel}

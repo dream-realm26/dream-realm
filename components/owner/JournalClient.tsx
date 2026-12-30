@@ -1,8 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { localToday } from '@/lib/dates'
 import { formatDay } from '@/lib/format'
+import { useLocalToday } from '@/lib/use-local-today'
 import { JOURNAL_BODY_MAX, JOURNAL_MOOD_MAX, JOURNAL_TITLE_MAX } from '@/lib/journal'
 import type { JournalRecord } from '@/lib/types'
 import { VoiceCaptureButton } from './VoiceCapture'
@@ -14,15 +15,20 @@ export function JournalClient({
   plan: 'seeker' | 'disciple'
   initialEntries: JournalRecord[]
 }) {
-  const today = localToday()
+  const today = useLocalToday()
   const [entries, setEntries] = useState(initialEntries)
   const [query, setQuery] = useState('')
   const [appliedQuery, setAppliedQuery] = useState('')
   const [title, setTitle] = useState('')
   const [mood, setMood] = useState('')
-  const [entryDate, setEntryDate] = useState(today)
+  const [entryDate, setEntryDate] = useState('')
+  const [dateTouched, setDateTouched] = useState(false)
   const [draft, setDraft] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (today && !dateTouched && !editingId) setEntryDate(today)
+  }, [today, dateTouched, editingId])
   const [openId, setOpenId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -46,7 +52,8 @@ export function JournalClient({
   function resetComposer() {
     setTitle('')
     setMood('')
-    setEntryDate(today)
+    setEntryDate(today || localToday())
+    setDateTouched(false)
     setDraft('')
     setEditingId(null)
   }
@@ -55,7 +62,7 @@ export function JournalClient({
     setError('')
     setBusy(true)
     try {
-      const payload = { title, body: draft, mood, entryDate }
+      const payload = { title, body: draft, mood, entryDate: entryDate || localToday() }
       const res = await fetch('/api/journal', {
         method: editingId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -101,6 +108,7 @@ export function JournalClient({
     setEditingId(entry.id)
     setTitle(entry.title)
     setMood(entry.mood)
+    setDateTouched(true)
     setEntryDate(entry.entryDate)
     setDraft(entry.body)
     setOpenId(entry.id)
@@ -164,9 +172,12 @@ export function JournalClient({
             className="date-input"
             type="date"
             value={entryDate}
-            max={today}
+            max={today || undefined}
             min="1900-01-01"
-            onChange={(e) => setEntryDate(e.target.value || today)}
+            onChange={(e) => {
+              setDateTouched(true)
+              setEntryDate(e.target.value || localToday())
+            }}
           />
           <div className="dream-form-label-row">
             <label htmlFor="journal-body">Entry</label>

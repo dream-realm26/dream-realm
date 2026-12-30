@@ -1,7 +1,7 @@
 import { headers } from 'next/headers'
 import { createId } from '@/lib/ids'
 import { findUserByStripeCustomer, saveOneTimePass, updateUser } from '@/lib/store'
-import { getStripe, resolvePaidPlan } from '@/lib/stripe'
+import { getStripe, resolvePaidPlan, resolveSubscriptionInterval, resolveSubscriptionPlan } from '@/lib/stripe'
 
 export async function POST(req: Request) {
   const stripe = getStripe()
@@ -35,14 +35,16 @@ export async function POST(req: Request) {
       const subscriptionId = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id
       let userId = session.metadata?.userId
       let plan = resolvePaidPlan(session.metadata?.plan, undefined)
+      let interval: 'month' | 'year' | null =
+        session.metadata?.interval === 'year' || session.metadata?.interval === 'month' ? session.metadata.interval : null
 
-      if (subscriptionId && (!userId || !plan)) {
+      if (subscriptionId) {
         try {
           const subscription = await stripe.subscriptions.retrieve(subscriptionId)
           userId = userId || subscription.metadata?.userId
           const price = subscription.items.data[0]?.price
-          const priceId = typeof price === 'string' ? price : price?.id
-          plan = plan || resolvePaidPlan(subscription.metadata?.plan, priceId)
+          plan = (await resolveSubscriptionPlan(stripe, price, subscription.metadata?.plan || session.metadata?.plan)) || plan
+          interval = (await resolveSubscriptionInterval(stripe, price, subscription.metadata?.interval || session.metadata?.interval)) || interval
         } catch {
           // Keep checkout metadata if the subscription cannot be loaded.
         }
@@ -51,6 +53,7 @@ export async function POST(req: Request) {
       if (userId && plan) {
         await updateUser(userId, {
           plan,
+          billingInterval: interval,
           stripeCustomerId: typeof session.customer === 'string' ? session.customer : null,
           stripeSubscriptionId: subscriptionId || null,
         })
@@ -66,10 +69,11 @@ export async function POST(req: Request) {
       if (user) {
         const active = subscription.status === 'active' || subscription.status === 'trialing'
         const price = subscription.items.data[0]?.price
-        const priceId = typeof price === 'string' ? price : price?.id
-        const plan = resolvePaidPlan(subscription.metadata?.plan, priceId)
+        const plan = await resolveSubscriptionPlan(stripe, price, subscription.metadata?.plan)
+        const interval = await resolveSubscriptionInterval(stripe, price, subscription.metadata?.interval)
         await updateUser(user.id, {
           plan: active && plan ? plan : 'none',
+          billingInterval: active ? interval : null,
           stripeSubscriptionId: subscription.id,
         })
       }

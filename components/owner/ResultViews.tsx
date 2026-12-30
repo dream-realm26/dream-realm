@@ -20,7 +20,7 @@ export function FreeResultView({
     <div className="free-result-wrap">
       <div className="free-kicker">✦ FREE INTERPRETATION ✦</div>
       <h1>{result.title}</h1>
-      {dreamDate ? <p className="dreamed-on">Dreamed on {formatDay(dreamDate)}</p> : null}
+      {dreamDate ? <p className="dreamed-on">{formatDay(dreamDate)}</p> : null}
       <div className="free-section-title">YOUR DREAM</div>
       <p className="dream-text-plain">{dream}</p>
       <div className="free-section-title">KEY SYMBOLS</div>
@@ -74,7 +74,7 @@ export function SeekerResultView({
     <div className="print-reading">
       <div className="result-header">✦ SEEKER INTERPRETATION ✦</div>
       <h2 className="result-title">Interpretation: {dream.title}</h2>
-      <p className="dreamed-chip">Dreamed on {formatDay(dream.dreamDate)}</p>
+      <p className="dreamed-chip">{formatDay(dream.dreamDate)}</p>
       {!shared ? <ReadingActions audience={audience} dreamId={dream.id} /> : null}
       <div className="meta">
         Interpreted on {formatDate(dream.createdAt)} &nbsp;|&nbsp; Seeker Access
@@ -172,7 +172,7 @@ export function DiscipleResultView({
     <div className="print-reading">
       <div className="result-header">✦ DREAM INTERPRETATION RESULT ✦</div>
       <h2 className="result-title">Interpretation: {result.title}</h2>
-      {dreamDate ? <p className="dreamed-chip">Dreamed on {formatDay(dreamDate)}</p> : null}
+      {dreamDate ? <p className="dreamed-chip">{formatDay(dreamDate)}</p> : null}
       {!shared ? <ReadingActions audience={featureAudience} dreamId={dreamId} /> : null}
       <div className="meta">
         Interpreted on {formatDate(createdAt)} &nbsp;|&nbsp; Scripture Anchor: {result.scriptureAnchor}
