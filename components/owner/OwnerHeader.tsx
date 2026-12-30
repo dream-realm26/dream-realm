@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getCurrentUser } from '@/lib/session'
 
-export async function OwnerHeader({ back = true, logoHref = '/page2' }: { back?: boolean; logoHref?: string }) {
+export async function OwnerHeader({ logoHref = '/page2' }: { back?: boolean; logoHref?: string }) {
   const user = await getCurrentUser()
 
   return (
@@ -12,7 +12,6 @@ export async function OwnerHeader({ back = true, logoHref = '/page2' }: { back?:
       <nav>
         <Link href="/">Home</Link>
         <Link href="/about">About</Link>
-        {back ? <Link href="/page2">Back</Link> : null}
         {user ? (
           <Link href="/dashboard">Dashboard</Link>
         ) : (

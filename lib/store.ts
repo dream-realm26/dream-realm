@@ -1,6 +1,7 @@
 import postgres from 'postgres'
 import { asDay } from './dates'
 import { createId } from './ids'
+import type { TesterCodeRecord, TesterGrant, TesterRedemptionRecord } from './tester'
 import type {
   DreamImageRecord,
   DreamRecord,
@@ -16,6 +17,8 @@ type MemoryDb = {
   journal: JournalRecord[]
   images: DreamImageRecord[]
   oneTime: OneTimePass[]
+  testerCodes: TesterCodeRecord[]
+  testerRedemptions: TesterRedemptionRecord[]
 }
 
 const globalStore = globalThis as typeof globalThis & { __dreamRealmDb?: MemoryDb }
@@ -28,6 +31,8 @@ function memory(): MemoryDb {
       journal: [],
       images: [],
       oneTime: [],
+      testerCodes: [],
+      testerRedemptions: [],
     }
   }
   return globalStore.__dreamRealmDb
@@ -182,6 +187,27 @@ async function ensureSchema() {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `
+      await db`
+        CREATE TABLE IF NOT EXISTS tester_codes (
+          id TEXT PRIMARY KEY,
+          code TEXT UNIQUE NOT NULL,
+          label TEXT NOT NULL DEFAULT '',
+          max_redemptions INTEGER NOT NULL DEFAULT 1,
+          revoked BOOLEAN NOT NULL DEFAULT FALSE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS tester_redemptions (
+          id TEXT PRIMARY KEY,
+          code_id TEXT NOT NULL REFERENCES tester_codes(id) ON DELETE CASCADE,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          redeemed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          expires_at TIMESTAMPTZ NOT NULL,
+          UNIQUE (code_id, user_id)
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS tester_redemptions_user_id_idx ON tester_redemptions (user_id)`
     })()
   }
   await schemaReady
@@ -756,4 +782,175 @@ export async function findUserByStripeCustomer(customerId: string): Promise<User
   await ensureSchema()
   const rows = await sql()`SELECT * FROM users WHERE stripe_customer_id = ${customerId} LIMIT 1`
   return rows[0] ? mapUser(rows[0] as Record<string, unknown>) : null
+}
+
+function mapTesterCode(row: Record<string, unknown>): TesterCodeRecord {
+  return {
+    id: String(row.id),
+    code: String(row.code),
+    label: String(row.label ?? ''),
+    maxRedemptions: Number(row.max_redemptions ?? 1),
+    revoked: Boolean(row.revoked),
+    createdAt: new Date(String(row.created_at)).toISOString(),
+  }
+}
+
+export async function createTesterCode(input: {
+  id: string
+  code: string
+  label: string
+  maxRedemptions: number
+}): Promise<TesterCodeRecord> {
+  const record: TesterCodeRecord = {
+    id: input.id,
+    code: input.code,
+    label: input.label,
+    maxRedemptions: input.maxRedemptions,
+    revoked: false,
+    createdAt: new Date().toISOString(),
+  }
+  if (!hasDatabase()) {
+    memory().testerCodes.unshift(record)
+    return record
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO tester_codes (id, code, label, max_redemptions, revoked, created_at)
+    VALUES (${record.id}, ${record.code}, ${record.label}, ${record.maxRedemptions}, FALSE, ${record.createdAt})
+  `
+  return record
+}
+
+export async function listTesterCodes(): Promise<Array<TesterCodeRecord & { redemptions: TesterRedemptionRecord[] }>> {
+  if (!hasDatabase()) {
+    return memory().testerCodes.map((code) => ({
+      ...code,
+      redemptions: memory().testerRedemptions.filter((item) => item.codeId === code.id),
+    }))
+  }
+  await ensureSchema()
+  const codes = await sql()`SELECT * FROM tester_codes ORDER BY created_at DESC`
+  const redemptions = await sql()`
+    SELECT r.*, u.email
+    FROM tester_redemptions r
+    JOIN users u ON u.id = r.user_id
+    ORDER BY r.redeemed_at DESC
+  `
+  return codes.map((row) => {
+    const code = mapTesterCode(row as Record<string, unknown>)
+    return {
+      ...code,
+      redemptions: redemptions
+        .filter((item) => String(item.code_id) === code.id)
+        .map((item) => ({
+          id: String(item.id),
+          codeId: String(item.code_id),
+          userId: String(item.user_id),
+          email: String(item.email),
+          redeemedAt: new Date(String(item.redeemed_at)).toISOString(),
+          expiresAt: new Date(String(item.expires_at)).toISOString(),
+        })),
+    }
+  })
+}
+
+export async function revokeTesterCode(id: string): Promise<boolean> {
+  if (!hasDatabase()) {
+    const code = memory().testerCodes.find((item) => item.id === id)
+    if (!code) return false
+    code.revoked = true
+    return true
+  }
+  await ensureSchema()
+  const rows = await sql()`UPDATE tester_codes SET revoked = TRUE WHERE id = ${id} RETURNING id`
+  return rows.length > 0
+}
+
+export async function getActiveTesterGrant(userId: string, now = new Date()): Promise<TesterGrant | null> {
+  if (!hasDatabase()) {
+    const active = memory()
+      .testerRedemptions.filter((item) => item.userId === userId && new Date(item.expiresAt).getTime() > now.getTime())
+      .map((item) => {
+        const code = memory().testerCodes.find((entry) => entry.id === item.codeId)
+        return code && !code.revoked ? { code: code.code, expiresAt: item.expiresAt } : null
+      })
+      .filter((item): item is TesterGrant => Boolean(item))
+      .sort((a, b) => (a.expiresAt < b.expiresAt ? 1 : -1))
+    return active[0] ?? null
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT c.code, r.expires_at
+    FROM tester_redemptions r
+    JOIN tester_codes c ON c.id = r.code_id
+    WHERE r.user_id = ${userId}
+      AND c.revoked = FALSE
+      AND r.expires_at > ${now.toISOString()}
+    ORDER BY r.expires_at DESC
+    LIMIT 1
+  `
+  if (!rows[0]) return null
+  return {
+    code: String(rows[0].code),
+    expiresAt: new Date(String(rows[0].expires_at)).toISOString(),
+  }
+}
+
+export async function redeemTesterCode(input: {
+  userId: string
+  email: string
+  code: string
+  redemptionId: string
+  now?: Date
+}): Promise<{ ok: true; expiresAt: string } | { ok: false; error: string }> {
+  const now = input.now ?? new Date()
+  const normalized = input.code.trim().toUpperCase()
+  const active = await getActiveTesterGrant(input.userId, now)
+  if (active) return { ok: false, error: 'This account already has tester access.' }
+
+  if (!hasDatabase()) {
+    const code = memory().testerCodes.find((item) => item.code === normalized)
+    if (!code || code.revoked) return { ok: false, error: 'That tester code is not valid.' }
+    if (memory().testerRedemptions.some((item) => item.codeId === code.id && item.userId === input.userId)) {
+      return { ok: false, error: 'This account has already redeemed that code.' }
+    }
+    const used = memory().testerRedemptions.filter((item) => item.codeId === code.id).length
+    if (used >= code.maxRedemptions) return { ok: false, error: 'That tester code has no redemptions left.' }
+    const expiresAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString()
+    memory().testerRedemptions.unshift({
+      id: input.redemptionId,
+      codeId: code.id,
+      userId: input.userId,
+      email: input.email,
+      redeemedAt: now.toISOString(),
+      expiresAt,
+    })
+    return { ok: true, expiresAt }
+  }
+
+  await ensureSchema()
+  const codes = await sql()`SELECT * FROM tester_codes WHERE code = ${normalized} LIMIT 1`
+  const code = codes[0] ? mapTesterCode(codes[0] as Record<string, unknown>) : null
+  if (!code || code.revoked) return { ok: false, error: 'That tester code is not valid.' }
+
+  const prior = await sql()`
+    SELECT id FROM tester_redemptions WHERE code_id = ${code.id} AND user_id = ${input.userId} LIMIT 1
+  `
+  if (prior.length > 0) return { ok: false, error: 'This account has already redeemed that code.' }
+
+  const counts = await sql()`SELECT COUNT(*)::int AS count FROM tester_redemptions WHERE code_id = ${code.id}`
+  if (Number(counts[0]?.count ?? 0) >= code.maxRedemptions) {
+    return { ok: false, error: 'That tester code has no redemptions left.' }
+  }
+
+  const expiresAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString()
+  try {
+    await sql()`
+      INSERT INTO tester_redemptions (id, code_id, user_id, redeemed_at, expires_at)
+      VALUES (${input.redemptionId}, ${code.id}, ${input.userId}, ${now.toISOString()}, ${expiresAt})
+    `
+  } catch {
+    return { ok: false, error: 'This account has already redeemed that code.' }
+  }
+  return { ok: true, expiresAt }
 }

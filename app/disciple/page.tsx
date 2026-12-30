@@ -15,7 +15,7 @@ export default async function DisciplePage({
 }) {
   const user = await getCurrentUser()
   if (!user) redirect(signInHref(pathWithQuery('/disciple', searchParams)))
-  if (user.plan !== 'disciple') redirect('/page2?upgrade=disciple')
+  if (user.effectivePlan !== 'disciple') redirect('/page2?upgrade=disciple')
 
   return (
     <div className="owner-page">

@@ -3,9 +3,10 @@ import { parseJournalInput } from '@/lib/journal'
 import { getCurrentUser } from '@/lib/session'
 import { deleteJournal, getJournal, listJournal, saveJournal, updateJournal } from '@/lib/store'
 
-function memberError(user: { plan: string } | null) {
+function memberError(user: { plan: string; effectivePlan?: string } | null) {
   if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
-  if (user.plan !== 'seeker' && user.plan !== 'disciple') {
+  const plan = user.effectivePlan ?? user.plan
+  if (plan !== 'seeker' && plan !== 'disciple') {
     return Response.json({ error: 'A Seeker or Disciple subscription is required.' }, { status: 403 })
   }
   return null

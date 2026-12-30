@@ -1,11 +1,17 @@
 import { redirect } from 'next/navigation'
 import { signInHref } from './safe-next'
 import { getCurrentUser } from './session'
-import type { UserRecord } from './types'
+import type { SessionUser } from './session'
 
-export async function requireMember(nextPath: string): Promise<UserRecord> {
+export async function requireMember(nextPath: string): Promise<SessionUser> {
   const user = await getCurrentUser()
   if (!user) redirect(signInHref(nextPath))
-  if (user.plan !== 'seeker' && user.plan !== 'disciple') redirect('/page2')
+  if (user.effectivePlan !== 'seeker' && user.effectivePlan !== 'disciple') redirect('/page2')
+  return user
+}
+
+export async function requireSignedIn(nextPath: string): Promise<SessionUser> {
+  const user = await getCurrentUser()
+  if (!user) redirect(signInHref(nextPath))
   return user
 }

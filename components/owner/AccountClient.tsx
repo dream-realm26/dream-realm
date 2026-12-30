@@ -8,11 +8,15 @@ export function AccountClient({
   email,
   name,
   plan,
+  effectivePlan,
+  testerAccessEndsAt,
   marketingOptIn,
 }: {
   email: string
   name: string
   plan: Plan
+  effectivePlan: Plan
+  testerAccessEndsAt: string | null
   marketingOptIn: boolean
 }) {
   const [profileName, setProfileName] = useState(name)
@@ -23,13 +27,21 @@ export function AccountClient({
   const [message, setMessage] = useState('')
   const [offersOn, setOffersOn] = useState(marketingOptIn)
   const [offersNote, setOffersNote] = useState('')
+  const [testerCode, setTesterCode] = useState('')
+  const [testerNote, setTesterNote] = useState('')
+  const [testerEndsAt, setTesterEndsAt] = useState(testerAccessEndsAt)
 
   const planLabel =
-    plan === 'disciple' ? 'Disciple' : plan === 'seeker' ? 'Seeker' : 'No paid plan'
+    effectivePlan === 'disciple' ? 'Disciple' : effectivePlan === 'seeker' ? 'Seeker' : 'No paid plan'
   const planCopy =
-    plan === 'disciple'
+    effectivePlan === 'disciple'
       ? 'Full access to all symbols, Hebrew & Greek notes, Strong’s numbers, reflection points, Journal research, and Dream Image (10/month).'
-      : 'Symbols, Strong’s numbers, saved history, and Journal research.'
+      : effectivePlan === 'seeker'
+        ? 'Symbols, Strong’s numbers, saved history, and Journal research.'
+        : 'Redeem a tester code or choose a plan to open saved readings and the journal.'
+  const testerEndsLabel = testerEndsAt
+    ? new Date(testerEndsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    : ''
 
   async function post(body: object) {
     const res = await fetch('/api/account', {
@@ -70,9 +82,47 @@ export function AccountClient({
         <h3>Current Plan</h3>
         <div className="plan-badge">{planLabel}</div>
         <p>{planCopy}</p>
+        {plan !== 'none' && effectivePlan !== plan ? <p>Paid plan: {plan === 'seeker' ? 'Seeker' : 'Disciple'}</p> : null}
+        {testerEndsLabel ? <p>Tester access, ends {testerEndsLabel}</p> : null}
         <button type="button" className="outline-btn" onClick={manage}>
           Manage Subscription
         </button>
+      </div>
+
+      <div className="account-section">
+        <h3>Have a tester code?</h3>
+        <label htmlFor="tester-code">Tester code</label>
+        <input
+          id="tester-code"
+          value={testerCode}
+          onChange={(e) => setTesterCode(e.target.value)}
+          placeholder="DREAM-XXXX-XXXX"
+          autoComplete="off"
+        />
+        <button
+          type="button"
+          className="outline-btn"
+          onClick={async () => {
+            setTesterNote('')
+            const res = await fetch('/api/tester-codes/redeem', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code: testerCode }),
+            })
+            const data = await res.json()
+            if (!res.ok) {
+              setTesterNote(data.error || 'Could not redeem that code.')
+              return
+            }
+            setTesterEndsAt(data.expiresAt)
+            setTesterCode('')
+            setTesterNote('Tester access is on.')
+            window.location.reload()
+          }}
+        >
+          Redeem
+        </button>
+        {testerNote ? <p className="setup-note">{testerNote}</p> : null}
       </div>
 
       <div className="account-section">

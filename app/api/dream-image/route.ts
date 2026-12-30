@@ -25,7 +25,7 @@ export const maxDuration = 300
 export async function POST(req: Request) {
   const user = await getCurrentUser()
   if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
-  if (user.plan !== 'disciple') {
+  if (user.effectivePlan !== 'disciple') {
     return Response.json({ error: 'Dream Image is available on the Disciple Account.' }, { status: 403 })
   }
 
