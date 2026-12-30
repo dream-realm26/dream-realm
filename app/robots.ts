@@ -19,6 +19,7 @@ export default function robots(): MetadataRoute.Robots {
         '/one-time/result',
         '/one-time/success',
         '/owner',
+        '/share',
         '/api/',
       ],
     },

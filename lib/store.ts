@@ -104,6 +104,7 @@ async function ensureSchema() {
         )
       `
       await db`ALTER TABLE dreams ADD COLUMN IF NOT EXISTS dream_date DATE`
+      await db`ALTER TABLE dreams ADD COLUMN IF NOT EXISTS unfold_note TEXT NOT NULL DEFAULT ''`
       await db`
         UPDATE dreams
         SET dream_date = (created_at AT TIME ZONE 'UTC')::date
@@ -130,6 +131,15 @@ async function ensureSchema() {
         UPDATE journal_entries
         SET updated_at = created_at
         WHERE updated_at IS NULL
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS reading_shares (
+          token TEXT PRIMARY KEY,
+          dream_id TEXT NOT NULL REFERENCES dreams(id) ON DELETE CASCADE,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          revoked BOOLEAN NOT NULL DEFAULT FALSE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
       `
       await db`
         CREATE TABLE IF NOT EXISTS dream_images (
@@ -349,6 +359,7 @@ function mapDream(row: Record<string, unknown>): DreamRecord {
     tier: row.tier as DreamRecord['tier'],
     result: row.result as DreamRecord['result'],
     dreamDate: asDay(row.dream_date, createdAt),
+    unfoldNote: String(row.unfold_note ?? ''),
     createdAt,
   }
 }
@@ -388,8 +399,8 @@ export async function saveDream(dream: DreamRecord): Promise<DreamRecord> {
   }
   await ensureSchema()
   await sql()`
-    INSERT INTO dreams (id, user_id, title, dream_text, tier, result, dream_date, created_at)
-    VALUES (${dream.id}, ${dream.userId}, ${dream.title}, ${dream.dreamText}, ${dream.tier}, ${sql().json(dream.result)}, ${dream.dreamDate}, ${dream.createdAt})
+    INSERT INTO dreams (id, user_id, title, dream_text, tier, result, dream_date, unfold_note, created_at)
+    VALUES (${dream.id}, ${dream.userId}, ${dream.title}, ${dream.dreamText}, ${dream.tier}, ${sql().json(dream.result)}, ${dream.dreamDate}, ${dream.unfoldNote ?? ''}, ${dream.createdAt})
   `
   return dream
 }
@@ -413,6 +424,112 @@ export async function getDream(userId: string, id: string): Promise<DreamRecord 
   }
   await ensureSchema()
   const rows = await sql()`SELECT * FROM dreams WHERE user_id = ${userId} AND id = ${id} LIMIT 1`
+  return rows[0] ? mapDream(rows[0] as Record<string, unknown>) : null
+}
+
+export async function updateDreamUnfoldNote(userId: string, id: string, unfoldNote: string): Promise<DreamRecord | null> {
+  const current = await getDream(userId, id)
+  if (!current) return null
+  const next = { ...current, unfoldNote }
+  if (!hasDatabase()) {
+    memory().dreams = memory().dreams.map((dream) => (dream.id === id && dream.userId === userId ? next : dream))
+    return next
+  }
+  await ensureSchema()
+  await sql()`
+    UPDATE dreams SET unfold_note = ${unfoldNote}
+    WHERE id = ${id} AND user_id = ${userId}
+  `
+  return next
+}
+
+export type ReadingShare = {
+  token: string
+  dreamId: string
+  userId: string
+  revoked: boolean
+  createdAt: string
+}
+
+const globalShares = globalThis as typeof globalThis & { __dreamRealmShares?: ReadingShare[] }
+
+function memoryShares(): ReadingShare[] {
+  if (!globalShares.__dreamRealmShares) globalShares.__dreamRealmShares = []
+  return globalShares.__dreamRealmShares
+}
+
+export async function getActiveShareForDream(userId: string, dreamId: string): Promise<ReadingShare | null> {
+  if (!hasDatabase()) {
+    return memoryShares().find((share) => share.userId === userId && share.dreamId === dreamId && !share.revoked) ?? null
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT * FROM reading_shares
+    WHERE user_id = ${userId} AND dream_id = ${dreamId} AND revoked = FALSE
+    ORDER BY created_at DESC
+    LIMIT 1
+  `
+  const row = rows[0]
+  if (!row) return null
+  return {
+    token: String(row.token),
+    dreamId: String(row.dream_id),
+    userId: String(row.user_id),
+    revoked: Boolean(row.revoked),
+    createdAt: new Date(String(row.created_at)).toISOString(),
+  }
+}
+
+export async function createReadingShare(userId: string, dreamId: string, token: string): Promise<ReadingShare> {
+  const existing = await getActiveShareForDream(userId, dreamId)
+  if (existing) return existing
+  const share: ReadingShare = {
+    token,
+    dreamId,
+    userId,
+    revoked: false,
+    createdAt: new Date().toISOString(),
+  }
+  if (!hasDatabase()) {
+    memoryShares().unshift(share)
+    return share
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO reading_shares (token, dream_id, user_id, revoked, created_at)
+    VALUES (${share.token}, ${share.dreamId}, ${share.userId}, FALSE, ${share.createdAt})
+  `
+  return share
+}
+
+export async function revokeReadingShare(userId: string, dreamId: string): Promise<void> {
+  if (!hasDatabase()) {
+    globalShares.__dreamRealmShares = memoryShares().map((share) =>
+      share.userId === userId && share.dreamId === dreamId ? { ...share, revoked: true } : share,
+    )
+    return
+  }
+  await ensureSchema()
+  await sql()`
+    UPDATE reading_shares SET revoked = TRUE
+    WHERE user_id = ${userId} AND dream_id = ${dreamId} AND revoked = FALSE
+  `
+}
+
+export async function getSharedDream(token: string): Promise<DreamRecord | null> {
+  if (!token) return null
+  if (!hasDatabase()) {
+    const share = memoryShares().find((item) => item.token === token && !item.revoked)
+    if (!share) return null
+    return memory().dreams.find((dream) => dream.id === share.dreamId) ?? null
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT d.* FROM reading_shares s
+    JOIN dreams d ON d.id = s.dream_id
+    WHERE s.token = ${token} AND s.revoked = FALSE
+    LIMIT 1
+  `
   return rows[0] ? mapDream(rows[0] as Record<string, unknown>) : null
 }
 

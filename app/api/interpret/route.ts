@@ -128,6 +128,7 @@ export async function POST(req: Request) {
             tier,
             result,
             dreamDate,
+            unfoldNote: '',
             createdAt: new Date().toISOString(),
           })
           return { redirect: `/interpretations/${record.id}` }

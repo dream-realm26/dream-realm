@@ -1,0 +1,175 @@
+'use client'
+
+import { useState } from 'react'
+import { canUseFeature, featureUpsell, type FeatureAudience } from '@/lib/features'
+import type { SimilarDream } from '@/lib/types'
+
+export function FeatureLock({ feature }: { feature: 'sharePrivately' | 'downloadPdf' | 'patterns' | 'scriptureComparison' | 'prayer' | 'unfoldNote' }) {
+  return <p className="feature-upsell">{featureUpsell(feature)}</p>
+}
+
+export function SimilarDreamsBox({ items }: { items?: SimilarDream[] }) {
+  if (!items?.length) return null
+  return (
+    <section className="reading-extra">
+      <div className="section-title">SIMILAR DREAMS IN SCRIPTURE</div>
+      <div className="similar-grid">
+        {items.slice(0, 3).map((item) => (
+          <article className="note-card" key={`${item.reference}-${item.quote}`}>
+            <h4>{item.reference}</h4>
+            <p className="meaning">“{item.quote}”</p>
+            <p className="possibilities">{item.connection}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function PrayerBox({ prayer }: { prayer?: string }) {
+  if (!prayer?.trim()) return null
+  return (
+    <section className="prayer-box">
+      <div className="section-title">A PRAYER TO REFLECT ON</div>
+      <p>{prayer}</p>
+    </section>
+  )
+}
+
+export function UnfoldNote({
+  dreamId,
+  initialNote,
+  audience,
+}: {
+  dreamId: string
+  initialNote: string
+  audience: FeatureAudience
+}) {
+  const allowed = canUseFeature(audience, 'unfoldNote')
+  const [note, setNote] = useState(initialNote)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  if (!allowed) {
+    return (
+      <section className="reading-extra no-print">
+        <div className="section-title">HOW DID THIS UNFOLD?</div>
+        <FeatureLock feature="unfoldNote" />
+      </section>
+    )
+  }
+
+  async function save() {
+    setBusy(true)
+    setMessage('')
+    try {
+      const res = await fetch('/api/dreams', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: dreamId, unfoldNote: note }),
+      })
+      const data = await res.json()
+      setMessage(res.ok ? 'Saved.' : data.error || 'Could not save the note.')
+    } catch {
+      setMessage('Could not save the note.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="reading-extra no-print">
+      <div className="section-title">HOW DID THIS UNFOLD?</div>
+      <textarea
+        className="unfold-textarea"
+        value={note}
+        maxLength={4000}
+        onChange={(e) => setNote(e.target.value)}
+        placeholder="A private note about how this dream unfolded..."
+        aria-label="How did this unfold"
+      />
+      <button type="button" className="gold-btn" onClick={() => void save()} disabled={busy}>
+        Save
+      </button>
+      {message ? <p className="form-error">{message}</p> : null}
+    </section>
+  )
+}
+
+export function ReadingActions({
+  audience,
+  dreamId,
+}: {
+  audience: FeatureAudience
+  dreamId?: string
+}) {
+  const canShare = canUseFeature(audience, 'sharePrivately')
+  const canPdf = canUseFeature(audience, 'downloadPdf')
+  const [shareUrl, setShareUrl] = useState('')
+  const [message, setMessage] = useState('')
+
+  async function createShare() {
+    if (!dreamId) return
+    setMessage('')
+    const res = await fetch('/api/share', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dreamId }),
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      setMessage(data.error || 'Could not create a share link.')
+      return
+    }
+    setShareUrl(data.url)
+    try {
+      await navigator.clipboard.writeText(data.url)
+      setMessage(`Share link copied: ${data.url}`)
+    } catch {
+      setMessage(data.url)
+    }
+  }
+
+  async function revokeShare() {
+    if (!dreamId) return
+    const res = await fetch('/api/share', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dreamId }),
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      setMessage(data.error || 'Could not revoke the share link.')
+      return
+    }
+    setShareUrl('')
+    setMessage('Share link revoked.')
+  }
+
+  return (
+    <div className="reading-actions no-print">
+      {canShare && dreamId ? (
+        <>
+          <button type="button" className="outline-btn" onClick={() => void createShare()}>
+            Share privately
+          </button>
+          {shareUrl ? (
+            <button type="button" className="outline-btn" onClick={() => void revokeShare()}>
+              Revoke share link
+            </button>
+          ) : null}
+        </>
+      ) : audience !== 'one-time' && audience !== 'free' ? (
+        <span className="feature-upsell">Share privately · {featureUpsell('sharePrivately')}</span>
+      ) : null}
+      {canPdf ? (
+        <button type="button" className="outline-btn" onClick={() => window.print()}>
+          Download PDF
+        </button>
+      ) : audience !== 'free' ? (
+        <span className="feature-upsell">Download PDF · {featureUpsell('downloadPdf')}</span>
+      ) : null}
+      {message ? <p className="form-error">{message}</p> : null}
+    </div>
+  )
+}

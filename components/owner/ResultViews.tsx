@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { formatDate, formatDay, highlightDream } from '@/lib/format'
+import { audienceFromPlan, canUseFeature, type FeatureAudience } from '@/lib/features'
 import type { DiscipleResult, DreamRecord, FreeResult, SeekerResult } from '@/lib/types'
+import { PrayerBox, ReadingActions, SimilarDreamsBox, UnfoldNote } from './ReadingExtras'
 
 export function FreeResultView({
   dream,
@@ -58,20 +60,30 @@ function DreamText({ text, words }: { text: string; words: string[] }) {
   )
 }
 
-export function SeekerResultView({ dream }: { dream: DreamRecord }) {
+export function SeekerResultView({
+  dream,
+  audience = 'seeker',
+  shared = false,
+}: {
+  dream: DreamRecord
+  audience?: FeatureAudience
+  shared?: boolean
+}) {
   const result = dream.result as SeekerResult
   return (
-    <>
+    <div className="print-reading">
       <div className="result-header">✦ SEEKER INTERPRETATION ✦</div>
       <h2 className="result-title">Interpretation: {dream.title}</h2>
+      <p className="dreamed-chip">Dreamed on {formatDay(dream.dreamDate)}</p>
+      {!shared ? <ReadingActions audience={audience} dreamId={dream.id} /> : null}
       <div className="meta">
-        Dreamed on {formatDay(dream.dreamDate)} &nbsp;|&nbsp; Interpreted on {formatDate(dream.createdAt)} &nbsp;|&nbsp; Seeker Access
+        Interpreted on {formatDate(dream.createdAt)} &nbsp;|&nbsp; Seeker Access
       </div>
-      <div className="section-title">THE DREAM</div>
+      <div className="section-title">YOUR DREAM</div>
       <DreamText text={dream.dreamText} words={result.highlightWords} />
-      <div className="section-title">OVERVIEW</div>
+      <div className="section-title">POSSIBLE MEANINGS</div>
       <p className="interpretation">{result.overview}</p>
-      <div className="section-title">✦ SYMBOL NOTES ✦</div>
+      <div className="section-title">SYMBOLS</div>
       <div className="notes-grid">
         {result.symbols.map((symbol) => (
           <div className="note-card" key={symbol.name}>
@@ -85,11 +97,14 @@ export function SeekerResultView({ dream }: { dream: DreamRecord }) {
           </div>
         ))}
       </div>
+      {canUseFeature(audience, 'scriptureComparison') ? <SimilarDreamsBox items={result.similarDreams} /> : null}
+      {canUseFeature(audience, 'prayer') ? <PrayerBox prayer={result.prayer} /> : null}
+      {!shared ? <UnfoldNote dreamId={dream.id} initialNote={dream.unfoldNote ?? ''} audience={audience} /> : null}
       <div className="upgrade-note">
         Seeker view shows Strong’s numbers and short possibilities. For full Hebrew & Greek studies, multiple Scripture references, and reflection points, see the Disciple Account.
       </div>
       <p className="footer-note">Strong’s numbers from the Hebrew and Greek originals. For study and reflection only.</p>
-    </>
+    </div>
   )
 }
 
@@ -103,6 +118,9 @@ export function DiscipleResultView({
   imagesLeft,
   imageLimit,
   existingImage,
+  unfoldNote = '',
+  audience,
+  shared = false,
 }: {
   dreamText: string
   result: DiscipleResult
@@ -113,7 +131,11 @@ export function DiscipleResultView({
   imagesLeft?: number
   imageLimit?: number
   existingImage?: string | null
+  unfoldNote?: string
+  audience?: FeatureAudience
+  shared?: boolean
 }) {
+  const featureAudience = audience ?? (oneTime ? 'one-time' : 'disciple')
   const monthlyLimit = imageLimit ?? 10
   const [image, setImage] = useState(existingImage ?? null)
   const [left, setLeft] = useState(imagesLeft ?? 0)
@@ -144,19 +166,22 @@ export function DiscipleResultView({
     }
   }
 
+  const scriptures = result.symbols.flatMap((symbol) => symbol.scriptures)
+
   return (
-    <>
+    <div className="print-reading">
       <div className="result-header">✦ DREAM INTERPRETATION RESULT ✦</div>
       <h2 className="result-title">Interpretation: {result.title}</h2>
+      {dreamDate ? <p className="dreamed-chip">Dreamed on {formatDay(dreamDate)}</p> : null}
+      {!shared ? <ReadingActions audience={featureAudience} dreamId={dreamId} /> : null}
       <div className="meta">
-        {dreamDate ? <>Dreamed on {formatDay(dreamDate)} &nbsp;|&nbsp; </> : null}
         Interpreted on {formatDate(createdAt)} &nbsp;|&nbsp; Scripture Anchor: {result.scriptureAnchor}
       </div>
-      <div className="section-title">THE DREAM</div>
+      <div className="section-title">YOUR DREAM</div>
       <DreamText text={dreamText} words={result.highlightWords} />
-      <div className="section-title">INTERPRETATION</div>
+      <div className="section-title">POSSIBLE MEANINGS</div>
       <p className="interpretation">{result.interpretation}</p>
-      <div className="section-title">✦ ORIGINAL LANGUAGE NOTES ✦</div>
+      <div className="section-title">SYMBOLS</div>
       <div className="notes-grid">
         {result.symbols.map((symbol) => (
           <div className="note-card" key={symbol.name}>
@@ -176,8 +201,23 @@ export function DiscipleResultView({
           </div>
         ))}
       </div>
-      {!oneTime && dreamId ? (
-        <div className="dream-image-box">
+      {scriptures.length ? (
+        <>
+          <div className="section-title">SCRIPTURE REFERENCES</div>
+          <ul className="scripture-list reading-scriptures">
+            {scriptures.map((item) => (
+              <li key={`${item.reference}-${item.quote}`}>
+                <strong>{item.reference}</strong> — {item.quote}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {canUseFeature(featureAudience, 'scriptureComparison') ? <SimilarDreamsBox items={result.similarDreams} /> : null}
+      {canUseFeature(featureAudience, 'prayer') ? <PrayerBox prayer={result.prayer} /> : null}
+      {!shared && dreamId ? <UnfoldNote dreamId={dreamId} initialNote={unfoldNote} audience={featureAudience} /> : null}
+      {!oneTime && dreamId && !shared ? (
+        <div className="dream-image-box no-print">
           <button className="gold-btn" type="button" onClick={makeImage} disabled={loading || left <= 0}>
             {loading ? 'Creating Dream Image...' : 'Create Dream Image'}
           </button>
@@ -196,7 +236,7 @@ export function DiscipleResultView({
           Strong’s numbers from the Hebrew and Greek originals. Interpretations are spiritual and symbolic, not exhaustive.
         </p>
       )}
-    </>
+    </div>
   )
 }
 
@@ -248,6 +288,7 @@ export function StoredResultLoader({ kind }: { kind: 'free' | 'one-time' }) {
         createdAt={payload.createdAt}
         dreamDate={payload.dreamDate}
         oneTime
+        audience="one-time"
       />
     </div>
   )

@@ -38,9 +38,17 @@ export type SeekerResult = {
   overview: string
   highlightWords: string[]
   symbols: SeekerSymbol[]
+  similarDreams?: SimilarDream[]
+  prayer?: string
 }
 
 export type ScriptureRef = { reference: string; quote: string }
+
+export type SimilarDream = {
+  reference: string
+  quote: string
+  connection: string
+}
 
 export type DiscipleSymbol = {
   name: string
@@ -59,6 +67,8 @@ export type DiscipleResult = {
   interpretation: string
   highlightWords: string[]
   symbols: DiscipleSymbol[]
+  similarDreams?: SimilarDream[]
+  prayer?: string
 }
 
 export type InterpretationResult = FreeResult | SeekerResult | DiscipleResult
@@ -71,6 +81,7 @@ export type DreamRecord = {
   tier: 'seeker' | 'disciple'
   result: SeekerResult | DiscipleResult
   dreamDate: string
+  unfoldNote: string
   createdAt: string
 }
 

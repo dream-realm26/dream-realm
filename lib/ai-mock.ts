@@ -53,6 +53,19 @@ export async function mockInterpretSeeker(): Promise<SeekerResult> {
         possibilities: 'Possible guidance.',
       },
     ],
+    similarDreams: [
+      {
+        reference: 'Genesis 37:3',
+        quote: 'Now Israel loved Joseph more than all his children.',
+        connection: 'Some may see this as possibly connected with a gift or covering in the dream.',
+      },
+      {
+        reference: 'Psalm 23:2',
+        quote: 'He leadeth me beside the still waters.',
+        connection: 'Some may see this as possibly connected with water imagery.',
+      },
+    ],
+    prayer: 'A prayer for wisdom and peace may be offered while sitting with this dream.',
   }
 }
 
@@ -90,6 +103,19 @@ export async function mockInterpretDisciple(tier: 'disciple' | 'one-time'): Prom
         ],
       },
     ],
+    similarDreams: [
+      {
+        reference: 'Genesis 37:3',
+        quote: 'Now Israel loved Joseph more than all his children.',
+        connection: 'Some may see this as possibly connected with a gift or covering in the dream.',
+      },
+      {
+        reference: 'Daniel 2:19',
+        quote: 'Then was the secret revealed unto Daniel in a night vision.',
+        connection: 'Some may see this as possibly connected with light and a night vision.',
+      },
+    ],
+    prayer: 'A prayer for wisdom and peace may be offered while sitting with this dream.',
   }
 }
 

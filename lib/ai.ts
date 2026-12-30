@@ -149,6 +149,26 @@ const scriptureSchema = z.object({
   quote: z.string(),
 })
 
+const similarDreamSchema = z.object({
+  reference: z.string(),
+  quote: z.string(),
+  connection: z
+    .string()
+    .describe(
+      'A tentative connection using possibility language from the shared tone rules. Never stated as fact. Not advice.',
+    ),
+})
+
+const readingExtrasSchema = {
+  similarDreams: z.array(similarDreamSchema).max(3).optional(),
+  prayer: z
+    .string()
+    .optional()
+    .describe(
+      'A short, gentle, non-directive prayer prompt for reflection. Not a command, not advice, and not a declaration about the reader.',
+    ),
+}
+
 export const freeSchema = z.object({
   title: z.string(),
   symbols: z.array(
@@ -174,6 +194,7 @@ export const seekerSchema = z.object({
       possibilities: z.string().describe(INTERPRETATION_FIELD_DESCRIPTIONS.possibilities),
     }),
   ),
+  ...readingExtrasSchema,
 })
 
 export const discipleSchema = z.object({
@@ -192,6 +213,7 @@ export const discipleSchema = z.object({
       scriptures: z.array(scriptureSchema),
     }),
   ),
+  ...readingExtrasSchema,
 })
 
 export function clipFreeOutput(output: z.infer<typeof freeSchema>): z.infer<typeof freeSchema> {
@@ -203,6 +225,7 @@ export function clipSeekerOutput(output: z.infer<typeof seekerSchema>): z.infer<
     ...output,
     highlightWords: output.highlightWords.slice(0, MAX_HIGHLIGHT_WORDS),
     symbols: output.symbols.slice(0, MAX_SYMBOLS),
+    similarDreams: output.similarDreams?.slice(0, 3),
   }
 }
 
@@ -216,6 +239,7 @@ export function clipDiscipleOutput(
       ...symbol,
       scriptures: symbol.scriptures.slice(0, MAX_SCRIPTURES),
     })),
+    similarDreams: output.similarDreams?.slice(0, 3),
   }
 }
 
@@ -292,7 +316,9 @@ Return a Seeker reading:
 - title: a short name for the dream
 - overview: one paragraph of tentative biblical possibilities
 - highlightWords: 1 to 12 symbol words as they appear in the dream text
-- symbols: 3 to 6 cards, each with Hebrew or Greek word, transliteration, Strong's number, possible meaning, and short tentative possibilities.`,
+- symbols: 3 to 6 cards, each with Hebrew or Greek word, transliteration, Strong's number, possible meaning, and short tentative possibilities.
+- similarDreams: 1 to 3 biblical dreams or passages with shared imagery, each with a real reference, a short KJV quote, and a tentative connection.
+- prayer: a short gentle prayer prompt for reflection, with no commands or advice.`,
     prompt: dream,
   })
   return { tier: 'seeker', ...output }
@@ -312,7 +338,9 @@ Return a Disciple reading:
 - scriptureAnchor: one real verse reference such as Proverbs 25:2
 - interpretation: two short paragraphs of tentative reflection on possible meanings. Hedge every symbolic meaning. Do not include advice, action steps, instructions, or meta-instructions such as "Emphasize this".
 - highlightWords: 1 to 12 symbol words as they appear in the dream text
-- symbols: 3 to 6 original-language cards, each with word, transliteration, Strong's number, possible meaning, and 2 or 3 related scriptures with short accurate quotes.`,
+- symbols: 3 to 6 original-language cards, each with word, transliteration, Strong's number, possible meaning, and 2 or 3 related scriptures with short accurate quotes.
+- similarDreams: 1 to 3 biblical dreams or passages with shared imagery, each with a real reference, a short KJV quote, and a tentative connection.
+- prayer: a short gentle prayer prompt for reflection, with no commands or advice.`,
     prompt: dream,
   })
   return { tier, ...output }
