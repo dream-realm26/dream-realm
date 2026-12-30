@@ -7,7 +7,7 @@ export default async function Home() {
   const user = await getCurrentUser()
 
   return (
-    <main className="home-shell relative flex min-h-screen flex-col items-center px-5 py-16 text-center sm:px-8">
+    <main className="home-shell relative flex min-h-screen flex-col items-center px-5 text-center sm:px-8">
       <nav className="home-auth" aria-label="Account">
         <Link href="/about">About</Link>
         {user ? (
