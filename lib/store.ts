@@ -22,6 +22,24 @@ type MemoryDb = {
   testerCodes: TesterCodeRecord[]
   testerRedemptions: TesterRedemptionRecord[]
   testimonies: TestimonyRecord[]
+  passwordResetTokens: PasswordResetTokenRecord[]
+  passwordResetAttempts: PasswordResetAttemptRecord[]
+}
+
+type PasswordResetTokenRecord = {
+  id: string
+  userId: string
+  tokenHash: string
+  expiresAt: string
+  usedAt: string | null
+  createdAt: string
+}
+
+type PasswordResetAttemptRecord = {
+  id: string
+  emailKey: string
+  ipKey: string
+  createdAt: string
 }
 
 const globalStore = globalThis as typeof globalThis & { __dreamRealmDb?: MemoryDb }
@@ -37,9 +55,13 @@ function memory(): MemoryDb {
       testerCodes: [],
       testerRedemptions: [],
       testimonies: [],
+      passwordResetTokens: [],
+      passwordResetAttempts: [],
     }
   }
   if (!globalStore.__dreamRealmDb.testimonies) globalStore.__dreamRealmDb.testimonies = []
+  if (!globalStore.__dreamRealmDb.passwordResetTokens) globalStore.__dreamRealmDb.passwordResetTokens = []
+  if (!globalStore.__dreamRealmDb.passwordResetAttempts) globalStore.__dreamRealmDb.passwordResetAttempts = []
   return globalStore.__dreamRealmDb
 }
 
@@ -94,6 +116,7 @@ async function ensureSchema() {
       await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS marketing_opt_in_at TIMESTAMPTZ`
       await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS unsubscribe_token TEXT`
       await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS billing_interval TEXT`
+      await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ`
       const missingTokens = await db`SELECT id FROM users WHERE unsubscribe_token IS NULL OR unsubscribe_token = ''`
       for (const row of missingTokens) {
         await db`UPDATE users SET unsubscribe_token = ${createId('unsub_')} WHERE id = ${String(row.id)}`
@@ -235,6 +258,27 @@ async function ensureSchema() {
       await db`CREATE INDEX IF NOT EXISTS testimonies_user_id_idx ON testimonies (user_id)`
       await db`CREATE INDEX IF NOT EXISTS testimonies_dream_id_idx ON testimonies (dream_id)`
       await db`CREATE INDEX IF NOT EXISTS testimonies_status_idx ON testimonies (status)`
+      await db`
+        CREATE TABLE IF NOT EXISTS password_reset_tokens (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          token_hash TEXT UNIQUE NOT NULL,
+          expires_at TIMESTAMPTZ NOT NULL,
+          used_at TIMESTAMPTZ,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS password_reset_tokens_user_id_idx ON password_reset_tokens (user_id)`
+      await db`
+        CREATE TABLE IF NOT EXISTS password_reset_attempts (
+          id TEXT PRIMARY KEY,
+          email_key TEXT NOT NULL,
+          ip_key TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS password_reset_attempts_email_idx ON password_reset_attempts (email_key, created_at)`
+      await db`CREATE INDEX IF NOT EXISTS password_reset_attempts_ip_idx ON password_reset_attempts (ip_key, created_at)`
     })()
   }
   await schemaReady
@@ -253,6 +297,7 @@ function mapUser(row: Record<string, unknown>): UserRecord {
     marketingOptIn: Boolean(row.marketing_opt_in),
     marketingOptInAt: row.marketing_opt_in_at ? new Date(String(row.marketing_opt_in_at)).toISOString() : null,
     unsubscribeToken: row.unsubscribe_token ? String(row.unsubscribe_token) : '',
+    passwordChangedAt: row.password_changed_at ? new Date(String(row.password_changed_at)).toISOString() : null,
     createdAt: new Date(String(row.created_at)).toISOString(),
   }
 }
@@ -276,6 +321,7 @@ export async function createUser(input: {
     marketingOptIn,
     marketingOptInAt: marketingOptIn ? new Date().toISOString() : null,
     unsubscribeToken: createId('unsub_'),
+    passwordChangedAt: null,
     createdAt: new Date().toISOString(),
   }
 
@@ -325,7 +371,7 @@ export async function findUserById(id: string): Promise<UserRecord | null> {
 
 export async function updateUser(
   id: string,
-  patch: Partial<Pick<UserRecord, 'name' | 'passwordHash' | 'plan' | 'billingInterval' | 'stripeCustomerId' | 'stripeSubscriptionId' | 'marketingOptIn' | 'marketingOptInAt' | 'unsubscribeToken'>>,
+  patch: Partial<Pick<UserRecord, 'name' | 'passwordHash' | 'plan' | 'billingInterval' | 'stripeCustomerId' | 'stripeSubscriptionId' | 'marketingOptIn' | 'marketingOptInAt' | 'unsubscribeToken' | 'passwordChangedAt'>>,
 ): Promise<UserRecord | null> {
   const current = await findUserById(id)
   if (!current) return null
@@ -347,7 +393,8 @@ export async function updateUser(
       stripe_subscription_id = ${next.stripeSubscriptionId},
       marketing_opt_in = ${next.marketingOptIn},
       marketing_opt_in_at = ${next.marketingOptInAt},
-      unsubscribe_token = ${next.unsubscribeToken}
+      unsubscribe_token = ${next.unsubscribeToken},
+      password_changed_at = ${next.passwordChangedAt}
     WHERE id = ${id}
   `
   return next
@@ -401,6 +448,7 @@ export async function deleteUser(id: string): Promise<void> {
     db.journal = db.journal.filter((j) => j.userId !== id)
     db.images = db.images.filter((i) => i.userId !== id)
     db.testimonies = db.testimonies.filter((item) => item.userId !== id)
+    db.passwordResetTokens = db.passwordResetTokens.filter((item) => item.userId !== id)
     return
   }
   await ensureSchema()
@@ -1131,6 +1179,101 @@ export async function setTestimonyStatus(
     WHERE id = ${id}
   `
   return next
+}
+
+export async function replacePasswordResetToken(input: {
+  id: string
+  userId: string
+  tokenHash: string
+  expiresAt: string
+  createdAt: string
+}): Promise<void> {
+  if (!hasDatabase()) {
+    const db = memory()
+    db.passwordResetTokens = db.passwordResetTokens.map((item) =>
+      item.userId === input.userId && !item.usedAt ? { ...item, usedAt: input.createdAt } : item,
+    )
+    db.passwordResetTokens.push({ ...input, usedAt: null })
+    return
+  }
+  await ensureSchema()
+  await sql()`
+    UPDATE password_reset_tokens
+    SET used_at = ${input.createdAt}
+    WHERE user_id = ${input.userId} AND used_at IS NULL
+  `
+  await sql()`
+    INSERT INTO password_reset_tokens (id, user_id, token_hash, expires_at, created_at)
+    VALUES (${input.id}, ${input.userId}, ${input.tokenHash}, ${input.expiresAt}, ${input.createdAt})
+  `
+}
+
+export async function consumePasswordResetToken(tokenHash: string, nowIso: string): Promise<string | null> {
+  if (!hasDatabase()) {
+    const row = memory().passwordResetTokens.find(
+      (item) => item.tokenHash === tokenHash && !item.usedAt && item.expiresAt > nowIso,
+    )
+    if (!row) return null
+    row.usedAt = nowIso
+    return row.userId
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    UPDATE password_reset_tokens
+    SET used_at = ${nowIso}
+    WHERE token_hash = ${tokenHash}
+      AND used_at IS NULL
+      AND expires_at > ${nowIso}
+    RETURNING user_id
+  `
+  return rows[0] ? String(rows[0].user_id) : null
+}
+
+export async function recordPasswordResetAttempt(input: {
+  id: string
+  emailKey: string
+  ipKey: string
+  createdAt: string
+}): Promise<void> {
+  if (!hasDatabase()) {
+    memory().passwordResetAttempts.push(input)
+    return
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO password_reset_attempts (id, email_key, ip_key, created_at)
+    VALUES (${input.id}, ${input.emailKey}, ${input.ipKey}, ${input.createdAt})
+  `
+}
+
+export async function countPasswordResetAttempts(input: {
+  emailKey?: string
+  ipKey?: string
+  since: string
+}): Promise<number> {
+  if (!hasDatabase()) {
+    return memory().passwordResetAttempts.filter((item) => {
+      if (item.createdAt <= input.since) return false
+      if (input.emailKey && item.emailKey !== input.emailKey) return false
+      if (input.ipKey && item.ipKey !== input.ipKey) return false
+      return true
+    }).length
+  }
+  await ensureSchema()
+  if (input.emailKey) {
+    const rows = await sql()`
+      SELECT COUNT(*)::int AS count
+      FROM password_reset_attempts
+      WHERE email_key = ${input.emailKey} AND created_at > ${input.since}
+    `
+    return Number(rows[0]?.count ?? 0)
+  }
+  const rows = await sql()`
+    SELECT COUNT(*)::int AS count
+    FROM password_reset_attempts
+    WHERE ip_key = ${input.ipKey ?? ''} AND created_at > ${input.since}
+  `
+  return Number(rows[0]?.count ?? 0)
 }
 
 export function readingDay(dream: DreamRecord): string {

@@ -63,6 +63,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
           'Free is a short symbol reading and is not saved. Seeker is $16 per month or $160 per year and adds Strong’s numbers, saved readings, a journal, similar Scripture passages, a prayer prompt, and a private follow-up note. Disciple is $29 per month or $290 per year and adds fuller original-language notes, Your Patterns, private share links, printable readings, and up to 10 AI-generated dream images a month. Allow your words to be transformed into an image. The goal is to start letting your creativity flow freely and see what God does with it. (Note: the image may not be exact.) The one-time report is $20 for one Disciple-level reading. It is not saved to an account, and it includes similar passages, a prayer prompt, and printing.',
       },
       {
+        question: 'How do I reset my password?',
+        answer:
+          'On the Sign In page, choose Forgot password and enter your account email. If an account exists, Dream Realm sends a reset link that expires after 1 hour and can be used once. After you choose a new password of at least 8 characters, sign in again.',
+      },
+      {
         question: 'Can I record a dream from the past?',
         answer:
           'Yes. Each dream form has an optional Date of dream. It defaults to today, cannot be a future date, and cannot be earlier than 1900. A saved reading’s dream date can also be edited later from Dream Readings.',

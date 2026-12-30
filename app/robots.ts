@@ -21,6 +21,8 @@ export default function robots(): MetadataRoute.Robots {
         '/one-time/success',
         '/owner',
         '/share',
+        '/forgot-password',
+        '/reset-password',
         '/api/',
       ],
     },

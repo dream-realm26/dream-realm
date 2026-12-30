@@ -1,7 +1,8 @@
 import type { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
-import { findUserByEmail } from './store'
+import { sessionPredatesPasswordChange } from './password-reset'
+import { findUserByEmail, findUserById } from './store'
 
 export function hasAuthSecret(): boolean {
   return Boolean(process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET)
@@ -32,7 +33,17 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, user }) {
-      if (user) token.sub = user.id
+      if (user) {
+        token.sub = user.id
+        const dbUser = await findUserById(user.id)
+        token.pwdAt = dbUser?.passwordChangedAt ?? null
+        return token
+      }
+      if (!token.sub) return token
+      const dbUser = await findUserById(token.sub)
+      if (!dbUser || sessionPredatesPasswordChange(token.pwdAt as string | null | undefined, dbUser.passwordChangedAt)) {
+        return {}
+      }
       return token
     },
     async session({ session, token }) {

@@ -38,6 +38,7 @@ export default function PrivacyPage() {
         <li>Your current plan (none, Seeker, or Disciple)</li>
         <li>Stripe customer and subscription identifiers, if you subscribe</li>
         <li>The date the account was created</li>
+        <li>Password-reset tokens, stored only as hashes, and the time a password was last reset</li>
       </ul>
       <p>
         Sign-in uses email and password only. We do not offer Google, Apple, or other social login.
@@ -125,7 +126,7 @@ export default function PrivacyPage() {
       <h2>3. How we use information</h2>
       <p>We use the information above to:</p>
       <ul>
-        <li>Create and secure your account and keep you signed in</li>
+        <li>Create and secure your account, keep you signed in, and send a password-reset email when you ask for one</li>
         <li>Generate AI interpretations and Dream Images from the dream text you submit</li>
         <li>Save Seeker and Disciple readings, journal entries, and Dream Images to your account</li>
         <li>Show recurring symbols across saved dreams and journal notes for Disciple members</li>
@@ -181,6 +182,9 @@ export default function PrivacyPage() {
         <li>
           <strong>Stripe</strong> — checkout, subscriptions, the customer billing portal, and
           payment webhooks
+        </li>
+        <li>
+          <strong>Resend</strong> — delivery of password-reset emails
         </li>
         <li>
           <strong>Unsplash</strong> — delivery of the decorative background image on the plans page
