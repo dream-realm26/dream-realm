@@ -12,6 +12,7 @@ export type UserRecord = {
   marketingOptIn: boolean
   marketingOptInAt: string | null
   unsubscribeToken: string
+  passwordChangedAt: string | null
   createdAt: string
 }
 

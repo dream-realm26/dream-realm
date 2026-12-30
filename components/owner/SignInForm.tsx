@@ -12,6 +12,7 @@ export function SignInForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const resetDone = params.get('reset') === '1'
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -31,6 +32,10 @@ export function SignInForm() {
       <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       <label htmlFor="password">Password</label>
       <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+      <p className="lead" style={{ marginTop: '-0.3rem', marginBottom: '0.9rem' }}>
+        <Link href="/forgot-password" className="list-link">Forgot password?</Link>
+      </p>
+      {resetDone ? <p className="lead">Your password was updated. Please sign in.</p> : null}
       {error ? <p className="form-error">{error}</p> : null}
       <button className="gold-btn" type="submit">Sign In</button>
       <p className="lead" style={{ marginTop: '1rem' }}>

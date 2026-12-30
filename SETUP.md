@@ -27,6 +27,8 @@ If you use another Postgres host, paste its connection URL into **Settings → E
 3. Use a long random string. You can make one with a password generator (at least 32 characters).
 4. Add `NEXTAUTH_URL` and set it to your live site address, for example `https://dream-realm-homepage-1.vercel.app`.
 
+Password reset emails need a Resend account. Create an API key, verify the domain `dream-realm.com` in Resend, then add `RESEND_API_KEY` in Vercel. `EMAIL_FROM` is optional and defaults to `Dream Realm <no-reply@dream-realm.com>`. Until the key is set, the Forgot password page says reset is not available yet.
+
 ## 4. Add Stripe payments
 
 Your Stripe products already exist in **test mode**. The site reads the price IDs from environment variables. They are not secret.
@@ -133,6 +135,8 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `DATABASE_URL` | Postgres connection URL for accounts and saved history |
 | `NEXTAUTH_SECRET` | Secret used to keep people signed in |
 | `NEXTAUTH_URL` | Public site address, including `https://` |
+| `RESEND_API_KEY` | Resend API key for password-reset email |
+| `EMAIL_FROM` | Optional. From address for password-reset email. Default `Dream Realm <no-reply@dream-realm.com>` |
 | `STRIPE_SECRET_KEY` | Stripe secret key |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
@@ -169,6 +173,7 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 ## If something is missing
 
 - No `NEXTAUTH_SECRET`: sign-in pages say sign-in is not set up yet.
+- No `RESEND_API_KEY`: Forgot password says reset is not available yet.
 - No Stripe secret or price IDs: paid buttons say payments are not set up yet.
 - No `DATABASE_URL`: the site still opens, but accounts are only kept in temporary memory and will disappear.
 - AI Gateway not verified, or no Gateway key/OIDC: interpretation pages say the interpreter is not configured yet.
