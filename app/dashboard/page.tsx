@@ -37,10 +37,9 @@ export default async function DashboardPage({
         <h2 className="page-heading">Dashboard</h2>
         <p className="welcome">Welcome back. Here is a quick view of your account.</p>
         <div className="cards">
-          <div className="card"><div className="num">{dreams.length}</div><div className="label">Dreams Saved</div></div>
-          <div className="card"><div className="num">{dreams.length}</div><div className="label">Interpretations</div></div>
-          <div className="card"><div className="num">{journal.length}</div><div className="label">Journal Entries</div></div>
-          <div className="card"><div className="num">{patterns.length}</div><div className="label">Recurring Symbols</div></div>
+          <Link href="/readings" className="card"><div className="num">{dreams.length}</div><div className="label">Dream Readings</div></Link>
+          <Link href="/journal" className="card"><div className="num">{journal.length}</div><div className="label">Journal Entries</div></Link>
+          <Link href="/readings" className="card"><div className="num">{patterns.length}</div><div className="label">Recurring Symbols</div></Link>
           <div className="card"><div className="num">{scriptures.size}</div><div className="label">Scripture References</div></div>
           <div className="card">
             <div className="num lang-counts">
