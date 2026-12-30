@@ -260,11 +260,83 @@
   opacity: 0.9;
   filter: invert(0.86) sepia(0.35) saturate(1.4) hue-rotate(6deg);
 }
-.dreamed-on {
-  text-align: center;
+.dreamed-on,
+.dreamed-chip {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 1rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
   color: var(--gold);
-  margin: -0.6rem 0 1.2rem;
+  background: var(--surface);
+  text-align: center;
 }
+.reading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.2rem;
+}
+.feature-upsell {
+  color: var(--gold);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.similar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.prayer-box {
+  margin: 1.6rem auto;
+  max-width: 36rem;
+  padding: 1.2rem 1.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: center;
+}
+.prayer-box p {
+  font-style: italic;
+  font-size: 1.1875rem;
+  line-height: 1.7;
+}
+.unfold-textarea {
+  width: 100%;
+  min-height: 110px;
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 1rem;
+}
+.unfold-journal { display: block; margin-top: 0.8rem; color: var(--gold); font-size: 0.85rem; }
+.pattern-bars { margin-bottom: 1.5rem; }
+.pattern-row { margin-bottom: 0.9rem; }
+.pattern-label { display: flex; justify-content: space-between; color: var(--gold); margin-bottom: 0.3rem; }
+.pattern-bar {
+  height: 0.55rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.pattern-bar span { display: block; height: 100%; background: var(--gold); }
+.verse-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+.verse-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  color: var(--gold);
+  font-size: 0.78rem;
+}
+.reading-scriptures { margin-bottom: 1.2rem; }
 .dream-form textarea {
   width: 100%;
   min-height: 140px;
@@ -939,8 +1011,27 @@
   .dream-form-label-row { flex-wrap: wrap; }
   .voice-record-btn { width: 7.2rem; height: 7.2rem; }
   .inline-date { width: 100%; }
+  .similar-grid { grid-template-columns: 1fr; }
   .owner-header nav { gap: 0.25rem 0.85rem; }
   .owner-header nav a { font-size: 0.85rem; }
+}
+
+@media print {
+  body, .owner-page, .sidebar-shell, .sidebar-main, .print-reading {
+    background: #fff !important;
+    color: #222 !important;
+  }
+  .sidebar, .owner-header, .owner-footer, .no-print, .reading-actions, .dream-image-box {
+    display: none !important;
+  }
+  .note-card, .prayer-box, .dreamed-chip {
+    background: #fff !important;
+    border-color: #c9b896 !important;
+    color: #222 !important;
+  }
+  .result-title, .section-title, .note-card h4, .dreamed-chip {
+    color: #6f6248 !important;
+  }
 }
 
 button.nav-item.sign-out {

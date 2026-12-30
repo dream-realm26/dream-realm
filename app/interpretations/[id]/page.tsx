@@ -5,6 +5,7 @@ import { requireMember } from '@/lib/require-member'
 import { getAiLimits } from '@/lib/limits'
 import { pathWithQuery } from '@/lib/safe-next'
 import { countDreamImagesThisMonth, getDream, listDreamImages } from '@/lib/store'
+import { audienceFromPlan } from '@/lib/features'
 import type { DiscipleResult } from '@/lib/types'
 
 
@@ -27,7 +28,7 @@ export default async function InterpretationDetailPage({
   return (
     <MemberShell active="/interpretations">
       {dream.tier === 'seeker' ? (
-        <SeekerResultView dream={dream} />
+        <SeekerResultView dream={dream} audience={audienceFromPlan(user.plan)} />
       ) : (
         <DiscipleResultView
           dreamText={dream.dreamText}
@@ -38,6 +39,8 @@ export default async function InterpretationDetailPage({
           imagesLeft={Math.max(0, imageLimit - used)}
           imageLimit={imageLimit}
           existingImage={images[0]?.imageDataUrl ?? null}
+          unfoldNote={dream.unfoldNote ?? ''}
+          audience={audienceFromPlan(user.plan)}
         />
       )}
     </MemberShell>

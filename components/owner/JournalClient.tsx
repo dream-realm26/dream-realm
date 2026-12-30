@@ -5,10 +5,12 @@ import { useMemo, useState } from 'react'
 import { localToday } from '@/lib/dates'
 import { formatDay } from '@/lib/format'
 import { JOURNAL_BODY_MAX, JOURNAL_MOOD_MAX, JOURNAL_TITLE_MAX } from '@/lib/journal'
+import { canUseFeature, featureUpsell } from '@/lib/features'
+import { buildSymbolPatterns, normalizeSymbolName } from '@/lib/patterns'
 import type { DreamRecord, JournalRecord } from '@/lib/types'
 import { VoiceCaptureButton } from './VoiceCapture'
 
-type Tab = 'dreams' | 'journal'
+type Tab = 'dreams' | 'journal' | 'patterns'
 
 export function JournalClient({
   plan,
@@ -35,6 +37,8 @@ export function JournalClient({
   const [openId, setOpenId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [symbolFilter, setSymbolFilter] = useState('')
+  const [unfoldDrafts, setUnfoldDrafts] = useState<Record<string, string>>({})
 
   const filteredDreams = useMemo(() => {
     const q = appliedQuery.trim().toLowerCase()
@@ -42,15 +46,23 @@ export function JournalClient({
       if (a.dreamDate !== b.dreamDate) return a.dreamDate < b.dreamDate ? 1 : -1
       return a.createdAt < b.createdAt ? 1 : -1
     })
-    if (!q) return sorted
-    return sorted.filter(
-      (dream) =>
-        dream.dreamText.toLowerCase().includes(q) ||
-        dream.title.toLowerCase().includes(q) ||
-        dream.dreamDate.includes(q) ||
-        JSON.stringify(dream.result).toLowerCase().includes(q),
+    const searched = !q
+      ? sorted
+      : sorted.filter(
+          (dream) =>
+            dream.dreamText.toLowerCase().includes(q) ||
+            dream.title.toLowerCase().includes(q) ||
+            dream.dreamDate.includes(q) ||
+            JSON.stringify(dream.result).toLowerCase().includes(q),
+        )
+    if (!symbolFilter) return searched
+    return searched.filter((dream) =>
+      (dream.result.symbols ?? []).some((symbol) => normalizeSymbolName(symbol.name) === symbolFilter),
     )
-  }, [appliedQuery, dreams])
+  }, [appliedQuery, dreams, symbolFilter])
+
+  const symbolPatterns = useMemo(() => buildSymbolPatterns(dreams), [dreams])
+  const patternsAllowed = canUseFeature(plan, 'patterns')
 
   const filteredEntries = useMemo(() => {
     const q = appliedQuery.trim().toLowerCase()
@@ -133,6 +145,23 @@ export function JournalClient({
     setOpenId(entry.id)
   }
 
+  async function saveUnfold(id: string) {
+    setError('')
+    const dream = dreams.find((item) => item.id === id)
+    const note = unfoldDrafts[id] ?? dream?.unfoldNote ?? ''
+    const res = await fetch('/api/dreams', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, unfoldNote: note }),
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      setError(data.error || 'Could not save the follow-up note.')
+      return
+    }
+    setDreams((current) => current.map((item) => (item.id === id ? { ...item, unfoldNote: data.dream.unfoldNote } : item)))
+  }
+
   async function saveDreamDate(id: string, dreamDate: string) {
     setError('')
     const res = await fetch('/api/dreams', {
@@ -206,7 +235,7 @@ export function JournalClient({
           className={tab === 'dreams' ? 'active' : undefined}
           onClick={() => setTab('dreams')}
         >
-          Saved Dreams
+          Saved Dreams ({dreams.length})
         </button>
         <button
           type="button"
@@ -215,7 +244,16 @@ export function JournalClient({
           className={tab === 'journal' ? 'active' : undefined}
           onClick={() => setTab('journal')}
         >
-          My Journal
+          My Journal ({entries.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'patterns'}
+          className={tab === 'patterns' ? 'active' : undefined}
+          onClick={() => setTab('patterns')}
+        >
+          Your Patterns
         </button>
       </div>
 
@@ -250,11 +288,85 @@ export function JournalClient({
                     />
                   </label>
                 </div>
+                <label className="unfold-journal">
+                  How did this unfold?
+                  <textarea
+                    className="unfold-textarea"
+                    value={unfoldDrafts[dream.id] ?? dream.unfoldNote ?? ''}
+                    maxLength={4000}
+                    onChange={(e) => setUnfoldDrafts((current) => ({ ...current, [dream.id]: e.target.value }))}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="outline-btn"
+                  onClick={() => void saveUnfold(dream.id)}
+                >
+                  Save
+                </button>
               </article>
             ))
           )}
         </section>
       )}
+
+      {tab === 'patterns' && !searching ? (
+        <section className="journal-panel" aria-label="Your Patterns">
+          {!patternsAllowed ? (
+            <p className="feature-upsell">{featureUpsell('patterns')}</p>
+          ) : (
+            <>
+              <h3 className="journal-panel-title">Recurring symbols</h3>
+              {symbolPatterns.length === 0 ? (
+                <p className="sub">Save a few readings to see recurring symbols here.</p>
+              ) : (
+                <div className="pattern-bars">
+                  {symbolPatterns.map((pattern) => (
+                    <div className="pattern-row" key={pattern.key}>
+                      <div className="pattern-label">
+                        <strong>{pattern.name}</strong>
+                        <span>{pattern.count}</span>
+                      </div>
+                      <div className="pattern-bar" aria-hidden="true">
+                        <span style={{ width: `${Math.max(12, (pattern.count / symbolPatterns[0].count) * 100)}%` }} />
+                      </div>
+                      <button
+                        type="button"
+                        className="entry-link"
+                        onClick={() => {
+                          setSymbolFilter(pattern.key)
+                          setTab('dreams')
+                        }}
+                      >
+                        View dreams
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <h3 className="journal-panel-title">Your Symbol Dictionary</h3>
+              <div className="notes-grid">
+                {symbolPatterns.filter((pattern) => pattern.count >= 2).map((pattern) => (
+                  <article className="note-card" key={`dict-${pattern.key}`}>
+                    <h4>{pattern.name.toUpperCase()}</h4>
+                    <p className="meaning">
+                      {pattern.meanings[0]
+                        ? `Some may see this as possibly connected with this stored meaning: ${pattern.meanings[0]}`
+                        : 'Some may see this as possibly carrying more than one biblical meaning.'}
+                    </p>
+                    <p className="possibilities">Appeared in {pattern.count} dreams</p>
+                    <div className="verse-chips">
+                      {pattern.verses.slice(0, 4).map((verse) => (
+                        <span className="verse-chip" key={verse.reference}>{verse.reference}</span>
+                      ))}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      ) : null}
 
       {(tab === 'journal' || searching) && (
         <section className="journal-panel" aria-label="My Journal">
