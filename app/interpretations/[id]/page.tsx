@@ -32,7 +32,7 @@ export default async function InterpretationDetailPage({
         <Link href="/readings" className="list-link">Back to Dream Readings</Link>
       </p>
       {dream.tier === 'seeker' ? (
-        <SeekerResultView dream={dream} audience={audienceFromPlan(user.effectivePlan)} />
+        <SeekerResultView dream={dream} audience={audienceFromPlan(user.effectivePlan)} accountName={user.name} />
       ) : (
         <DiscipleResultView
           dreamText={dream.dreamText}
@@ -45,6 +45,7 @@ export default async function InterpretationDetailPage({
           existingImage={images[0]?.imageDataUrl ?? null}
           unfoldNote={dream.unfoldNote ?? ''}
           audience={audienceFromPlan(user.effectivePlan)}
+          accountName={user.name}
         />
       )}
     </MemberShell>

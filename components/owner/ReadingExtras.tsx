@@ -40,10 +40,12 @@ export function UnfoldNote({
   dreamId,
   initialNote,
   audience,
+  onSaved,
 }: {
   dreamId: string
   initialNote: string
   audience: FeatureAudience
+  onSaved?: (note: string) => void
 }) {
   const allowed = canUseFeature(audience, 'unfoldNote')
   const [note, setNote] = useState(initialNote)
@@ -69,7 +71,14 @@ export function UnfoldNote({
         body: JSON.stringify({ id: dreamId, unfoldNote: note }),
       })
       const data = await res.json()
-      setMessage(res.ok ? 'Saved.' : data.error || 'Could not save the note.')
+      if (res.ok) {
+        const saved = typeof data.dream?.unfoldNote === 'string' ? data.dream.unfoldNote : note.trim()
+        setNote(saved)
+        onSaved?.(saved)
+        setMessage('Saved.')
+      } else {
+        setMessage(data.error || 'Could not save the note.')
+      }
     } catch {
       setMessage('Could not save the note.')
     } finally {

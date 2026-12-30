@@ -2,10 +2,13 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { dayFromTimestamp } from '@/lib/dates'
 import { formatDate, formatDay, highlightDream } from '@/lib/format'
 import { audienceFromPlan, canUseFeature, type FeatureAudience } from '@/lib/features'
+import { shortenExcerpt } from '@/lib/testimonies'
 import type { DiscipleResult, DreamRecord, FreeResult, SeekerResult } from '@/lib/types'
 import { PrayerBox, ReadingActions, SimilarDreamsBox, UnfoldNote } from './ReadingExtras'
+import { UnfoldedNoteView, UnfoldedStory } from './TestimonyShare'
 
 export function FreeResultView({
   dream,
@@ -64,12 +67,15 @@ export function SeekerResultView({
   dream,
   audience = 'seeker',
   shared = false,
+  accountName = '',
 }: {
   dream: DreamRecord
   audience?: FeatureAudience
   shared?: boolean
+  accountName?: string
 }) {
   const result = dream.result as SeekerResult
+  const [unfoldNote, setUnfoldNote] = useState(dream.unfoldNote ?? '')
   return (
     <div className="print-reading">
       <div className="result-header">✦ SEEKER INTERPRETATION ✦</div>
@@ -99,7 +105,19 @@ export function SeekerResultView({
       </div>
       {canUseFeature(audience, 'scriptureComparison') ? <SimilarDreamsBox items={result.similarDreams} /> : null}
       {canUseFeature(audience, 'prayer') ? <PrayerBox prayer={result.prayer} /> : null}
-      {!shared ? <UnfoldNote dreamId={dream.id} initialNote={dream.unfoldNote ?? ''} audience={audience} /> : null}
+      {shared ? <UnfoldedNoteView note={dream.unfoldNote} /> : <UnfoldNote dreamId={dream.id} initialNote={dream.unfoldNote ?? ''} audience={audience} onSaved={setUnfoldNote} />}
+      {!shared ? (
+        <UnfoldedStory
+          dreamId={dream.id}
+          unfoldNote={unfoldNote}
+          dreamText={dream.dreamText}
+          interpretationExcerpt={shortenExcerpt(result.overview ?? '')}
+          dreamDate={dream.dreamDate}
+          readingDate={dayFromTimestamp(dream.createdAt)}
+          accountName={accountName}
+          audience={audience}
+        />
+      ) : null}
       <div className="upgrade-note">
         Seeker view shows Strong’s numbers and short possibilities. For full Hebrew & Greek studies, multiple Scripture references, and reflection points, see the Disciple Account.
       </div>
@@ -121,6 +139,7 @@ export function DiscipleResultView({
   unfoldNote = '',
   audience,
   shared = false,
+  accountName = '',
 }: {
   dreamText: string
   result: DiscipleResult
@@ -134,9 +153,11 @@ export function DiscipleResultView({
   unfoldNote?: string
   audience?: FeatureAudience
   shared?: boolean
+  accountName?: string
 }) {
   const featureAudience = audience ?? (oneTime ? 'one-time' : 'disciple')
   const monthlyLimit = imageLimit ?? 10
+  const [savedUnfoldNote, setSavedUnfoldNote] = useState(unfoldNote)
   const [image, setImage] = useState(existingImage ?? null)
   const [left, setLeft] = useState(imagesLeft ?? 0)
   const [error, setError] = useState('')
@@ -221,7 +242,22 @@ export function DiscipleResultView({
       ) : null}
       {canUseFeature(featureAudience, 'scriptureComparison') ? <SimilarDreamsBox items={result.similarDreams} /> : null}
       {canUseFeature(featureAudience, 'prayer') ? <PrayerBox prayer={result.prayer} /> : null}
-      {!shared && dreamId ? <UnfoldNote dreamId={dreamId} initialNote={unfoldNote} audience={featureAudience} /> : null}
+      {shared ? <UnfoldedNoteView note={unfoldNote} /> : null}
+      {!shared && dreamId ? (
+        <UnfoldNote dreamId={dreamId} initialNote={unfoldNote} audience={featureAudience} onSaved={setSavedUnfoldNote} />
+      ) : null}
+      {!shared && dreamId ? (
+        <UnfoldedStory
+          dreamId={dreamId}
+          unfoldNote={savedUnfoldNote}
+          dreamText={dreamText}
+          interpretationExcerpt={shortenExcerpt(result.interpretation ?? '')}
+          dreamDate={dreamDate ?? dayFromTimestamp(createdAt)}
+          readingDate={dayFromTimestamp(createdAt)}
+          accountName={accountName}
+          audience={featureAudience}
+        />
+      ) : null}
       {!oneTime && dreamId && !shared ? (
         <div className="dream-image-box no-print">
           <button className="gold-btn" type="button" onClick={makeImage} disabled={loading || left <= 0}>

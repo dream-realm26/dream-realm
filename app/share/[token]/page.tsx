@@ -32,6 +32,7 @@ export default async function SharedReadingPage({ params }: { params: { token: s
             result={dream.result as DiscipleResult}
             createdAt={dream.createdAt}
             dreamDate={dream.dreamDate}
+            unfoldNote={dream.unfoldNote ?? ''}
             shared
           />
         )}

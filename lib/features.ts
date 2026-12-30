@@ -3,6 +3,7 @@ export type FeatureId =
   | 'prayer'
   | 'unfoldNote'
   | 'sharePrivately'
+  | 'publicTestimony'
   | 'downloadPdf'
   | 'patterns'
 
@@ -14,6 +15,7 @@ export const FEATURE_PLANS: Record<FeatureId, readonly FeatureAudience[]> = {
   prayer: ['seeker', 'disciple', 'one-time'],
   unfoldNote: ['seeker', 'disciple'],
   sharePrivately: ['disciple'],
+  publicTestimony: ['seeker', 'disciple'],
   downloadPdf: ['disciple', 'one-time'],
   patterns: ['disciple'],
 }

@@ -8,6 +8,8 @@ export function OwnerFooter() {
       <div className="owner-footer-links">
         <Link href="/about">About</Link>
         &nbsp;·&nbsp;
+        <Link href="/testimonies">Stories</Link>
+        &nbsp;·&nbsp;
         <Link href="/about#faq">FAQ</Link>
         &nbsp;·&nbsp;
         <Link href="/privacy">Privacy Policy</Link>
@@ -49,6 +51,8 @@ export function MemberSidebar({ active }: { active: string }) {
       <SignOutButton />
       <div className="sidebar-legal">
         <Link href="/about">About</Link>
+        <br />
+        <Link href="/testimonies">Stories</Link>
         <br />
         <Link href="/about#faq">FAQ</Link>
         <br />

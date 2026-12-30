@@ -63,6 +63,8 @@ export default async function Home() {
       <footer className="home-footer">
         <Link href="/about">About</Link>
         {' · '}
+        <Link href="/testimonies">Stories</Link>
+        {' · '}
         <Link href="/about#faq">FAQ</Link>
         {' · '}
         <Link href="/privacy">Privacy Policy</Link>

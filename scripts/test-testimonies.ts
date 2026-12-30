@@ -1,0 +1,196 @@
+import { readFileSync } from 'node:fs'
+import { createId } from '../lib/ids.ts'
+import { audienceFromPlan, canUseFeature } from '../lib/features.ts'
+import {
+  BANNED_DIRECTIVE_PHRASES,
+  BANNED_PHRASE_VARIANTS,
+} from '../lib/interpretation-style.ts'
+import {
+  createUser,
+  listApprovedTestimonies,
+  saveDream,
+  updateDreamUnfoldNote,
+  updateUser,
+} from '../lib/store.ts'
+import { reviewTestimony, submitTestimony, withdrawMemberTestimony } from '../lib/testimony-actions.ts'
+import { publicDisplayName, storyShareMailto } from '../lib/testimonies.ts'
+import type { DreamRecord } from '../lib/types.ts'
+
+if (!process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL is required')
+}
+
+if (canUseFeature(audienceFromPlan('none'), 'publicTestimony')) {
+  throw new Error('Free accounts must not offer public testimonies')
+}
+if (!canUseFeature(audienceFromPlan('seeker'), 'publicTestimony')) {
+  throw new Error('Seeker accounts should be able to offer a testimony')
+}
+if (canUseFeature(audienceFromPlan('seeker'), 'sharePrivately')) {
+  throw new Error('Seeker accounts must not get private story sharing')
+}
+if (!canUseFeature(audienceFromPlan('disciple'), 'sharePrivately')) {
+  throw new Error('Disciple accounts should be able to share a story privately')
+}
+
+if (publicDisplayName('first', 'Jane Marie Doe') !== 'Jane') {
+  throw new Error('First-name display should use only the first name')
+}
+if (publicDisplayName('initials', 'Jane Marie Doe') !== 'J.M.D.') {
+  throw new Error('Initials display should not use the full name')
+}
+if (publicDisplayName('anonymous', 'Jane Marie Doe') !== 'Anonymous') {
+  throw new Error('Anonymous display failed')
+}
+
+const mailto = storyShareMailto('https://example.com/share/abc')
+if (!mailto.startsWith('mailto:?subject=')) throw new Error('Story share should open a mailto link')
+if (!decodeURIComponent(mailto).includes('A dream I wanted to share with you')) {
+  throw new Error('Story share subject is missing')
+}
+if (!decodeURIComponent(mailto).includes('https://example.com/share/abc')) {
+  throw new Error('Story share body is missing the private link')
+}
+
+async function makeMember(plan: 'none' | 'seeker' | 'disciple', name = 'Jane Marie Doe') {
+  const user = await createUser({
+    email: `story-${createId()}@example.com`,
+    name,
+    passwordHash: 'hash',
+  })
+  if (plan !== 'none') await updateUser(user.id, { plan })
+  return { ...user, plan }
+}
+
+async function makeDream(userId: string, unfoldNote = ''): Promise<DreamRecord> {
+  const dream: DreamRecord = {
+    id: createId('drm_'),
+    userId,
+    title: 'A quiet river',
+    dreamText: 'I stood beside a quiet river.',
+    tier: 'seeker',
+    result: {
+      tier: 'seeker',
+      title: 'A quiet river',
+      overview: 'This may suggest a time of waiting beside still water.',
+      highlightWords: ['river'],
+      symbols: [],
+      similarDreams: [],
+      prayer: null,
+    },
+    dreamDate: '2026-12-20',
+    unfoldNote,
+    createdAt: '2026-12-21T12:00:00.000Z',
+  }
+  await saveDream(dream)
+  if (unfoldNote) await updateDreamUnfoldNote(userId, dream.id, unfoldNote)
+  return dream
+}
+
+const seeker = await makeMember('seeker')
+const dream = await makeDream(seeker.id, 'A conversation opened the next morning.')
+
+const noConsent = await submitTestimony({
+  userId: seeker.id,
+  plan: 'seeker',
+  accountName: seeker.name,
+  dreamId: dream.id,
+  whatHappened: dream.unfoldNote,
+  displayChoice: 'anonymous',
+  consent: false,
+})
+if (noConsent.ok) throw new Error('A testimony was saved without consent')
+
+const free = await makeMember('none')
+const freeDream = await makeDream(free.id, 'Something happened.')
+const gated = await submitTestimony({
+  userId: free.id,
+  plan: 'none',
+  accountName: free.name,
+  dreamId: freeDream.id,
+  whatHappened: 'Something happened.',
+  displayChoice: 'anonymous',
+  consent: true,
+})
+if (gated.ok) throw new Error('A free account submitted a testimony')
+
+const submitted = await submitTestimony({
+  userId: seeker.id,
+  plan: 'seeker',
+  accountName: seeker.name,
+  dreamId: dream.id,
+  whatHappened: 'A conversation opened the next morning.',
+  displayChoice: 'first',
+  consent: true,
+})
+if (!submitted.ok) throw new Error(`Submit failed: ${submitted.error}`)
+if (submitted.testimony.status !== 'pending') throw new Error('A new testimony should stay pending')
+if (submitted.testimony.displayName !== 'Jane') throw new Error('Public display name leaked more than the first name')
+if ((await listApprovedTestimonies()).some((item) => item.id === submitted.testimony.id)) {
+  throw new Error('A pending testimony appeared in the public list')
+}
+
+const approved = await reviewTestimony(submitted.testimony.id, 'approve')
+if (!approved.ok || approved.testimony.status !== 'approved') {
+  throw new Error('Owner approve failed')
+}
+if (!(await listApprovedTestimonies()).some((item) => item.id === submitted.testimony.id)) {
+  throw new Error('An approved testimony was missing from the public list')
+}
+
+const unpublished = await reviewTestimony(submitted.testimony.id, 'unpublish')
+if (!unpublished.ok || unpublished.testimony.status !== 'unpublished') {
+  throw new Error('Owner unpublish failed')
+}
+if ((await listApprovedTestimonies()).some((item) => item.id === submitted.testimony.id)) {
+  throw new Error('An unpublished testimony stayed in public view')
+}
+
+const again = await submitTestimony({
+  userId: seeker.id,
+  plan: 'seeker',
+  accountName: seeker.name,
+  dreamId: dream.id,
+  whatHappened: 'A conversation opened the next morning.',
+  displayChoice: 'initials',
+  consent: true,
+})
+if (!again.ok) throw new Error(`Resubmit failed: ${again.error}`)
+const withdrawn = await withdrawMemberTestimony(seeker.id, dream.id, 'seeker')
+if (!withdrawn.ok) throw new Error(`Withdraw failed: ${withdrawn.error}`)
+if ((await listApprovedTestimonies()).some((item) => item.dreamId === dream.id)) {
+  throw new Error('A withdrawn testimony stayed in public view')
+}
+
+const about = readFileSync(new URL('../app/about/page.tsx', import.meta.url), 'utf8')
+if (!about.includes('How it works')) throw new Error('About page is missing How it works')
+if (!about.includes('What We Believe')) throw new Error('About page is missing What We Believe')
+if (!about.includes('godly counsel')) throw new Error('What We Believe must keep godly lowercase')
+const howStart = about.indexOf('How it works')
+const howEnd = about.indexOf('What We Believe')
+const howCopy = about.slice(howStart, howEnd).toLowerCase()
+for (const phrase of [...BANNED_DIRECTIVE_PHRASES, ...BANNED_PHRASE_VARIANTS]) {
+  if (howCopy.includes(phrase.toLowerCase())) {
+    throw new Error(`How it works contains a blocked phrase: ${phrase}`)
+  }
+}
+const believeStart = about.indexOf('What We Believe')
+const believeEnd = about.indexOf('Frequently Asked Questions')
+const believeCopy = about.slice(believeStart, believeEnd)
+for (const line of [
+  'The Bible is God&apos;s Word and the final authority. Every dream and every reading is weighed against Scripture, never placed above it.',
+  'Jesus Christ is Lord. God has spoken most fully through His Son, and no dream or vision replaces Him.',
+  'God can still speak through dreams. Scripture shows God speaking to people in the night, and He has promised to pour out His Spirit.',
+  'Not every dream is a message. Some dreams simply come from the cares of the day.',
+  'Interpretation belongs to God. Dream Realm offers possible meanings for study, not final answers or predictions.',
+  'Everything should be tested. Readings are meant to be weighed prayerfully against the Word.',
+  'Wisdom comes through prayer and godly counsel. We believe in seeking the Lord and trusted spiritual counsel, not leaning on a website.',
+  'All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness.',
+  'Do not interpretations belong to God?',
+  'In the multitude of counsellors there is safety.',
+]) {
+  if (!believeCopy.includes(line)) throw new Error(`What We Believe is missing exact copy: ${line}`)
+}
+
+console.log('Testimony consent, withdraw, review, gating, and About wording passed')
+process.exit(0)
