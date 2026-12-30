@@ -1,4 +1,5 @@
-import { clipDiscipleOutput, discipleSchema } from '../lib/ai.ts'
+import { z } from 'zod'
+import { clipDiscipleOutput, discipleSchema, freeSchema, seekerSchema } from '../lib/ai.ts'
 import {
   BANNED_CALLING_PHRASES,
   BANNED_CERTAINTY_PHRASES,
@@ -61,6 +62,14 @@ const sample = {
       ],
     },
   ],
+  similarDreams: [
+    {
+      reference: 'Psalm 23:2',
+      quote: 'He leadeth me beside the still waters.',
+      connection: 'Some may see this as possibly connected with the water in the dream.',
+    },
+  ],
+  prayer: 'A prayer for wisdom and peace may be offered while sitting with this dream.',
 }
 
 const parsed = discipleSchema.parse(sample)
@@ -124,4 +133,69 @@ if (!INTERPRETATION_FIELD_DESCRIPTIONS.interpretation.includes('Reflections and 
   throw new Error('Interpretation field description should stay tentative reflection')
 }
 
+function assertStrictRequired(schema: unknown, path: string) {
+  if (!schema || typeof schema !== 'object') return
+  const node = schema as {
+    type?: unknown
+    properties?: Record<string, unknown>
+    required?: unknown
+    items?: unknown
+    anyOf?: unknown
+    oneOf?: unknown
+    allOf?: unknown
+    additionalProperties?: unknown
+    $defs?: Record<string, unknown>
+    definitions?: Record<string, unknown>
+  }
+
+  if (node.properties) {
+    const keys = Object.keys(node.properties)
+    if (!Array.isArray(node.required)) {
+      throw new Error(`${path}: required must be an array listing every property`)
+    }
+    const required = new Set(node.required.filter((key): key is string => typeof key === 'string'))
+    const missing = keys.filter((key) => !required.has(key))
+    if (missing.length > 0) {
+      throw new Error(`${path}: required is missing ${missing.join(', ')}`)
+    }
+    for (const [key, value] of Object.entries(node.properties)) {
+      assertStrictRequired(value, `${path}.${key}`)
+    }
+  }
+
+  if (node.items) assertStrictRequired(node.items, `${path}[]`)
+  if (node.additionalProperties && typeof node.additionalProperties === 'object') {
+    assertStrictRequired(node.additionalProperties, `${path}{}`)
+  }
+  for (const group of [node.anyOf, node.oneOf, node.allOf]) {
+    if (Array.isArray(group)) {
+      group.forEach((entry, index) => assertStrictRequired(entry, `${path}|${index}`))
+    }
+  }
+  for (const defs of [node.$defs, node.definitions]) {
+    if (!defs) continue
+    for (const [key, value] of Object.entries(defs)) {
+      assertStrictRequired(value, `${path}#${key}`)
+    }
+  }
+}
+
+for (const [name, schema] of [
+  ['freeSchema', freeSchema],
+  ['seekerSchema', seekerSchema],
+  ['discipleSchema', discipleSchema],
+] as const) {
+  assertStrictRequired(z.toJSONSchema(schema), name)
+}
+
+const emptyExtras = discipleSchema.parse({
+  ...sample,
+  similarDreams: [],
+  prayer: null,
+})
+if (emptyExtras.similarDreams.length !== 0 || emptyExtras.prayer !== null) {
+  throw new Error('Empty similarDreams and a null prayer must remain valid')
+}
+
 console.log('disciple schema sample validated')
+console.log('structured-output schemas require every property')

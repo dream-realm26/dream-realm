@@ -160,12 +160,12 @@ const similarDreamSchema = z.object({
 })
 
 const readingExtrasSchema = {
-  similarDreams: z.array(similarDreamSchema).max(3).optional(),
+  similarDreams: z.array(similarDreamSchema).min(0).max(3),
   prayer: z
     .string()
-    .optional()
+    .nullable()
     .describe(
-      'A short, gentle, non-directive prayer prompt for reflection. Not a command, not advice, and not a declaration about the reader.',
+      'A short, gentle, non-directive prayer prompt for reflection. Not a command, not advice, and not a declaration about the reader. Use null when no prayer is offered.',
     ),
 }
 
@@ -225,7 +225,7 @@ export function clipSeekerOutput(output: z.infer<typeof seekerSchema>): z.infer<
     ...output,
     highlightWords: output.highlightWords.slice(0, MAX_HIGHLIGHT_WORDS),
     symbols: output.symbols.slice(0, MAX_SYMBOLS),
-    similarDreams: output.similarDreams?.slice(0, 3),
+    similarDreams: output.similarDreams.slice(0, 3),
   }
 }
 
@@ -239,7 +239,7 @@ export function clipDiscipleOutput(
       ...symbol,
       scriptures: symbol.scriptures.slice(0, MAX_SCRIPTURES),
     })),
-    similarDreams: output.similarDreams?.slice(0, 3),
+    similarDreams: output.similarDreams.slice(0, 3),
   }
 }
 
