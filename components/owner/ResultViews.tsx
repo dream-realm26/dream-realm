@@ -140,12 +140,14 @@ export function DiscipleResultView({
   const [image, setImage] = useState(existingImage ?? null)
   const [left, setLeft] = useState(imagesLeft ?? 0)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
 
   async function makeImage() {
     if (!dreamId) return
     setLoading(true)
     setError('')
+    setNotice('')
     try {
       const res = await fetch('/api/dream-image', {
         method: 'POST',
@@ -154,6 +156,10 @@ export function DiscipleResultView({
       })
       const data = await res.json()
       if (!res.ok) {
+        if (data.notice) {
+          setNotice(data.notice)
+          return
+        }
         setError(data.error || 'The dream image could not be created just now.')
         return
       }
@@ -222,6 +228,7 @@ export function DiscipleResultView({
             {loading ? 'Creating Dream Image...' : 'Create Dream Image'}
           </button>
           <p className="footer-note">{left} of {monthlyLimit} Dream Images left this month.</p>
+          {notice ? <p className="calm-notice" role="status">{notice}</p> : null}
           {error ? <p className="form-error">{error}</p> : null}
           {image ? <img src={image} alt="Dream image" /> : null}
         </div>

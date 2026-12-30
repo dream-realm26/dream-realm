@@ -1,4 +1,4 @@
-import { createDreamImage, logAiError, publicAiError } from '@/lib/ai'
+import { createDreamImage, isAiCreditsError, logAiError, publicAiError } from '@/lib/ai'
 import { aiMockEnabled, mockCreateDreamImage } from '@/lib/ai-mock'
 import { createId } from '@/lib/ids'
 import {
@@ -94,6 +94,9 @@ export async function POST(req: Request) {
     } catch (error) {
       await refundUsage(subjectKey, 'image', period)
       logAiError('dream-image', error)
+      if (isAiCreditsError(error)) {
+        return Response.json({ notice: 'Coming soon feature' }, { status: 503 })
+      }
       return Response.json({ error: publicAiError(error) }, { status: 503 })
     }
   } finally {

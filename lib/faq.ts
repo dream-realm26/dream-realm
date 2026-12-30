@@ -113,6 +113,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
           'No. A free reading is not stored in the database. The result is held in the browser’s session storage so the result page can show it, and it is gone when that browser session ends.',
       },
       {
+        question: 'Is my dream used to train AI?',
+        answer:
+          'No. Dreams are sent to an AI service only to create the reading, and Dream Realm requires providers that agree not to use them for training. The AI service may keep a copy for up to 30 days for safety checks before deleting it.',
+      },
+      {
         question: 'Can I delete my dreams or my account?',
         answer:
           'Journal entries can be deleted from the Journal. Saved dream readings have no separate delete control. Deleting the account from the Account page removes the account and, by database cascade, its saved dreams, journal entries, and Dream Images. Copies may remain for a time in backups, as the Privacy Policy describes. Deleting an account leaves any subscription in place until it is canceled in the billing portal.',

@@ -10,7 +10,8 @@
     "test:schema": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-disciple-schema.ts",
     "test:dates": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-dates.ts",
     "test:plans": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-plan-switch.ts",
-    "test:tester": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-tester-codes.ts"
+    "test:tester": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-tester-codes.ts",
+    "test:privacy": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-ai-privacy.ts"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.217",
