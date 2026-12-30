@@ -22,6 +22,11 @@ export default async function DisciplePage({
       <OwnerHeader />
       <div className="owner-container wide">
         <h1 className="page-title">Disciple Account</h1>
+        <p className="reading-back-links">
+          <Link href="/dashboard" className="list-link">Dashboard</Link>
+          {' · '}
+          <Link href="/readings" className="list-link">Dream Interpretations</Link>
+        </p>
         <p className="legal-agree">
           Paid access is subject to the{' '}
           <Link href="/terms" className="list-link">Terms of Service</Link> and{' '}

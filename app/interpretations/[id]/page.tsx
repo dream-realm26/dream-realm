@@ -29,7 +29,7 @@ export default async function InterpretationDetailPage({
   return (
     <MemberShell active="/readings">
       <p className="result-empty-actions">
-        <Link href="/readings" className="list-link">Back to Dream Readings</Link>
+        <Link href="/readings" className="list-link">Back to Dream Interpretations</Link>
       </p>
       {dream.tier === 'seeker' ? (
         <SeekerResultView dream={dream} audience={audienceFromPlan(user.effectivePlan)} accountName={user.name} />

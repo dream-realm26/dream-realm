@@ -172,7 +172,7 @@ export function UnfoldedStory({
                 <p>This is what would be shown if the story is approved.</p>
                 <div className="section-title">YOUR DREAM</div>
                 <p className="dream-text-plain">{dreamText}</p>
-                <div className="section-title">FROM THE READING</div>
+                <div className="section-title">FROM THE INTERPRETATION</div>
                 <p>{interpretationExcerpt}</p>
                 <label htmlFor="testimony-happened">What actually happened</label>
                 <textarea
@@ -183,7 +183,7 @@ export function UnfoldedStory({
                   onChange={(e) => setWhatHappened(e.target.value)}
                 />
                 <p className="footer-note">
-                  {formatDay(dreamDate)} · Reading {formatDay(readingDate)}
+                  {formatDay(dreamDate)} · Interpretation {formatDay(readingDate)}
                 </p>
                 <fieldset className="testimony-names">
                   <legend>Display name</legend>

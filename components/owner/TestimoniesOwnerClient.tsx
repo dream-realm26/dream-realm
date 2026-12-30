@@ -75,7 +75,7 @@ export function TestimoniesOwnerClient({ initial }: { initial: OwnerTestimony[] 
             {item.displayName} · {item.status}
           </h3>
           <p>
-            {formatDay(item.dreamDate)} · Reading {formatDay(item.readingDate)}
+            {formatDay(item.dreamDate)} · Interpretation {formatDay(item.readingDate)}
           </p>
           <p>{item.whatHappened.slice(0, 180)}{item.whatHappened.length > 180 ? '…' : ''}</p>
           <button type="button" className="outline-btn" onClick={() => setPreviewId(item.id)}>
@@ -108,12 +108,12 @@ export function TestimoniesOwnerClient({ initial }: { initial: OwnerTestimony[] 
           <h3>Preview · {preview.displayName}</h3>
           <p className="section-title">YOUR DREAM</p>
           <p>{preview.dreamText}</p>
-          <p className="section-title">FROM THE READING</p>
+          <p className="section-title">FROM THE INTERPRETATION</p>
           <p>{preview.interpretationExcerpt}</p>
           <p className="section-title">WHAT ACTUALLY HAPPENED</p>
           <p>{preview.whatHappened}</p>
           <p>
-            {formatDay(preview.dreamDate)} · Reading {formatDay(preview.readingDate)}
+            {formatDay(preview.dreamDate)} · Interpretation {formatDay(preview.readingDate)}
           </p>
           <button type="button" className="outline-btn" onClick={() => setPreviewId(null)}>
             Close preview

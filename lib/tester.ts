@@ -47,6 +47,12 @@ export function effectivePlan(paidPlan: Plan, grantActive: boolean): Plan {
   return paidPlan
 }
 
+export function interpretationPath(plan: Plan): '/disciple' | '/seeker' | null {
+  if (plan === 'disciple') return '/disciple'
+  if (plan === 'seeker') return '/seeker'
+  return null
+}
+
 export function testerExpiry(redeemedAt = new Date()): Date {
   return new Date(redeemedAt.getTime() + TESTER_ACCESS_DAYS * 24 * 60 * 60 * 1000)
 }

@@ -22,7 +22,7 @@ export default async function ScripturePage({
     if (result.scriptureAnchor) {
       items.push({
         reference: result.scriptureAnchor,
-        quote: 'Scripture anchor for this reading.',
+        quote: 'Scripture anchor for this interpretation.',
         dreamId: dream.id,
         title: dream.title,
       })
@@ -42,7 +42,7 @@ export default async function ScripturePage({
   return (
     <MemberShell active="/scripture">
         <h2 className="page-heading">Scripture Index</h2>
-        <p className="sub">Scriptures referenced across your saved readings.</p>
+        <p className="sub">Scriptures referenced across your saved interpretations.</p>
         {items.map((item, i) => (
           <div className="entry" key={`${item.reference}-${i}`}>
             <div className="entry-title">{item.reference}</div>

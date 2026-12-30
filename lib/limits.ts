@@ -76,7 +76,7 @@ export function dailyFreeLimitMessage(limit: number, now = new Date()): string {
 }
 
 export function oneTimeUsedMessage(): string {
-  return 'This one-time report has already been used. The $20 purchase covers one Disciple reading.'
+  return 'This one-time report has already been used. The $20 purchase covers one Disciple interpretation.'
 }
 
 export function rateLimitMessage(kind: 'interpretation' | 'dream image'): string {
