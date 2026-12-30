@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { localToday } from '@/lib/dates'
+import { VoiceCaptureButton } from './VoiceCapture'
 
 type Tier = 'free' | 'seeker' | 'disciple' | 'one-time'
 
@@ -17,8 +19,10 @@ export function DreamForm({
   formClass?: string
 }) {
   const router = useRouter()
+  const today = localToday()
   const [acked, setAcked] = useState(false)
   const [dream, setDream] = useState('')
+  const [dreamDate, setDreamDate] = useState(today)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -27,13 +31,17 @@ export function DreamForm({
     if (!acked) return
     const text = dream.trim()
     if (!text) return
+    if (dreamDate > today) {
+      setError('The dream date cannot be in the future.')
+      return
+    }
     setLoading(true)
     setError('')
     try {
       const res = await fetch('/api/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dream: text, tier }),
+        body: JSON.stringify({ dream: text, tier, dreamDate }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -46,7 +54,12 @@ export function DreamForm({
       }
       sessionStorage.setItem(
         'dream-realm-result',
-        JSON.stringify({ dream: text, result: data.result, createdAt: new Date().toISOString() }),
+        JSON.stringify({
+          dream: text,
+          result: data.result,
+          dreamDate: data.dreamDate || dreamDate,
+          createdAt: new Date().toISOString(),
+        }),
       )
       router.push(tier === 'free' ? '/free/result' : '/one-time/result')
     } catch {
@@ -71,7 +84,13 @@ export function DreamForm({
       </div>
 
       <form id="dream-form" className={`dream-form ${formClass ?? ''}`} onSubmit={onSubmit}>
-        <label htmlFor="dream">Your Dream</label>
+        <div className="dream-form-label-row">
+          <label htmlFor="dream">Your Dream</label>
+          <VoiceCaptureButton
+            disabled={loading}
+            onInsert={(text) => setDream((current) => (current.trim() ? `${current.trim()} ${text}` : text))}
+          />
+        </div>
         <textarea
           id="dream"
           name="dream"
@@ -80,6 +99,16 @@ export function DreamForm({
           maxLength={4000}
           value={dream}
           onChange={(e) => setDream(e.target.value)}
+        />
+        <label htmlFor="dream-date">Date of dream</label>
+        <input
+          id="dream-date"
+          className="date-input"
+          type="date"
+          value={dreamDate}
+          max={today}
+          min="1900-01-01"
+          onChange={(e) => setDreamDate(e.target.value || today)}
         />
         <button type="submit" id="submit-btn" className="gold-btn" disabled={!acked || loading}>
           {loading ? 'Interpreting...' : buttonLabel}

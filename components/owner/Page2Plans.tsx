@@ -34,9 +34,9 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
         router.push(data.redirect)
         return
       }
-      setMessage(data.error || 'Payments are not set up yet.')
+      setMessage(data.error || 'Checkout could not be started just now. Please try again in a moment.')
     } catch {
-      setMessage('Payments are not set up yet.')
+      setMessage('Checkout could not be started just now. Please try again in a moment.')
     } finally {
       setBusy(null)
     }

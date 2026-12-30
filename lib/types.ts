@@ -70,6 +70,7 @@ export type DreamRecord = {
   dreamText: string
   tier: 'seeker' | 'disciple'
   result: SeekerResult | DiscipleResult
+  dreamDate: string
   createdAt: string
 }
 
@@ -78,7 +79,10 @@ export type JournalRecord = {
   userId: string
   title: string
   body: string
+  mood: string
+  entryDate: string
   createdAt: string
+  updatedAt: string
 }
 
 export type DreamImageRecord = {

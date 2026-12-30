@@ -15,6 +15,8 @@ export function OwnerFooter() {
 }
 
 const NAV = [
+  { href: '/', label: 'Home' },
+  { href: '/page2', label: 'Plans' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/dreams', label: 'My Dreams' },
   { href: '/interpretations', label: 'Interpretations' },
@@ -26,11 +28,11 @@ const NAV = [
 export function MemberSidebar({ active }: { active: string }) {
   return (
     <aside className="sidebar">
-      <div className="logo-area">
+      <Link href="/" className="logo-area">
         <div className="crescent">☽</div>
         <h1>DREAM REALM</h1>
         <span>BIBLICAL DREAM INTERPRETATION</span>
-      </div>
+      </Link>
       {NAV.map((item) => (
         <Link
           key={item.href}

@@ -2,20 +2,23 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { formatDate, highlightDream } from '@/lib/format'
+import { formatDate, formatDay, highlightDream } from '@/lib/format'
 import type { DiscipleResult, DreamRecord, FreeResult, SeekerResult } from '@/lib/types'
 
 export function FreeResultView({
   dream,
   result,
+  dreamDate,
 }: {
   dream: string
   result: FreeResult
+  dreamDate?: string
 }) {
   return (
     <div className="free-result-wrap">
       <div className="free-kicker">✦ FREE INTERPRETATION ✦</div>
       <h1>{result.title}</h1>
+      {dreamDate ? <p className="dreamed-on">Dreamed on {formatDay(dreamDate)}</p> : null}
       <div className="free-section-title">YOUR DREAM</div>
       <p className="dream-text-plain">{dream}</p>
       <div className="free-section-title">KEY SYMBOLS</div>
@@ -62,7 +65,7 @@ export function SeekerResultView({ dream }: { dream: DreamRecord }) {
       <div className="result-header">✦ SEEKER INTERPRETATION ✦</div>
       <h2 className="result-title">Interpretation: {dream.title}</h2>
       <div className="meta">
-        Interpreted on {formatDate(dream.createdAt)} &nbsp;|&nbsp; Seeker Access
+        Dreamed on {formatDay(dream.dreamDate)} &nbsp;|&nbsp; Interpreted on {formatDate(dream.createdAt)} &nbsp;|&nbsp; Seeker Access
       </div>
       <div className="section-title">THE DREAM</div>
       <DreamText text={dream.dreamText} words={result.highlightWords} />
@@ -94,6 +97,7 @@ export function DiscipleResultView({
   dreamText,
   result,
   createdAt,
+  dreamDate,
   oneTime,
   dreamId,
   imagesLeft,
@@ -103,6 +107,7 @@ export function DiscipleResultView({
   dreamText: string
   result: DiscipleResult
   createdAt: string
+  dreamDate?: string
   oneTime?: boolean
   dreamId?: string
   imagesLeft?: number
@@ -144,6 +149,7 @@ export function DiscipleResultView({
       <div className="result-header">✦ DREAM INTERPRETATION RESULT ✦</div>
       <h2 className="result-title">Interpretation: {result.title}</h2>
       <div className="meta">
+        {dreamDate ? <>Dreamed on {formatDay(dreamDate)} &nbsp;|&nbsp; </> : null}
         Interpreted on {formatDate(createdAt)} &nbsp;|&nbsp; Scripture Anchor: {result.scriptureAnchor}
       </div>
       <div className="section-title">THE DREAM</div>
@@ -198,6 +204,7 @@ export function StoredResultLoader({ kind }: { kind: 'free' | 'one-time' }) {
   const [payload, setPayload] = useState<{
     dream: string
     result: FreeResult | DiscipleResult
+    dreamDate?: string
     createdAt: string
   } | null>(null)
   const [ready, setReady] = useState(false)
@@ -230,7 +237,7 @@ export function StoredResultLoader({ kind }: { kind: 'free' | 'one-time' }) {
   }
 
   if (kind === 'free') {
-    return <FreeResultView dream={payload.dream} result={payload.result as FreeResult} />
+    return <FreeResultView dream={payload.dream} result={payload.result as FreeResult} dreamDate={payload.dreamDate} />
   }
 
   return (
@@ -239,6 +246,7 @@ export function StoredResultLoader({ kind }: { kind: 'free' | 'one-time' }) {
         dreamText={payload.dream}
         result={payload.result as DiscipleResult}
         createdAt={payload.createdAt}
+        dreamDate={payload.dreamDate}
         oneTime
       />
     </div>

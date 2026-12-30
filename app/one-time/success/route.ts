@@ -11,7 +11,12 @@ export async function GET(req: Request) {
     return NextResponse.redirect(new URL('/one-time', url.origin))
   }
 
-  const session = await stripe.checkout.sessions.retrieve(sessionId)
+  let session
+  try {
+    session = await stripe.checkout.sessions.retrieve(sessionId)
+  } catch {
+    return NextResponse.redirect(new URL('/one-time', url.origin))
+  }
   if (session.payment_status !== 'paid') {
     return NextResponse.redirect(new URL('/one-time', url.origin))
   }

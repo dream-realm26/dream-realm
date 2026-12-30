@@ -6,6 +6,18 @@ export function formatDate(iso: string): string {
   })
 }
 
+export function formatDay(day: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day)
+  if (!match) return formatDate(day)
+  const parsed = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
+  return parsed.toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
 export function highlightDream(text: string, words: string[]): Array<{ text: string; highlight: boolean }> {
   const unique = Array.from(
     new Set(words.map((w) => w.trim()).filter((w) => w.length > 1)),

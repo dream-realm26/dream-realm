@@ -1,6 +1,9 @@
 import Stripe from 'stripe'
 
 export const PAYMENTS_UNSET_MESSAGE = 'Payments are not set up yet.'
+export const CHECKOUT_FAILED_MESSAGE = 'Checkout could not be started just now. Please try again in a moment.'
+export const PORTAL_FAILED_MESSAGE = 'The billing portal could not be opened just now. Please try again in a moment.'
+export const PORTAL_NO_CUSTOMER_MESSAGE = 'No billing account is on file yet. Choose a plan to subscribe.'
 
 export type PaidKind = 'seeker' | 'disciple' | 'one-time'
 export type BillingInterval = 'month' | 'year'
