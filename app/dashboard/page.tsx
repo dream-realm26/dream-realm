@@ -59,7 +59,7 @@ export default async function DashboardPage({
           <div className="recent" key={dream.id}>
             <div>
               <div className="title">{dream.title}</div>
-              <div className="date">Dreamed on {formatDay(dream.dreamDate)}</div>
+              <div className="date">{formatDay(dream.dreamDate)}</div>
             </div>
             <Link href={`/interpretations/${dream.id}`}>View →</Link>
           </div>

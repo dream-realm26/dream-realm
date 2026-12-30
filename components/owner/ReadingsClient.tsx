@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { localToday } from '@/lib/dates'
 import { formatDay } from '@/lib/format'
+import { useLocalToday } from '@/lib/use-local-today'
 import { canUseFeature, featureUpsell } from '@/lib/features'
 import { buildSymbolPatterns, normalizeSymbolName } from '@/lib/patterns'
 import type { DreamRecord } from '@/lib/types'
@@ -17,7 +17,7 @@ export function ReadingsClient({
   plan: 'seeker' | 'disciple'
   dreams: DreamRecord[]
 }) {
-  const today = localToday()
+  const today = useLocalToday()
   const [tab, setTab] = useState<Tab>('readings')
   const [dreams, setDreams] = useState(initialDreams)
   const [query, setQuery] = useState('')
@@ -129,7 +129,7 @@ export function ReadingsClient({
           ) : (
             filteredDreams.map((dream) => (
               <article className="entry" key={dream.id}>
-                <div className="entry-date">Dreamed on {formatDay(dream.dreamDate)}</div>
+                <div className="entry-date">{formatDay(dream.dreamDate)}</div>
                 <div className="entry-title">{dream.title}</div>
                 <div className="plan-badge">{dream.tier === 'disciple' ? 'Disciple' : 'Seeker'}</div>
                 <p className="entry-preview">{dream.dreamText.slice(0, 180)}</p>
@@ -143,7 +143,7 @@ export function ReadingsClient({
                       className="date-input"
                       type="date"
                       value={dream.dreamDate}
-                      max={today}
+                      max={today || undefined}
                       min="1900-01-01"
                       onChange={(e) => {
                         if (e.target.value) void saveDreamDate(dream.id, e.target.value)

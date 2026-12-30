@@ -68,7 +68,7 @@ If those yearly variables are left blank, checkout still works. The site creates
    - `customer.subscription.updated`
    - `customer.subscription.deleted`
 9. Copy the webhook **Signing secret** and add it in Vercel as `STRIPE_WEBHOOK_SECRET`.
-10. In Stripe, open **Settings → Billing → Customer portal** and turn the portal on so **Manage Subscription** works.
+10. In Stripe, open **Settings → Billing → Customer portal** and turn the portal on so **Manage Subscription** works. The site creates its own portal configuration for plan switching. The dashboard portal still needs to be enabled.
 
 Use the test keys and test price IDs first. When you are ready for real payments, switch Stripe to live mode, create matching live prices, and replace the keys and price IDs in Vercel.
 

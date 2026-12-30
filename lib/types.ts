@@ -6,6 +6,7 @@ export type UserRecord = {
   name: string
   passwordHash: string
   plan: Plan
+  billingInterval: 'month' | 'year' | null
   stripeCustomerId: string | null
   stripeSubscriptionId: string | null
   marketingOptIn: boolean

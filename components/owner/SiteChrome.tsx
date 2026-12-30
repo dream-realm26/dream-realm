@@ -23,8 +23,8 @@ const NAV = [
   { href: '/about', label: 'About' },
   { href: '/page2', label: 'Plans' },
   { href: '/dashboard', label: 'Dashboard' },
-  { href: '/readings', label: 'Dream Readings' },
   { href: '/journal', label: 'Journal' },
+  { href: '/readings', label: 'Dream Readings' },
   { href: '/scripture', label: 'Scripture Index' },
   { href: '/account', label: 'Account' },
 ]

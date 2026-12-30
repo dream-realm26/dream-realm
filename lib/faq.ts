@@ -130,7 +130,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'How do I cancel or change my plan?',
         answer:
-          'Manage Subscription on the Account page opens the Stripe customer portal, where payment details can be updated and a subscription can be canceled. After cancellation, paid access continues through the end of the period already paid for, unless Stripe or applicable law requires otherwise.',
+          'Manage Subscription on the Account page opens the Stripe customer portal. Payment details can be updated, a subscription can be canceled, and Seeker and Disciple can be switched, including monthly and yearly billing. Plan changes take effect right away. Moving to a lower plan gives a prorated credit toward future bills. After cancellation, paid access continues through the end of the period already paid, unless Stripe or applicable law requires otherwise.',
       },
       {
         question: 'What does the yearly plan include?',
