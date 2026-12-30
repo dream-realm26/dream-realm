@@ -230,6 +230,41 @@
 
 .dream-form { margin-bottom: 2rem; }
 .dream-form label { display: block; margin-bottom: 0.5rem; color: var(--gold); }
+.dream-form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.dream-form-label-row label { margin-bottom: 0; }
+.date-input,
+.journal-input {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 0.95rem;
+  color-scheme: dark;
+  accent-color: var(--gold);
+}
+.date-input:focus,
+.journal-input:focus { outline: 2px solid var(--gold); }
+.date-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.9;
+  filter: invert(0.86) sepia(0.35) saturate(1.4) hue-rotate(6deg);
+}
+.dreamed-on {
+  text-align: center;
+  color: var(--gold);
+  margin: -0.6rem 0 1.2rem;
+}
 .dream-form textarea {
   width: 100%;
   min-height: 140px;
@@ -364,7 +399,7 @@
   padding: 2rem 1.2rem;
   flex-shrink: 0;
 }
-.logo-area { text-align: center; margin-bottom: 2.5rem; }
+.logo-area { display: block; text-align: center; margin-bottom: 2.5rem; text-decoration: none; color: inherit; }
 .logo-area .crescent { font-size: 2.2rem; color: var(--gold); }
 .logo-area h1 { font-size: 1.1rem; letter-spacing: 0.12em; color: var(--gold); margin-top: 0.4rem; font-weight: 400; }
 .logo-area span { font-size: 0.55rem; letter-spacing: 0.18em; opacity: 0.7; display: block; }
@@ -556,6 +591,114 @@
 .entry-title { color: var(--gold); font-size: 1.05rem; margin-bottom: 0.4rem; }
 .entry-preview { font-size: 0.9rem; opacity: 0.85; line-height: 1.5; }
 .entry-link { font-size: 0.8rem; color: var(--gold); text-decoration: none; margin-top: 0.5rem; display: inline-block; }
+.entry-mood { font-size: 0.8rem; color: var(--gold); margin-bottom: 0.4rem; }
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  margin-top: 0.7rem;
+}
+.inline-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--gold);
+  font-size: 0.8rem;
+}
+.inline-date .date-input { width: auto; margin: 0; padding: 0.35rem 0.5rem; }
+.journal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.2rem;
+}
+.journal-tabs button {
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-family: Georgia, serif;
+  cursor: pointer;
+}
+.journal-tabs button.active {
+  background: var(--gold);
+  color: var(--gold-foreground);
+  font-weight: 600;
+}
+.journal-panel { margin-bottom: 1.5rem; }
+.journal-panel-title { color: var(--gold); font-weight: 400; margin-bottom: 0.8rem; }
+.new-entry label { display: block; color: var(--gold); margin: 0.4rem 0 0.35rem; }
+.voice-unavailable { font-size: 0.85rem; color: var(--muted-foreground); margin: 0.3rem 0 0.6rem; }
+.voice-mic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--surface);
+  color: var(--gold);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-family: Georgia, serif;
+  cursor: pointer;
+}
+.voice-mic-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.voice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(7, 7, 7, 0.96);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.4rem;
+}
+.voice-overlay-inner {
+  width: min(34rem, 100%);
+  text-align: center;
+}
+.voice-kicker {
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  margin-bottom: 0.6rem;
+}
+.voice-status { color: var(--muted-foreground); margin-bottom: 1.4rem; }
+.voice-record-btn {
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: var(--gold);
+  color: var(--gold-foreground);
+  font-family: Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 0 auto 1.4rem;
+}
+.voice-record-btn.recording {
+  background: transparent;
+  color: var(--gold);
+}
+.voice-transcript {
+  min-height: 5.5rem;
+  color: var(--gold);
+  opacity: 0.88;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  margin-bottom: 1.3rem;
+}
+.voice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.voice-actions .gold-btn { display: inline-block; margin: 0; }
+.voice-hint { margin-top: 1rem; font-size: 0.85rem; color: var(--muted-foreground); }
 
 .cards {
   display: grid;
@@ -793,6 +936,9 @@
 @media (max-width: 560px) {
   .plans { grid-template-columns: 1fr; }
   .search-row { flex-direction: column; }
+  .dream-form-label-row { flex-wrap: wrap; }
+  .voice-record-btn { width: 7.2rem; height: 7.2rem; }
+  .inline-date { width: 100%; }
   .owner-header nav { gap: 0.25rem 0.85rem; }
   .owner-header nav a { font-size: 0.85rem; }
 }

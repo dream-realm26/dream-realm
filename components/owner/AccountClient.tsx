@@ -46,7 +46,7 @@ export function AccountClient({
     const res = await fetch('/api/portal', { method: 'POST' })
     const data = await res.json()
     if (data.url) window.location.href = data.url
-    else setMessage(data.error || 'Payments are not set up yet.')
+    else setMessage(data.error || 'The billing portal could not be opened just now. Please try again in a moment.')
   }
 
   async function exportData() {

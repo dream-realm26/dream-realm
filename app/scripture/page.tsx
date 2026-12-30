@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { MemberSidebar } from '@/components/owner/SiteChrome'
+import { MemberShell } from '@/components/owner/MemberShell'
 import { requireMember } from '@/lib/require-member'
 import { pathWithQuery } from '@/lib/safe-next'
 import { listDreams } from '@/lib/store'
@@ -40,9 +40,7 @@ export default async function ScripturePage({
   }
 
   return (
-    <div className="sidebar-shell">
-      <MemberSidebar active="/scripture" />
-      <main className="sidebar-main">
+    <MemberShell active="/scripture">
         <h2 className="page-heading">Scripture Index</h2>
         <p className="sub">Scriptures referenced across your saved readings.</p>
         {items.map((item, i) => (
@@ -55,7 +53,6 @@ export default async function ScripturePage({
           </div>
         ))}
         {items.length === 0 ? <p className="sub">No scripture references saved yet.</p> : null}
-      </main>
-    </div>
+    </MemberShell>
   )
 }

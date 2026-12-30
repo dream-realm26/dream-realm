@@ -1,6 +1,5 @@
 import { AccountClient } from '@/components/owner/AccountClient'
-import { Providers } from '@/components/owner/Providers'
-import { MemberSidebar } from '@/components/owner/SiteChrome'
+import { MemberShell } from '@/components/owner/MemberShell'
 import { requireMember } from '@/lib/require-member'
 import { pathWithQuery } from '@/lib/safe-next'
 
@@ -13,13 +12,8 @@ export default async function AccountPage({
 }) {
   const user = await requireMember(pathWithQuery('/account', searchParams))
   return (
-    <Providers>
-      <div className="sidebar-shell">
-        <MemberSidebar active="/account" />
-        <main className="sidebar-main">
-          <AccountClient email={user.email} name={user.name} plan={user.plan} marketingOptIn={user.marketingOptIn} />
-        </main>
-      </div>
-    </Providers>
+    <MemberShell active="/account">
+      <AccountClient email={user.email} name={user.name} plan={user.plan} marketingOptIn={user.marketingOptIn} />
+    </MemberShell>
   )
 }

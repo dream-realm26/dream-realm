@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { MemberSidebar } from '@/components/owner/SiteChrome'
-import { formatDate } from '@/lib/format'
+import { MemberShell } from '@/components/owner/MemberShell'
+import { formatDate, formatDay } from '@/lib/format'
 import { requireMember } from '@/lib/require-member'
 import { pathWithQuery } from '@/lib/safe-next'
 import { listDreams } from '@/lib/store'
@@ -16,9 +16,7 @@ export default async function InterpretationsPage({
   const dreams = await listDreams(user.id)
 
   return (
-    <div className="sidebar-shell">
-      <MemberSidebar active="/interpretations" />
-      <main className="sidebar-main">
+    <MemberShell active="/interpretations">
         <h2 className="page-heading">Interpretations</h2>
         <p className="sub">Saved readings for your dreams.</p>
         {dreams.map((dream) => (
@@ -26,14 +24,13 @@ export default async function InterpretationsPage({
             <div>
               <div className="title">{dream.title}</div>
               <div className="date">
-                {formatDate(dream.createdAt)} · {dream.tier === 'disciple' ? 'Disciple' : 'Seeker'}
+                Dreamed on {formatDay(dream.dreamDate)} · {formatDate(dream.createdAt)} · {dream.tier === 'disciple' ? 'Disciple' : 'Seeker'}
               </div>
             </div>
             <Link href={`/interpretations/${dream.id}`}>View →</Link>
           </div>
         ))}
         {dreams.length === 0 ? <p className="sub">No saved interpretations yet.</p> : null}
-      </main>
-    </div>
+    </MemberShell>
   )
 }

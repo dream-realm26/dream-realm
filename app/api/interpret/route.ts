@@ -6,6 +6,7 @@ import {
   mockInterpretFree,
   mockInterpretSeeker,
 } from '@/lib/ai-mock'
+import { parseStoredDay } from '@/lib/dates'
 import { createId } from '@/lib/ids'
 import {
   dailyFreeLimitMessage,
@@ -42,8 +43,8 @@ import {
 
 export const maxDuration = 300
 
-type InterpretBody = { dream?: unknown; tier?: unknown }
-type CachedInterpret = { result?: FreeResult | DiscipleResult; redirect?: string }
+type InterpretBody = { dream?: unknown; tier?: unknown; dreamDate?: unknown }
+type CachedInterpret = { result?: FreeResult | DiscipleResult; redirect?: string; dreamDate?: string }
 
 function jsonError(error: string, status: number, extra?: Record<string, unknown>) {
   return Response.json({ error, ...extra }, { status })
@@ -58,6 +59,9 @@ export async function POST(req: Request) {
   const tier = parsed.body.tier
   if (!dream) return jsonError(emptyDreamMessage(), 400)
   if (dream.length > limits.dreamTextMax) return jsonError(dreamTooLongMessage(limits.dreamTextMax), 400)
+  const parsedDate = parseStoredDay(parsed.body.dreamDate, { label: 'dream date' })
+  if (!parsedDate.ok) return jsonError(parsedDate.error, 400)
+  const dreamDate = parsedDate.date
 
   const ip = clientIp(req)
   const ipKey = `ip:${hashSubject(ip)}`
@@ -68,6 +72,7 @@ export async function POST(req: Request) {
         dream,
         subjectKey: ipKey,
         rateKind: 'interpret',
+        dreamDate,
         rateLimit: limits.rateInterpretPerMinute,
         usageKind: 'interpret_free',
         usagePeriod: utcDayKey(),
@@ -75,7 +80,7 @@ export async function POST(req: Request) {
         limitMessage: dailyFreeLimitMessage(limits.interpretFreeDaily),
         run: async () => {
           const result = aiMockEnabled() ? await mockInterpretFree(dream) : await interpretFree(dream)
-          return { result }
+          return { result, dreamDate }
         },
       })
     }
@@ -98,6 +103,7 @@ export async function POST(req: Request) {
 
       return await handleMeteredInterpret({
         dream,
+        dreamDate,
         subjectKey,
         rateKind: 'interpret',
         rateLimit: limits.rateInterpretPerMinute,
@@ -121,6 +127,7 @@ export async function POST(req: Request) {
             dreamText: dream,
             tier,
             result,
+            dreamDate,
             createdAt: new Date().toISOString(),
           })
           return { redirect: `/interpretations/${record.id}` }
@@ -165,7 +172,7 @@ export async function POST(req: Request) {
         const result = aiMockEnabled()
           ? await mockInterpretDisciple('one-time')
           : await interpretDisciple(dream, 'one-time')
-        const payload = { result }
+        const payload = { result, dreamDate }
         await writeIdempotentResponse(idempotencyKey(['one-time', sessionId, dream]), payload)
         return Response.json(payload)
       } catch (error) {
@@ -186,6 +193,7 @@ export async function POST(req: Request) {
 
 async function handleMeteredInterpret(input: {
   dream: string
+  dreamDate: string
   subjectKey: string
   rateKind: string
   rateLimit: number
@@ -198,7 +206,7 @@ async function handleMeteredInterpret(input: {
   const rate = await reserveUsage(input.subjectKey, `rate_${input.rateKind}`, utcMinuteKey(), input.rateLimit)
   if (!rate.ok) return jsonError(rateLimitMessage('interpretation'), 429)
 
-  const idemKey = idempotencyKey([input.subjectKey, input.usageKind, input.dream])
+  const idemKey = idempotencyKey([input.subjectKey, input.usageKind, input.dream, input.dreamDate])
   const cached = await readIdempotentResponse<CachedInterpret>(idemKey)
   if (cached) return Response.json(cached)
 

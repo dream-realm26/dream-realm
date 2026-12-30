@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { MemberSidebar } from '@/components/owner/SiteChrome'
-import { formatDate, recurringPatterns, verseOfTheDay } from '@/lib/format'
+import { MemberShell } from '@/components/owner/MemberShell'
+import { formatDay, recurringPatterns, verseOfTheDay } from '@/lib/format'
 import { requireMember } from '@/lib/require-member'
 import { pathWithQuery } from '@/lib/safe-next'
 import { listDreams, listJournal } from '@/lib/store'
@@ -33,9 +33,7 @@ export default async function DashboardPage({
   const verse = verseOfTheDay()
 
   return (
-    <div className="sidebar-shell">
-      <MemberSidebar active="/dashboard" />
-      <main className="sidebar-main">
+    <MemberShell active="/dashboard">
         <h2 className="page-heading">Dashboard</h2>
         <p className="welcome">Welcome back. Here is a quick view of your account.</p>
         <div className="cards">
@@ -56,13 +54,12 @@ export default async function DashboardPage({
           <div className="recent" key={dream.id}>
             <div>
               <div className="title">{dream.title}</div>
-              <div className="date">{formatDate(dream.createdAt)}</div>
+              <div className="date">Dreamed on {formatDay(dream.dreamDate)}</div>
             </div>
             <Link href={`/interpretations/${dream.id}`}>View →</Link>
           </div>
         ))}
         {dreams.length === 0 ? <p className="sub">No saved dreams yet.</p> : null}
-      </main>
-    </div>
+    </MemberShell>
   )
 }

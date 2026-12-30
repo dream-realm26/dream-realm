@@ -10,6 +10,7 @@ export async function OwnerHeader({ back = true, logoHref = '/page2' }: { back?:
         Dream Realm<span>BIBLICAL DREAM INTERPRETATION</span>
       </Link>
       <nav>
+        <Link href="/">Home</Link>
         {back ? <Link href="/page2">Back</Link> : null}
         {user ? (
           <Link href="/dashboard">Dashboard</Link>

@@ -88,6 +88,12 @@ Keep `AI_GATEWAY_API_KEY` server-only. Do not add a `NEXT_PUBLIC_` version.
 
 Also set a spend budget in Vercel AI Gateway and leave auto top-up off. App limits reduce abuse, and the Gateway budget is the backstop if a key is misused.
 
+## 5a. Voice dream capture
+
+The microphone button on the dream form uses the browser’s built-in speech recognition for now (`SpeechRecognition` / `webkitSpeechRecognition`). Chrome, Edge, and Safari support it. Firefox does not, and the form still works by typing.
+
+A paid speech-to-text provider (Deepgram, OpenAI, AssemblyAI, or similar) should be chosen before launch. The code is wrapped so that provider can be swapped in later with `VOICE_PROVIDER`. Until then leave it as `browser`. Do not add a paid speech key yet.
+
 ## 5b. Optional AI usage limits
 
 The site already applies these defaults. Change a value in Vercel only if you want a different cap. After saving, redeploy.
@@ -138,6 +144,8 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway key, if your project needs one |
 | `AI_MODEL` | Optional text model name |
 | `AI_IMAGE_MODEL` | Optional image model name |
+| `VOICE_PROVIDER` | Optional. Default `browser`. Built-in browser speech recognition until a paid provider is chosen |
+| `NEXT_PUBLIC_VOICE_PROVIDER` | Optional client copy of `VOICE_PROVIDER`. Default `browser` |
 | `LIMIT_DREAM_TEXT_MAX` | Optional. Default `4000` |
 | `LIMIT_REQUEST_BODY_BYTES` | Optional. Default `20000` |
 | `LIMIT_INTERPRET_FREE_DAILY` | Optional. Default `3` free readings per IP per UTC day |
