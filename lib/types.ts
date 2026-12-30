@@ -38,8 +38,8 @@ export type SeekerResult = {
   overview: string
   highlightWords: string[]
   symbols: SeekerSymbol[]
-  similarDreams?: SimilarDream[]
-  prayer?: string
+  similarDreams?: SimilarDream[] | null
+  prayer?: string | null
 }
 
 export type ScriptureRef = { reference: string; quote: string }
@@ -67,8 +67,8 @@ export type DiscipleResult = {
   interpretation: string
   highlightWords: string[]
   symbols: DiscipleSymbol[]
-  similarDreams?: SimilarDream[]
-  prayer?: string
+  similarDreams?: SimilarDream[] | null
+  prayer?: string | null
 }
 
 export type InterpretationResult = FreeResult | SeekerResult | DiscipleResult

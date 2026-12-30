@@ -8,7 +8,7 @@ export function FeatureLock({ feature }: { feature: 'sharePrivately' | 'download
   return <p className="feature-upsell">{featureUpsell(feature)}</p>
 }
 
-export function SimilarDreamsBox({ items }: { items?: SimilarDream[] }) {
+export function SimilarDreamsBox({ items }: { items?: SimilarDream[] | null }) {
   if (!items?.length) return null
   return (
     <section className="reading-extra">
@@ -26,7 +26,7 @@ export function SimilarDreamsBox({ items }: { items?: SimilarDream[] }) {
   )
 }
 
-export function PrayerBox({ prayer }: { prayer?: string }) {
+export function PrayerBox({ prayer }: { prayer?: string | null }) {
   if (!prayer?.trim()) return null
   return (
     <section className="prayer-box">
