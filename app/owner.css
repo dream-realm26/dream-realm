@@ -946,6 +946,44 @@
   margin-bottom: 0.95rem;
 }
 .about-doc strong { color: var(--foreground); font-weight: 600; }
+.about-faq {
+  margin-top: 2.4rem;
+}
+.about-faq h2 {
+  scroll-margin-top: 1.2rem;
+}
+.faq-group { margin-top: 1.3rem; }
+.faq-group h3 {
+  color: var(--gold);
+  font-weight: 400;
+  font-size: 1.05rem;
+  margin: 0 0 0.55rem;
+}
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 0.55rem;
+  padding: 0.15rem 0.9rem;
+}
+.faq-item summary {
+  cursor: pointer;
+  color: var(--foreground);
+  font-size: 1.02rem;
+  line-height: 1.5;
+  padding: 0.7rem 0;
+}
+.faq-item summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.faq-item p {
+  margin: 0 0 0.85rem;
+  color: var(--muted-foreground);
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
 .about-quote {
   margin: 2rem 0 0;
   padding: 1.2rem 1.3rem;
