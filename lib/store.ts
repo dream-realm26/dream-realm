@@ -1,7 +1,9 @@
 import postgres from 'postgres'
-import { asDay } from './dates'
+import { asDay, dayFromTimestamp } from './dates'
 import { createId } from './ids'
 import type { TesterCodeRecord, TesterGrant, TesterRedemptionRecord } from './tester'
+import type { TestimonyRecord, TestimonyStatus } from './testimonies'
+import { isDisplayNameChoice, isTestimonyStatus } from './testimonies'
 import type {
   DreamImageRecord,
   DreamRecord,
@@ -19,6 +21,7 @@ type MemoryDb = {
   oneTime: OneTimePass[]
   testerCodes: TesterCodeRecord[]
   testerRedemptions: TesterRedemptionRecord[]
+  testimonies: TestimonyRecord[]
 }
 
 const globalStore = globalThis as typeof globalThis & { __dreamRealmDb?: MemoryDb }
@@ -33,8 +36,10 @@ function memory(): MemoryDb {
       oneTime: [],
       testerCodes: [],
       testerRedemptions: [],
+      testimonies: [],
     }
   }
+  if (!globalStore.__dreamRealmDb.testimonies) globalStore.__dreamRealmDb.testimonies = []
   return globalStore.__dreamRealmDb
 }
 
@@ -208,6 +213,28 @@ async function ensureSchema() {
         )
       `
       await db`CREATE INDEX IF NOT EXISTS tester_redemptions_user_id_idx ON tester_redemptions (user_id)`
+      await db`
+        CREATE TABLE IF NOT EXISTS testimonies (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          dream_id TEXT NOT NULL REFERENCES dreams(id) ON DELETE CASCADE,
+          display_name TEXT NOT NULL,
+          display_choice TEXT NOT NULL,
+          dream_text TEXT NOT NULL,
+          interpretation_excerpt TEXT NOT NULL,
+          what_happened TEXT NOT NULL,
+          dream_date DATE NOT NULL,
+          reading_date DATE NOT NULL,
+          status TEXT NOT NULL DEFAULT 'pending',
+          consent_at TIMESTAMPTZ NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          reviewed_at TIMESTAMPTZ
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS testimonies_user_id_idx ON testimonies (user_id)`
+      await db`CREATE INDEX IF NOT EXISTS testimonies_dream_id_idx ON testimonies (dream_id)`
+      await db`CREATE INDEX IF NOT EXISTS testimonies_status_idx ON testimonies (status)`
     })()
   }
   await schemaReady
@@ -373,6 +400,7 @@ export async function deleteUser(id: string): Promise<void> {
     db.dreams = db.dreams.filter((d) => d.userId !== id)
     db.journal = db.journal.filter((j) => j.userId !== id)
     db.images = db.images.filter((i) => i.userId !== id)
+    db.testimonies = db.testimonies.filter((item) => item.userId !== id)
     return
   }
   await ensureSchema()
@@ -953,4 +981,158 @@ export async function redeemTesterCode(input: {
     return { ok: false, error: 'This account has already redeemed that code.' }
   }
   return { ok: true, expiresAt }
+}
+
+function mapTestimony(row: Record<string, unknown>): TestimonyRecord {
+  const createdAt = new Date(String(row.created_at)).toISOString()
+  const displayChoice = isDisplayNameChoice(row.display_choice) ? row.display_choice : 'anonymous'
+  const status = isTestimonyStatus(row.status) ? row.status : 'pending'
+  return {
+    id: String(row.id),
+    userId: String(row.user_id),
+    dreamId: String(row.dream_id),
+    displayName: String(row.display_name),
+    displayChoice,
+    dreamText: String(row.dream_text),
+    interpretationExcerpt: String(row.interpretation_excerpt),
+    whatHappened: String(row.what_happened),
+    dreamDate: asDay(row.dream_date, createdAt),
+    readingDate: asDay(row.reading_date, createdAt),
+    status,
+    consentAt: new Date(String(row.consent_at)).toISOString(),
+    createdAt,
+    updatedAt: row.updated_at ? new Date(String(row.updated_at)).toISOString() : createdAt,
+    reviewedAt: row.reviewed_at ? new Date(String(row.reviewed_at)).toISOString() : null,
+  }
+}
+
+function isOpenTestimony(status: TestimonyStatus): boolean {
+  return status === 'pending' || status === 'approved'
+}
+
+export async function getOpenTestimonyForDream(userId: string, dreamId: string): Promise<TestimonyRecord | null> {
+  if (!hasDatabase()) {
+    return (
+      memory().testimonies.find(
+        (item) => item.userId === userId && item.dreamId === dreamId && isOpenTestimony(item.status),
+      ) ?? null
+    )
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT * FROM testimonies
+    WHERE user_id = ${userId} AND dream_id = ${dreamId} AND status IN ('pending', 'approved')
+    ORDER BY created_at DESC
+    LIMIT 1
+  `
+  return rows[0] ? mapTestimony(rows[0] as Record<string, unknown>) : null
+}
+
+export async function getTestimonyById(id: string): Promise<TestimonyRecord | null> {
+  if (!hasDatabase()) {
+    return memory().testimonies.find((item) => item.id === id) ?? null
+  }
+  await ensureSchema()
+  const rows = await sql()`SELECT * FROM testimonies WHERE id = ${id} LIMIT 1`
+  return rows[0] ? mapTestimony(rows[0] as Record<string, unknown>) : null
+}
+
+export async function createTestimony(record: TestimonyRecord): Promise<TestimonyRecord> {
+  if (!hasDatabase()) {
+    memory().testimonies.unshift(record)
+    return record
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO testimonies (
+      id, user_id, dream_id, display_name, display_choice, dream_text, interpretation_excerpt,
+      what_happened, dream_date, reading_date, status, consent_at, created_at, updated_at, reviewed_at
+    )
+    VALUES (
+      ${record.id}, ${record.userId}, ${record.dreamId}, ${record.displayName}, ${record.displayChoice},
+      ${record.dreamText}, ${record.interpretationExcerpt}, ${record.whatHappened}, ${record.dreamDate},
+      ${record.readingDate}, ${record.status}, ${record.consentAt}, ${record.createdAt}, ${record.updatedAt},
+      ${record.reviewedAt}
+    )
+  `
+  return record
+}
+
+export async function withdrawTestimony(userId: string, dreamId: string): Promise<TestimonyRecord | null> {
+  const current = await getOpenTestimonyForDream(userId, dreamId)
+  if (!current) return null
+  const next: TestimonyRecord = {
+    ...current,
+    status: 'withdrawn',
+    updatedAt: new Date().toISOString(),
+  }
+  if (!hasDatabase()) {
+    memory().testimonies = memory().testimonies.map((item) => (item.id === current.id ? next : item))
+    return next
+  }
+  await ensureSchema()
+  await sql()`
+    UPDATE testimonies
+    SET status = 'withdrawn', updated_at = ${next.updatedAt}
+    WHERE id = ${current.id} AND user_id = ${userId}
+  `
+  return next
+}
+
+export async function listTestimonies(): Promise<TestimonyRecord[]> {
+  if (!hasDatabase()) {
+    return [...memory().testimonies].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+  }
+  await ensureSchema()
+  const rows = await sql()`SELECT * FROM testimonies ORDER BY created_at DESC`
+  return rows.map((row) => mapTestimony(row as Record<string, unknown>))
+}
+
+export async function listApprovedTestimonies(): Promise<TestimonyRecord[]> {
+  if (!hasDatabase()) {
+    return memory()
+      .testimonies.filter((item) => item.status === 'approved')
+      .sort((a, b) => {
+        const aTime = a.reviewedAt ?? a.createdAt
+        const bTime = b.reviewedAt ?? b.createdAt
+        return aTime < bTime ? 1 : -1
+      })
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT * FROM testimonies
+    WHERE status = 'approved'
+    ORDER BY reviewed_at DESC NULLS LAST, created_at DESC
+  `
+  return rows.map((row) => mapTestimony(row as Record<string, unknown>))
+}
+
+export async function setTestimonyStatus(
+  id: string,
+  status: Extract<TestimonyStatus, 'approved' | 'rejected' | 'unpublished'>,
+): Promise<TestimonyRecord | null> {
+  const current = await getTestimonyById(id)
+  if (!current) return null
+  const now = new Date().toISOString()
+  const next: TestimonyRecord = {
+    ...current,
+    status,
+    updatedAt: now,
+    reviewedAt: now,
+  }
+  if (!hasDatabase()) {
+    memory().testimonies = memory().testimonies.map((item) => (item.id === id ? next : item))
+    return next
+  }
+  await ensureSchema()
+  await sql()`
+    UPDATE testimonies
+    SET status = ${status}, updated_at = ${now}, reviewed_at = ${now}
+    WHERE id = ${id}
+  `
+  return next
+}
+
+export function readingDay(dream: DreamRecord): string {
+  return dayFromTimestamp(dream.createdAt)
 }

@@ -71,6 +71,21 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h3>Private share links and public testimonies</h3>
+      <p>
+        Disciple members can create a private share link for one saved reading. Anyone who has that
+        link can view the reading, and the follow-up note when one is present, until the link is
+        revoked. The shared page is marked noindex.
+      </p>
+      <p>
+        Seeker and Disciple members may offer a testimony after saving how a dream unfolded. With
+        consent, Dream Realm may show an approved testimony publicly and use it in emails or
+        newsletters. A public testimony includes the dream text, a short excerpt of the reading, what
+        the member wrote about what happened, the dates, and the display name the member chose: a
+        first name, initials, or Anonymous. Public testimonies do not show email addresses. A member
+        can withdraw a testimony from the reading page, which removes it from public view.
+      </p>
+
       <h3>Dream journal</h3>
       <p>
         Seeker and Disciple members can save journal entries. We store the entry title, the text you
@@ -114,6 +129,7 @@ export default function PrivacyPage() {
         <li>Generate AI interpretations and Dream Images from the dream text you submit</li>
         <li>Save Seeker and Disciple readings, journal entries, and Dream Images to your account</li>
         <li>Show recurring symbols across saved dreams and journal notes for Disciple members</li>
+        <li>Show approved testimonies publicly, and use them in emails or newsletters, when a member has given consent</li>
         <li>Process subscriptions and the one-time report, and manage billing through Stripe</li>
         <li>Let you export saved dreams and journal entries, update your profile, or delete your account</li>
         <li>Respond to support, privacy, and legal requests</li>
@@ -203,8 +219,9 @@ export default function PrivacyPage() {
       <h2>7. Retention</h2>
       <ul>
         <li>
-          Account records, saved dreams, journal entries, and Dream Images are kept while your
-          account remains open.
+          Account records, saved dreams, journal entries, Dream Images, private share links, and
+          testimonies are kept while your account remains open. A withdrawn or unpublished testimony
+          is no longer shown on the public stories page.
         </li>
         <li>
           Free readings are not stored in our database.

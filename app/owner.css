@@ -989,6 +989,139 @@
   line-height: 1.7;
 }
 
+.about-stories {
+  text-align: center;
+  margin: 1.4rem 0 0;
+}
+.about-stories a {
+  color: var(--gold);
+  text-decoration: none;
+}
+.about-stories a:hover { text-decoration: underline; }
+.about-inpage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 1.1rem;
+  margin: 0 0 1.4rem;
+}
+.about-inpage a {
+  color: var(--gold);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.about-inpage a:hover { text-decoration: underline; }
+.about-how { margin-top: 0.4rem; }
+.about-believe { margin-top: 0.4rem; }
+.about-believe-grid {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.about-believe-grid li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem 1rem 1.15rem;
+}
+.about-believe-grid p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.about-believe-verse {
+  margin-top: 0.55rem !important;
+  color: var(--gold);
+  font-size: 0.98rem !important;
+  line-height: 1.55 !important;
+}
+.about-believe-verse em { font-style: italic; }
+.about-how-grid {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+.about-how-grid li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem 1rem 1.15rem;
+}
+.about-how-num {
+  display: inline-block;
+  color: var(--gold);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.35rem;
+}
+.about-how-grid h3 {
+  color: var(--gold);
+  font-weight: 400;
+  font-size: 1.12rem;
+  margin: 0 0 0.45rem;
+}
+.about-how-grid p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.about-how-plan {
+  margin-top: 0.55rem !important;
+  color: var(--muted-foreground);
+  font-size: 0.82rem !important;
+  line-height: 1.45 !important;
+}
+.unfolded-story,
+.testimony-review,
+.testimony-card {
+  margin: 1.4rem 0;
+  padding: 1.1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.testimony-review label,
+.testimony-names legend {
+  display: block;
+  color: var(--gold);
+  margin: 0.7rem 0 0.3rem;
+}
+.testimony-names {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem 0.8rem;
+  margin: 0.8rem 0;
+}
+.testimony-names label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--foreground);
+  margin: 0.35rem 0;
+}
+.testimony-filters,
+.story-email-share,
+.testimony-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin: 0.6rem 0;
+}
+.testimony-card .testimony-by {
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 0.6rem;
+}
+.outline-btn.active-filter {
+  background: var(--gold-wash);
+}
+
 .about-quote {
   margin: 2rem 0 0;
   padding: 1.2rem 1.3rem;
@@ -1100,6 +1233,7 @@
   .voice-record-btn { width: 7.2rem; height: 7.2rem; }
   .inline-date { width: 100%; }
   .similar-grid { grid-template-columns: 1fr; }
+  .about-how-grid { grid-template-columns: 1fr; }
   .owner-header nav { gap: 0.25rem 0.85rem; }
   .owner-header nav a { font-size: 0.85rem; }
 }

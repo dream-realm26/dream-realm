@@ -4,7 +4,7 @@ const BASE_URL = 'https://www.dream-realm.com'
 
 // Public pages that render without an account. Member, checkout-result,
 // and redirect-only routes are left out on purpose.
-const PUBLIC_PATHS = ['/', '/about', '/page2', '/free', '/one-time', '/sign-in', '/sign-up', '/privacy', '/terms'] as const
+const PUBLIC_PATHS = ['/', '/about', '/testimonies', '/page2', '/free', '/one-time', '/sign-in', '/sign-up', '/privacy', '/terms'] as const
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PUBLIC_PATHS.map((path) => ({
