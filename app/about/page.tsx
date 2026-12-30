@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
+import { FAQ_GROUPS, faqJsonLd } from '@/lib/faq'
 
 export const metadata: Metadata = {
   title: 'About Dream Realm',
@@ -47,7 +48,26 @@ export default function AboutPage() {
         <blockquote className="about-quote">
           &quot;For God speaketh once, yea twice, yet man perceiveth it not. In a dream, in a vision of the night…&quot; (Job 33:14–15)
         </blockquote>
+
+        <section className="about-faq" id="faq" aria-labelledby="faq-heading">
+          <h2 id="faq-heading">Frequently Asked Questions</h2>
+          {FAQ_GROUPS.map((group) => (
+            <div className="faq-group" key={group.heading}>
+              <h3>{group.heading}</h3>
+              {group.items.map((item) => (
+                <details className="faq-item" key={item.question}>
+                  <summary>{item.question}</summary>
+                  <p>{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          ))}
+        </section>
       </article>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd()) }}
+      />
       <OwnerFooter />
     </div>
   )
