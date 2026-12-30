@@ -42,7 +42,13 @@ export default async function DashboardPage({
           <div className="card"><div className="num">{journal.length}</div><div className="label">Journal Entries</div></div>
           <div className="card"><div className="num">{patterns.length}</div><div className="label">Recurring Symbols</div></div>
           <div className="card"><div className="num">{scriptures.size}</div><div className="label">Scripture References</div></div>
-          <div className="card"><div className="num" style={{ fontSize: '1.3rem' }}>H {hebrew} · G {greek}</div><div className="label">Original Language Words</div></div>
+          <div className="card">
+            <div className="num lang-counts">
+              <div>{hebrew} Hebrew</div>
+              <div>{greek} Greek</div>
+            </div>
+            <div className="label">Original language words you've dreamt about</div>
+          </div>
           <div className="card" style={{ gridColumn: '1 / -1', textAlign: 'left' }}>
             <div className="label" style={{ marginBottom: '0.4rem' }}>Verse of the Day</div>
             <div style={{ fontSize: '0.95rem', lineHeight: 1.5 }}>{verse.text}</div>
