@@ -60,7 +60,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'What\'s the difference between Free, Seeker, Disciple and the one-time report?',
         answer:
-          'Free is a short symbol reading and is not saved. Seeker is $16 per month or $160 per year and adds Strong’s numbers, saved readings, a journal, similar Scripture passages, a prayer prompt, and a private follow-up note. Disciple is $29 per month or $290 per year and adds fuller original-language notes, Your Patterns, private share links, printable readings, and up to 10 Dream Images a month. The one-time report is $20 for one Disciple-level reading. It is not saved to an account, and it includes similar passages, a prayer prompt, and printing.',
+          'Free is a short symbol reading and is not saved. Seeker is $16 per month or $160 per year and adds Strong’s numbers, saved readings, a journal, similar Scripture passages, a prayer prompt, and a private follow-up note. Disciple is $29 per month or $290 per year and adds fuller original-language notes, Your Patterns, private share links, printable readings, and up to 10 AI-generated dream images a month. Allow your words to be transformed into an image. The goal is to start letting your creativity flow freely and see what God does with it. (Note: the image may not be exact.) The one-time report is $20 for one Disciple-level reading. It is not saved to an account, and it includes similar passages, a prayer prompt, and printing.',
       },
       {
         question: 'Can I record a dream from the past?',
