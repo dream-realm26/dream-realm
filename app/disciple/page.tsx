@@ -25,7 +25,7 @@ export default async function DisciplePage({
         <p className="reading-back-links">
           <Link href="/dashboard" className="list-link">Dashboard</Link>
           {' · '}
-          <Link href="/readings" className="list-link">Dream Readings</Link>
+          <Link href="/readings" className="list-link">Dream Interpretations</Link>
         </p>
         <p className="legal-agree">
           Paid access is subject to the{' '}

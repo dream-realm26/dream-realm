@@ -117,6 +117,12 @@ export const BANNED_PHRASE_VARIANTS = [
   'Emphasize this',
 ]
 
+/**
+ * Fortune-telling wording to avoid in dream interpretations.
+ * Ordinary uses such as reading Scripture are still allowed.
+ */
+export const AVOIDED_FORTUNE_WORDS = ['reading', 'readings']
+
 /** Kept for the schema test and any older imports. */
 export const OVERLY_CERTAIN_PHRASES = BANNED_CERTAINTY_PHRASES
 
@@ -176,7 +182,8 @@ Do not use overly certain phrasing such as: ${quotedList(BANNED_CERTAINTY_PHRASE
 Do not use counseling or therapy language such as: ${quotedList(BANNED_COUNSELING_PHRASES)}.
 Banned variants are also forbidden, including: ${quotedList(BANNED_PHRASE_VARIANTS)}.
 Do not output meta-instructions or labels such as "Emphasize this" or "emphasize this".
-Keep Scripture references and symbolic meanings, but frame every meaning as a possible reading.
+Keep Scripture references and symbolic meanings, but frame every meaning as a possible interpretation.
+Do not call the dream result a ${quotedList(AVOIDED_FORTUNE_WORDS)}. Those words can sound like fortune-telling. Use interpretation or interpretations instead. Ordinary uses such as reading Scripture are allowed when the sentence is about reading the Bible, not about the dream result.
 Where guidance would naturally appear, do not give it. Instead: ${PRAYER_AND_COUNSEL_ENCOURAGEMENT}
 This prayer and biblical-counsel encouragement is allowed.
 Before finalizing, rewrite any sentence that reads as a directive, recommendation, counseling, unhedged certainty, or meta-instruction into tentative possibility language.`

@@ -309,7 +309,7 @@ export async function interpretFree(dream: string): Promise<FreeResult> {
     maxOutputTokens: FREE_MAX_OUTPUT_TOKENS,
     clip: clipFreeOutput,
     system: `${SHARED_RULES}
-Return a short free reading: a brief title for the dream, and 3 to 6 key symbols.
+Return a short free interpretation: a brief title for the dream, and 3 to 6 key symbols.
 Each symbol has a name and a short possible meaning of a few words, like "Life or personal sphere".
 Frame each meaning tentatively. Do not include an overview section.`,
     prompt: dream,
@@ -323,7 +323,7 @@ export async function interpretSeeker(dream: string): Promise<SeekerResult> {
     maxOutputTokens: SEEKER_MAX_OUTPUT_TOKENS,
     clip: clipSeekerOutput,
     system: `${SHARED_RULES}
-Return a Seeker reading:
+Return a Seeker interpretation:
 - title: a short name for the dream
 - overview: one paragraph of tentative biblical possibilities
 - highlightWords: 1 to 12 symbol words as they appear in the dream text
@@ -344,7 +344,7 @@ export async function interpretDisciple(
     maxOutputTokens: DISCIPLE_MAX_OUTPUT_TOKENS,
     clip: clipDiscipleOutput,
     system: `${SHARED_RULES}
-Return a Disciple reading:
+Return a Disciple interpretation:
 - title: a short name for the dream
 - scriptureAnchor: one real verse reference such as Proverbs 25:2
 - interpretation: two short paragraphs of tentative reflection on possible meanings. Hedge every symbolic meaning. Do not include advice, action steps, instructions, or meta-instructions such as "Emphasize this".

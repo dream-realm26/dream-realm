@@ -54,7 +54,7 @@ export default async function Home() {
           </article>
           <article>
             <h3>Humble by design</h3>
-            <p>Every reading is offered as a possibility, pointing you back to prayer and biblical counsel.</p>
+            <p>Every interpretation is offered as a possibility, pointing you back to prayer and biblical counsel.</p>
           </article>
         </div>
         <Link href="/about" className="why-story">Read our story →</Link>

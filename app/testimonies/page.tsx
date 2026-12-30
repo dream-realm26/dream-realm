@@ -30,11 +30,11 @@ export default async function TestimoniesPage() {
               <p className="dreamed-chip">{formatDay(story.dreamDate)}</p>
               <div className="section-title">THE DREAM</div>
               <p>{story.dreamText}</p>
-              <div className="section-title">FROM THE READING</div>
+              <div className="section-title">FROM THE INTERPRETATION</div>
               <p>{story.interpretationExcerpt}</p>
               <div className="section-title">WHAT ACTUALLY HAPPENED</div>
               <p>{story.whatHappened}</p>
-              <p className="footer-note">Reading {formatDay(story.readingDate)}</p>
+              <p className="footer-note">Interpretation {formatDay(story.readingDate)}</p>
             </article>
           ))
         )}

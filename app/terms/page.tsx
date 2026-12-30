@@ -25,7 +25,7 @@ export default function TermsPage() {
       <h2>1. The Service</h2>
       <p>
         Dream Realm is an AI-powered biblical dream interpretation platform. It offers a free
-        symbol reading, paid Seeker and Disciple subscriptions, and a $20 one-time Disciple report.
+        symbol interpretation, paid Seeker and Disciple subscriptions, and a $20 one-time Disciple report.
         Features include Scripture-oriented interpretations, saved dream history, a journal, and,
         on the Disciple plan, Dream Images.
       </p>
@@ -43,7 +43,7 @@ export default function TermsPage() {
         <li>We may suspend or close an account that violates these Terms or that we reasonably believe is being misused.</li>
       </ul>
       <p>
-        A free reading does not require an account. Seeker and Disciple features require an account
+        A free interpretation does not require an account. Seeker and Disciple features require an account
         and an active paid plan. The one-time report does not require an account.
       </p>
 
@@ -51,7 +51,7 @@ export default function TermsPage() {
       <p>Current prices shown on the site are:</p>
       <ul>
         <li>
-          <strong>Free:</strong> no charge. The reading is not saved.
+          <strong>Free:</strong> no charge. The interpretation is not saved.
         </li>
         <li>
           <strong>Seeker:</strong> $16 per month, or $160 per year (2 months free). Account, saved
@@ -122,7 +122,7 @@ export default function TermsPage() {
       </p>
       <p>
         Do not make medical, mental-health, relationship, financial, or other important decisions
-        based solely on a reading from this Service. If you are in crisis or need professional
+        based solely on an interpretation from this Service. If you are in crisis or need professional
         care, contact a qualified professional or local emergency services.
       </p>
       <p>
@@ -139,7 +139,7 @@ export default function TermsPage() {
         <li>Attempt to probe, disrupt, or gain unauthorized access to the Service, accounts, or data</li>
         <li>Interfere with other users or with the operation of the site</li>
         <li>Scrape, reverse engineer, or overload the Service, except as allowed by law</li>
-        <li>Resell, republish, or commercially exploit readings or Dream Images as a competing service without permission</li>
+        <li>Resell, republish, or commercially exploit interpretations or Dream Images as a competing service without permission</li>
         <li>Use the Service to generate content that you present as professional advice or as divine revelation</li>
         <li>Circumvent plan limits, payment, or the one-time pass</li>
       </ul>
@@ -157,7 +157,7 @@ export default function TermsPage() {
         You grant us a non-exclusive, worldwide license to host, store, reproduce, process,
         transmit, and display User Content as needed to operate the Service. That license includes
         sending dream text to our AI providers to generate interpretations and Dream Images,
-        saving Seeker and Disciple readings to your account, showing your content back to you, and
+        saving Seeker and Disciple interpretations to your account, showing your content back to you, and
         making backups. The license ends when the content is deleted from the Service, except for
         copies retained in backups, logs, or by processors for a limited time, and except where we
         must keep information to comply with law or resolve disputes.
@@ -170,9 +170,9 @@ export default function TermsPage() {
       <h2>7. Our intellectual property</h2>
       <p>
         The Service, including its software, design, text, and branding, belongs to us or our
-        licensors. These Terms do not give you ownership of the Service. You may use readings and
+        licensors. These Terms do not give you ownership of the Service. You may use interpretations and
         Dream Images for your personal, non-commercial reflection. AI output may not be unique, and
-        we do not promise that a reading or image is original or that you receive exclusive rights
+        we do not promise that an interpretation or image is original or that you receive exclusive rights
         in it.
       </p>
 

@@ -65,7 +65,7 @@ export async function submitTestimony(
 
   const existing = await getOpenTestimonyForDream(input.userId, input.dreamId)
   if (existing) {
-    return { ok: false, error: 'This reading already has a testimony waiting or published.', status: 409 }
+    return { ok: false, error: 'This interpretation already has a testimony waiting or published.', status: 409 }
   }
 
   const now = new Date().toISOString()

@@ -28,7 +28,7 @@ const NAV = [
   { href: '/page2', label: 'Plans' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/journal', label: 'Journal' },
-  { href: '/readings', label: 'Dream Readings' },
+  { href: '/readings', label: 'Dream Interpretations' },
   { href: '/scripture', label: 'Scripture Index' },
   { href: '/account', label: 'Account' },
 ]
