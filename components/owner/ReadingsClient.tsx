@@ -6,6 +6,7 @@ import { formatDay } from '@/lib/format'
 import { useLocalToday } from '@/lib/use-local-today'
 import { canUseFeature, featureUpsell } from '@/lib/features'
 import { buildSymbolPatterns, normalizeSymbolName } from '@/lib/patterns'
+import { interpretationPath } from '@/lib/tester'
 import type { DreamRecord } from '@/lib/types'
 
 type Tab = 'readings' | 'patterns'
@@ -68,6 +69,11 @@ export function ReadingsClient({
     <>
       <h2 className="page-heading">Dream Readings</h2>
       <p className="sub">Saved readings for your dreams, with dates, search, and patterns.</p>
+      {interpretationPath(plan) ? (
+        <p className="new-reading-wrap">
+          <Link href={interpretationPath(plan)!} className="gold-btn new-reading-btn">New Dream Interpretation</Link>
+        </p>
+      ) : null}
 
       <div className="search-box">
         <h3>Search Dream Readings</h3>

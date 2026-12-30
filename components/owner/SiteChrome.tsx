@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { interpretationPath } from '@/lib/tester'
+import type { Plan } from '@/lib/types'
 import { SignOutButton } from './SignOutButton'
 
 export function OwnerFooter() {
@@ -31,7 +33,8 @@ const NAV = [
   { href: '/account', label: 'Account' },
 ]
 
-export function MemberSidebar({ active }: { active: string }) {
+export function MemberSidebar({ active, plan }: { active: string; plan: Plan }) {
+  const newReadingHref = interpretationPath(plan)
   return (
     <aside className="sidebar">
       <Link href="/" className="logo-area">
@@ -39,16 +42,27 @@ export function MemberSidebar({ active }: { active: string }) {
         <h1>DREAM REALM</h1>
         <span>BIBLICAL DREAM INTERPRETATION</span>
       </Link>
-      {NAV.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className={`nav-item${active === item.href ? ' active' : ''}`}
-        >
-          {item.label}
-        </Link>
-      ))}
-      <SignOutButton />
+      <nav className="sidebar-nav" aria-label="Member">
+        {NAV.map((item) => (
+          <span key={item.href} className="sidebar-nav-group">
+            <Link
+              href={item.href}
+              className={`nav-item${active === item.href ? ' active' : ''}`}
+            >
+              {item.label}
+            </Link>
+            {item.href === '/readings' && newReadingHref ? (
+              <Link
+                href={newReadingHref}
+                className={`nav-item${active === newReadingHref ? ' active' : ''}`}
+              >
+                New Interpretation
+              </Link>
+            ) : null}
+          </span>
+        ))}
+        <SignOutButton />
+      </nav>
       <div className="sidebar-legal">
         <Link href="/about">About</Link>
         <br />

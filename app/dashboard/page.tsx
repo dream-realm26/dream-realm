@@ -4,6 +4,7 @@ import { formatDay, recurringPatterns, verseOfTheDay } from '@/lib/format'
 import { requireMember } from '@/lib/require-member'
 import { pathWithQuery } from '@/lib/safe-next'
 import { listDreams, listJournal } from '@/lib/store'
+import { interpretationPath } from '@/lib/tester'
 import type { DiscipleResult, SeekerResult } from '@/lib/types'
 
 
@@ -14,6 +15,7 @@ export default async function DashboardPage({
   searchParams?: Record<string, string | string[] | undefined>
 }) {
   const user = await requireMember(pathWithQuery('/dashboard', searchParams))
+  const newReadingHref = interpretationPath(user.effectivePlan)
   const [dreams, journal] = await Promise.all([listDreams(user.id), listJournal(user.id)])
   const scriptures = new Set<string>()
   let hebrew = 0
@@ -35,6 +37,11 @@ export default async function DashboardPage({
   return (
     <MemberShell active="/dashboard">
         <h2 className="page-heading">Dashboard</h2>
+        {newReadingHref ? (
+          <p className="new-reading-wrap">
+            <Link href={newReadingHref} className="gold-btn new-reading-btn">New Dream Interpretation</Link>
+          </p>
+        ) : null}
         <p className="welcome">Welcome back. Here is a quick view of your account.</p>
         <div className="cards">
           <Link href="/readings" className="card"><div className="num">{dreams.length}</div><div className="label">Dream Readings</div></Link>
