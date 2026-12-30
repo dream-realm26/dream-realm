@@ -14,6 +14,7 @@ export function SignUpForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [marketingOptIn, setMarketingOptIn] = useState(false)
+  const [testerCode, setTesterCode] = useState('')
   const [error, setError] = useState('')
   const signInLink = next ? `/sign-in?next=${encodeURIComponent(safeNextPath(next))}` : '/sign-in'
 
@@ -23,7 +24,7 @@ export function SignUpForm() {
     const res = await fetch('/api/auth/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password, marketingOptIn }),
+      body: JSON.stringify({ name, email, password, marketingOptIn, testerCode }),
     })
     const data = await res.json()
     if (!res.ok) {
@@ -33,6 +34,10 @@ export function SignUpForm() {
     const result = await signIn('credentials', { email, password, redirect: false })
     if (result?.error) {
       router.push(signInLink)
+      return
+    }
+    if (data.testerRedeemed) {
+      router.push('/dashboard')
       return
     }
     router.push(next ? safeNextPath(next, '/page2') : '/page2')
@@ -47,6 +52,14 @@ export function SignUpForm() {
       <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       <label htmlFor="password">Password</label>
       <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+      <label htmlFor="tester-code">Tester code (optional)</label>
+      <input
+        id="tester-code"
+        value={testerCode}
+        onChange={(e) => setTesterCode(e.target.value)}
+        placeholder="DREAM-XXXX-XXXX"
+        autoComplete="off"
+      />
       <label className="auth-opt-in" htmlFor="marketing-opt-in">
         <input
           id="marketing-opt-in"

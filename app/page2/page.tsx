@@ -1,15 +1,18 @@
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { Page2Plans } from '@/components/owner/Page2Plans'
+import { TesterCodeBox } from '@/components/owner/TesterCodeBox'
+import { getCurrentUser } from '@/lib/session'
 import { hasStripe } from '@/lib/stripe'
 
 export const dynamic = 'force-dynamic'
 
-export default function Page2({
+export default async function Page2({
   searchParams,
 }: {
   searchParams?: { upgrade?: string }
 }) {
+  const user = await getCurrentUser()
   const upgradeNote =
     searchParams?.upgrade === 'disciple'
       ? 'The Disciple Account is required for that page. Choose Disciple to upgrade.'
@@ -28,6 +31,7 @@ export default function Page2({
         </div>
       </section>
       {upgradeNote ? <p className="setup-note">{upgradeNote}</p> : null}
+      <TesterCodeBox signedIn={Boolean(user)} testerActive={Boolean(user?.testerAccessEndsAt)} />
       <Page2Plans paymentsReady={hasStripe()} />
       <OwnerFooter />
     </div>

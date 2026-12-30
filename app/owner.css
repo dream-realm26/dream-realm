@@ -820,6 +820,11 @@
 .recent a { color: var(--gold); text-decoration: none; font-size: 0.8rem; }
 
 .account-main { max-width: 720px; }
+.tester-code-box {
+  max-width: 420px;
+  margin: 1.2rem auto;
+}
+.tester-code-box .setup-note { margin-top: 0.8rem; }
 .account-section {
   background: var(--surface);
   border: 1px solid var(--border);

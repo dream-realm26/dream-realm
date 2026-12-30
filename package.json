@@ -11,6 +11,7 @@
     "test:dates": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-dates.ts",
     "test:plans": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-plan-switch.ts",
     "test:tester": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-tester-codes.ts",
+    "test:signup-tester": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-signup-tester.ts",
     "test:privacy": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-ai-privacy.ts",
     "test:reset": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-password-reset.ts",
     "test:testimonies": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-testimonies.ts"
