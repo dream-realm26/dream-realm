@@ -24,6 +24,13 @@ type MemoryDb = {
   testimonies: TestimonyRecord[]
   passwordResetTokens: PasswordResetTokenRecord[]
   passwordResetAttempts: PasswordResetAttemptRecord[]
+  testerCodeAttempts: TesterCodeAttemptRecord[]
+}
+
+type TesterCodeAttemptRecord = {
+  id: string
+  ipKey: string
+  createdAt: string
 }
 
 type PasswordResetTokenRecord = {
@@ -57,11 +64,13 @@ function memory(): MemoryDb {
       testimonies: [],
       passwordResetTokens: [],
       passwordResetAttempts: [],
+      testerCodeAttempts: [],
     }
   }
   if (!globalStore.__dreamRealmDb.testimonies) globalStore.__dreamRealmDb.testimonies = []
   if (!globalStore.__dreamRealmDb.passwordResetTokens) globalStore.__dreamRealmDb.passwordResetTokens = []
   if (!globalStore.__dreamRealmDb.passwordResetAttempts) globalStore.__dreamRealmDb.passwordResetAttempts = []
+  if (!globalStore.__dreamRealmDb.testerCodeAttempts) globalStore.__dreamRealmDb.testerCodeAttempts = []
   return globalStore.__dreamRealmDb
 }
 
@@ -279,6 +288,14 @@ async function ensureSchema() {
       `
       await db`CREATE INDEX IF NOT EXISTS password_reset_attempts_email_idx ON password_reset_attempts (email_key, created_at)`
       await db`CREATE INDEX IF NOT EXISTS password_reset_attempts_ip_idx ON password_reset_attempts (ip_key, created_at)`
+      await db`
+        CREATE TABLE IF NOT EXISTS tester_code_attempts (
+          id TEXT PRIMARY KEY,
+          ip_key TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS tester_code_attempts_ip_idx ON tester_code_attempts (ip_key, created_at)`
     })()
   }
   await schemaReady
@@ -970,6 +987,51 @@ export async function getActiveTesterGrant(userId: string, now = new Date()): Pr
     code: String(rows[0].code),
     expiresAt: new Date(String(rows[0].expires_at)).toISOString(),
   }
+}
+
+export async function inspectTesterCode(code: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const normalized = code.trim().toUpperCase()
+  if (!hasDatabase()) {
+    const record = memory().testerCodes.find((item) => item.code === normalized)
+    if (!record || record.revoked) return { ok: false, error: 'That tester code is not valid.' }
+    const used = memory().testerRedemptions.filter((item) => item.codeId === record.id).length
+    if (used >= record.maxRedemptions) return { ok: false, error: 'That tester code has no redemptions left.' }
+    return { ok: true }
+  }
+  await ensureSchema()
+  const codes = await sql()`SELECT * FROM tester_codes WHERE code = ${normalized} LIMIT 1`
+  const record = codes[0] ? mapTesterCode(codes[0] as Record<string, unknown>) : null
+  if (!record || record.revoked) return { ok: false, error: 'That tester code is not valid.' }
+  const counts = await sql()`SELECT COUNT(*)::int AS count FROM tester_redemptions WHERE code_id = ${record.id}`
+  if (Number(counts[0]?.count ?? 0) >= record.maxRedemptions) {
+    return { ok: false, error: 'That tester code has no redemptions left.' }
+  }
+  return { ok: true }
+}
+
+export async function recordTesterCodeAttempt(input: { id: string; ipKey: string; createdAt: string }): Promise<void> {
+  if (!hasDatabase()) {
+    memory().testerCodeAttempts.push(input)
+    return
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO tester_code_attempts (id, ip_key, created_at)
+    VALUES (${input.id}, ${input.ipKey}, ${input.createdAt})
+  `
+}
+
+export async function countTesterCodeAttempts(ipKey: string, since: string): Promise<number> {
+  if (!hasDatabase()) {
+    return memory().testerCodeAttempts.filter((item) => item.ipKey === ipKey && item.createdAt > since).length
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT COUNT(*)::int AS count
+    FROM tester_code_attempts
+    WHERE ip_key = ${ipKey} AND created_at > ${since}
+  `
+  return Number(rows[0]?.count ?? 0)
 }
 
 export async function redeemTesterCode(input: {

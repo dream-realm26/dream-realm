@@ -13,7 +13,10 @@ export async function OwnerHeader({ logoHref = '/page2' }: { back?: boolean; log
         <Link href="/">Home</Link>
         <Link href="/about">About</Link>
         {user ? (
-          <Link href="/dashboard">Dashboard</Link>
+          <>
+            <Link href="/dashboard">Dashboard</Link>
+            <Link href="/account">Account</Link>
+          </>
         ) : (
           <>
             <Link href="/sign-in">Sign In</Link>
