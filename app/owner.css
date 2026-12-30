@@ -779,11 +779,14 @@
   margin-bottom: 2.5rem;
 }
 .card {
+  display: block;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 1.3rem;
   text-align: center;
+  text-decoration: none;
+  color: inherit;
 }
 .card .num { font-size: 1.8rem; color: var(--gold); }
 .card .num.lang-counts {

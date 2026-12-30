@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { DiscipleResultView, SeekerResultView } from '@/components/owner/ResultViews'
 import { MemberShell } from '@/components/owner/MemberShell'
@@ -26,7 +27,10 @@ export default async function InterpretationDetailPage({
   const imageLimit = getAiLimits().imageMonthly
 
   return (
-    <MemberShell active="/interpretations">
+    <MemberShell active="/readings">
+      <p className="result-empty-actions">
+        <Link href="/readings" className="list-link">Back to Dream Readings</Link>
+      </p>
       {dream.tier === 'seeker' ? (
         <SeekerResultView dream={dream} audience={audienceFromPlan(user.plan)} />
       ) : (
