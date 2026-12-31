@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { GATEWAY_PROVIDER_OPTIONS, IMAGE_PROVIDER_OPTIONS, INTERPRET_GATEWAY_PROVIDER_OPTIONS } from '../lib/ai.ts'
 import { bibleLookupPayloadContainsDream, sanitizeBibleGrapheArgs } from '../lib/bible-privacy.ts'
 import { FAQ_GROUPS, faqJsonLd } from '../lib/faq.ts'
+import { redactFreeResultForClient } from '../lib/free-result-privacy.ts'
 
 if (GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
   throw new Error('Interpretation calls must disallow prompt training')
@@ -72,5 +73,22 @@ if (/\bdream:\s*string\b/.test(lookupSource) || grapheSource.includes('wrapDream
   throw new Error('Bible lookup modules must not receive dream text')
 }
 
+const publicFree = redactFreeResultForClient({
+  tier: 'free',
+  title: 'Garden Gate and a Lamp',
+  symbols: [
+    { name: 'Water', meaning: 'Cleansing' },
+    { name: 'SecretGate', meaning: 'Hidden meaning alpha' },
+  ],
+})
+const publicFreeJson = JSON.stringify(publicFree)
+if (!publicFreeJson.includes('Water') || !publicFreeJson.includes('Cleansing')) {
+  throw new Error('Free mappings must still send the first symbol card to the client')
+}
+if (publicFreeJson.includes('SecretGate') || publicFreeJson.includes('Hidden meaning alpha')) {
+  throw new Error('Free mappings must not send later symbol cards to the client')
+}
+
 console.log('AI calls disallow prompt training and the FAQ matches')
 console.log('Bible Graphe lookups send only references, words, or search terms')
+console.log('Free mappings send only the first symbol card to the client')
