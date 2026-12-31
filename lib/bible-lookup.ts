@@ -3,6 +3,8 @@ import {
   grapheLookupPassage,
   grapheLookupWord,
   grapheSearchScripture,
+  isBibleGrapheNotFoundError,
+  isBibleGrapheNotFoundText,
 } from './bible-graphe'
 import {
   localGetCrossReferences,
@@ -18,14 +20,16 @@ import {
   bibleGrapheWordUrl,
   extractLink,
   extractPassageQuote,
+  extractReference,
   firstHeading,
   isKjvHeading,
   langCodeFromLanguage,
   languageFromStrongs,
   normalizeStrongs,
   parseReference,
+  verseReferenceForLookup,
 } from './bible-refs'
-import { readLookupCache, writeLookupCache } from './bible-store'
+import { localBibleReady, readLookupCache, writeLookupCache } from './bible-store'
 import {
   englishSearchTerms,
   meaningRelatesToSymbol,
@@ -43,9 +47,46 @@ export class ScriptureLookupUnavailableError extends Error {
   }
 }
 
+export class ScriptureNotFoundError extends Error {
+  constructor(message = 'Scripture reference was not found.') {
+    super(message)
+    this.name = 'ScriptureNotFoundError'
+  }
+}
+
 export function isScriptureLookupUnavailableError(error: unknown): boolean {
   return error instanceof ScriptureLookupUnavailableError ||
     (error instanceof Error && error.name === 'ScriptureLookupUnavailableError')
+}
+
+export function isScriptureNotFoundError(error: unknown): boolean {
+  return error instanceof ScriptureNotFoundError ||
+    (error instanceof Error && error.name === 'ScriptureNotFoundError')
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message
+  return String(error)
+}
+
+function logLookupIssue(
+  tool: BibleGrapheTool,
+  source: 'bible-graphe' | 'local' | 'cache',
+  error: unknown,
+  extra?: Record<string, string | number | undefined>,
+): void {
+  console.error('[dream-realm] scripture lookup', {
+    tool,
+    source,
+    error: errorMessage(error),
+    ...extra,
+  })
+}
+
+function isNotFoundFailure(error: unknown): boolean {
+  if (isBibleGrapheNotFoundError(error) || isScriptureNotFoundError(error)) return true
+  return isBibleGrapheNotFoundText(errorMessage(error)) ||
+    /could not be parsed|was not KJV|had no KJV text|no KJV/i.test(errorMessage(error))
 }
 
 export type PassageLookup = {
@@ -84,6 +125,7 @@ type LookupFns = {
   localXrefs: typeof localGetCrossReferences
   localSearch: typeof localSearchScripture
   localEnglishLexicon: typeof localSearchLexiconByEnglish
+  localReady: typeof localBibleReady
 }
 
 const defaultFns: LookupFns = {
@@ -96,6 +138,7 @@ const defaultFns: LookupFns = {
   localXrefs: localGetCrossReferences,
   localSearch: localSearchScripture,
   localEnglishLexicon: localSearchLexiconByEnglish,
+  localReady: localBibleReady,
 }
 
 let fns: LookupFns = { ...defaultFns }
@@ -145,9 +188,25 @@ function parseWordResult(text: string, fallbackQuery: string, lang?: 'he' | 'gr'
   }
 }
 
+async function localSourceReady(): Promise<boolean> {
+  try {
+    return await fns.localReady()
+  } catch (error) {
+    logLookupIssue('lookup_passage', 'local', error)
+    return false
+  }
+}
+
+function throwIfSourcesDown(grapheFailedHard: boolean, localFailedHard: boolean, localReady: boolean): void {
+  if (grapheFailedHard && (localFailedHard || !localReady)) {
+    throw new ScriptureLookupUnavailableError()
+  }
+}
+
 export async function lookupPassage(reference: string): Promise<PassageLookup> {
-  const parsed = parseReference(reference)
+  const parsed = extractReference(reference) ?? parseReference(reference)
   const display = parsed?.display ?? reference.trim()
+  let grapheFailedHard = false
 
   try {
     const result = await cached('lookup_passage', { reference: display, translation: 'kjv' }, async () => {
@@ -167,7 +226,13 @@ export async function lookupPassage(reference: string): Promise<PassageLookup> {
     })
     if (result.source === 'bible-graphe') return result
     return { ...result, source: result.source === 'local' ? 'local' : 'cache' }
-  } catch {
+  } catch (error) {
+    grapheFailedHard = !isNotFoundFailure(error)
+    logLookupIssue('lookup_passage', 'bible-graphe', error, { reference: display })
+  }
+
+  let localFailedHard = false
+  try {
     const local = await fns.localPassage(display)
     if (local) {
       return {
@@ -178,20 +243,33 @@ export async function lookupPassage(reference: string): Promise<PassageLookup> {
         raw: local.text,
       }
     }
-    throw new ScriptureLookupUnavailableError()
+  } catch (error) {
+    localFailedHard = true
+    logLookupIssue('lookup_passage', 'local', error, { reference: display })
   }
+
+  const ready = await localSourceReady()
+  throwIfSourcesDown(grapheFailedHard, localFailedHard, ready)
+  throw new ScriptureNotFoundError()
 }
 
 export async function lookupWord(query: string, lang?: 'he' | 'gr'): Promise<WordLookup> {
+  let grapheFailedHard = false
   try {
     const result = await cached('lookup_word', lang ? { query, lang } : { query }, async () => {
       const raw = await fns.grapheWord(query, lang)
       const parsed = parseWordResult(raw, query, lang)
-      if (!parsed) throw new Error('Bible Graphe word lookup could not be parsed')
+      if (!parsed) throw new ScriptureNotFoundError('Bible Graphe word lookup could not be parsed')
       return parsed
     })
     return result
-  } catch {
+  } catch (error) {
+    grapheFailedHard = !isNotFoundFailure(error)
+    logLookupIssue('lookup_word', 'bible-graphe', error, { query, lang })
+  }
+
+  let localFailedHard = false
+  try {
     const local = await fns.localWord(query, lang)
     if (local) {
       return {
@@ -206,8 +284,14 @@ export async function lookupWord(query: string, lang?: 'he' | 'gr'): Promise<Wor
         raw: local.text,
       }
     }
-    throw new ScriptureLookupUnavailableError()
+  } catch (error) {
+    localFailedHard = true
+    logLookupIssue('lookup_word', 'local', error, { query, lang })
   }
+
+  const ready = await localSourceReady()
+  throwIfSourcesDown(grapheFailedHard, localFailedHard, ready)
+  throw new ScriptureNotFoundError('Lexicon entry was not found.')
 }
 
 export async function getCrossReferences(
@@ -215,8 +299,8 @@ export async function getCrossReferences(
   kind: 'all' | 'quote' | 'parallel' | 'related' = 'all',
   limit = 8,
 ): Promise<CrossRefLookup[]> {
-  const parsed = parseReference(reference)
-  const display = parsed?.display ?? reference.trim()
+  const display = verseReferenceForLookup(reference) ?? extractReference(reference)?.display ?? reference.trim()
+  let grapheFailedHard = false
   try {
     return await cached(
       'get_cross_references',
@@ -227,11 +311,23 @@ export async function getCrossReferences(
         return parseCrossRefText(raw)
       },
     )
-  } catch {
+  } catch (error) {
+    grapheFailedHard = !isNotFoundFailure(error)
+    logLookupIssue('get_cross_references', 'bible-graphe', error, { reference: display })
+  }
+
+  let localFailedHard = false
+  try {
     const local = await fns.localXrefs(display, limit)
     if (local) return local
-    throw new ScriptureLookupUnavailableError()
+  } catch (error) {
+    localFailedHard = true
+    logLookupIssue('get_cross_references', 'local', error, { reference: display })
   }
+
+  const ready = await localSourceReady()
+  throwIfSourcesDown(grapheFailedHard, localFailedHard, ready)
+  return []
 }
 
 export async function searchScripture(
@@ -240,6 +336,7 @@ export async function searchScripture(
   tier: 'all' | 'exact' | 'similar' | 'related' = 'all',
   limit = 8,
 ): Promise<PassageLookup[]> {
+  let grapheFailedHard = false
   try {
     return await cached(
       'search_scripture',
@@ -250,7 +347,13 @@ export async function searchScripture(
         return parseSearchText(raw)
       },
     )
-  } catch {
+  } catch (error) {
+    grapheFailedHard = !isNotFoundFailure(error)
+    logLookupIssue('search_scripture', 'bible-graphe', error, { query, lang, tier })
+  }
+
+  let localFailedHard = false
+  try {
     const local = await fns.localSearch(query, limit)
     if (local.length) {
       return local.map((item) => ({
@@ -261,8 +364,14 @@ export async function searchScripture(
         raw: item.text,
       }))
     }
-    throw new ScriptureLookupUnavailableError()
+  } catch (error) {
+    localFailedHard = true
+    logLookupIssue('search_scripture', 'local', error, { query })
   }
+
+  const ready = await localSourceReady()
+  throwIfSourcesDown(grapheFailedHard, localFailedHard, ready)
+  return []
 }
 
 function parseCrossRefText(text: string): CrossRefLookup[] {
@@ -316,8 +425,10 @@ async function tryLookupWord(query: string, lang?: 'he' | 'gr'): Promise<WordLoo
   try {
     return await lookupWord(trimmed, lang)
   } catch (error) {
-    if (error instanceof ScriptureLookupUnavailableError) return null
-    throw error
+    if (isScriptureNotFoundError(error)) return null
+    if (isScriptureLookupUnavailableError(error)) throw error
+    logLookupIssue('lookup_word', 'bible-graphe', error, { query: trimmed, lang })
+    return null
   }
 }
 
@@ -356,8 +467,12 @@ async function findWordByEnglishName(symbol: SymbolWordHint, lang: 'he' | 'gr'):
   for (const term of englishSearchTerms(symbol.name)) {
     // lookup_word does not accept English, so search the local lexicon gloss/definition
     // and Bible Graphe KJV scripture search for the English symbol name.
-    const localRows = await fns.localEnglishLexicon(term, lang, 8)
-    for (const row of localRows) remember(row.strongs)
+    try {
+      const localRows = await fns.localEnglishLexicon(term, lang, 8)
+      for (const row of localRows) remember(row.strongs)
+    } catch (error) {
+      logLookupIssue('lookup_word', 'local', error, { query: term, lang })
+    }
 
     try {
       const passages = await searchScripture(term, 'en', 'all', 8)
@@ -365,7 +480,11 @@ async function findWordByEnglishName(symbol: SymbolWordHint, lang: 'he' | 'gr'):
         for (const strongs of extractStrongsFromText(passage.raw)) remember(strongs)
       }
     } catch (error) {
-      if (!(error instanceof ScriptureLookupUnavailableError)) throw error
+      if (isScriptureLookupUnavailableError(error)) {
+        logLookupIssue('search_scripture', 'bible-graphe', error, { query: term })
+      } else {
+        logLookupIssue('search_scripture', 'bible-graphe', error, { query: term })
+      }
     }
 
     for (const strongs of candidates) {
@@ -423,8 +542,31 @@ function applyVerifiedWord<T extends SymbolWordHint & { sourceUrl?: string }>(sy
   }
 }
 
-async function verifiedScripture(item: ScriptureRef): Promise<ScriptureRef> {
-  const passage = await lookupPassage(item.reference)
+async function tryLookupPassage(reference: string): Promise<PassageLookup | null> {
+  try {
+    return await lookupPassage(reference)
+  } catch (error) {
+    if (isScriptureNotFoundError(error)) {
+      logLookupIssue('lookup_passage', 'bible-graphe', error, { reference: reference.trim() })
+      return null
+    }
+    throw error
+  }
+}
+
+async function tryCrossReferences(reference: string, limit = 5): Promise<CrossRefLookup[]> {
+  try {
+    return await getCrossReferences(reference, 'all', limit)
+  } catch (error) {
+    if (isScriptureLookupUnavailableError(error)) throw error
+    logLookupIssue('get_cross_references', 'bible-graphe', error, { reference: reference.trim() })
+    return []
+  }
+}
+
+async function verifiedScripture(item: ScriptureRef): Promise<ScriptureRef | null> {
+  const passage = await tryLookupPassage(item.reference)
+  if (!passage) return null
   return {
     reference: passage.reference,
     quote: passage.quote,
@@ -432,8 +574,9 @@ async function verifiedScripture(item: ScriptureRef): Promise<ScriptureRef> {
   }
 }
 
-async function verifiedSimilar(item: SimilarDream): Promise<SimilarDream> {
-  const passage = await lookupPassage(item.reference)
+async function verifiedSimilar(item: SimilarDream): Promise<SimilarDream | null> {
+  const passage = await tryLookupPassage(item.reference)
+  if (!passage) return null
   return {
     ...item,
     reference: passage.reference,
@@ -451,8 +594,10 @@ export async function verifySeekerMapping(result: SeekerResult): Promise<SeekerR
 
   const similarDreams: SimilarDream[] = []
   for (const item of result.similarDreams ?? []) {
-    similarDreams.push(await verifiedSimilar(item))
-    await getCrossReferences(item.reference, 'all', 5)
+    const verified = await verifiedSimilar(item)
+    if (!verified) continue
+    similarDreams.push(verified)
+    await tryCrossReferences(verified.reference, 5)
   }
 
   return {
@@ -463,10 +608,13 @@ export async function verifySeekerMapping(result: SeekerResult): Promise<SeekerR
 }
 
 export async function verifyDiscipleMapping(result: DiscipleResult): Promise<DiscipleResult> {
-  const anchor = await lookupPassage(result.scriptureAnchor)
-  const related = await getCrossReferences(anchor.reference, 'all', 5)
-  if (anchor.quote) {
-    await searchScripture(anchor.reference, 'en', 'exact', 3).catch(() => [])
+  const anchor = await tryLookupPassage(result.scriptureAnchor)
+  const related = anchor ? await tryCrossReferences(anchor.reference, 5) : []
+  if (anchor?.quote) {
+    await searchScripture(anchor.reference, 'en', 'exact', 3).catch((error) => {
+      logLookupIssue('search_scripture', 'bible-graphe', error, { reference: anchor.reference })
+      return []
+    })
   }
 
   const symbols: DiscipleSymbol[] = []
@@ -474,7 +622,8 @@ export async function verifyDiscipleMapping(result: DiscipleResult): Promise<Dis
     const word = await verifiedWord(symbol)
     const scriptures: ScriptureRef[] = []
     for (const scripture of symbol.scriptures) {
-      scriptures.push(await verifiedScripture(scripture))
+      const verified = await verifiedScripture(scripture)
+      if (verified) scriptures.push(verified)
     }
     symbols.push({
       ...applyVerifiedWord(symbol, word),
@@ -484,14 +633,15 @@ export async function verifyDiscipleMapping(result: DiscipleResult): Promise<Dis
 
   const similarDreams: SimilarDream[] = []
   for (const item of result.similarDreams ?? []) {
-    similarDreams.push(await verifiedSimilar(item))
+    const verified = await verifiedSimilar(item)
+    if (verified) similarDreams.push(verified)
   }
 
   return {
     ...result,
-    scriptureAnchor: anchor.reference,
-    scriptureAnchorQuote: anchor.quote,
-    scriptureAnchorUrl: anchor.sourceUrl,
+    scriptureAnchor: anchor?.reference ?? result.scriptureAnchor,
+    scriptureAnchorQuote: anchor?.quote,
+    scriptureAnchorUrl: anchor?.sourceUrl,
     relatedPassages: related.slice(0, 3),
     symbols: sortHebrewThenGreek(symbols),
     similarDreams,

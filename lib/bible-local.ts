@@ -6,6 +6,7 @@ import {
   formatReference,
   parseOsisRef,
   parseReference,
+  extractReference,
   toOsisVerse,
 } from './bible-refs'
 import {
@@ -49,7 +50,7 @@ function bookNameFromCode(code: string): string {
 
 export async function localLookupPassage(reference: string): Promise<LocalPassage | null> {
   if (!(await localBibleReady())) return null
-  const parsed = parseReference(reference)
+  const parsed = extractReference(reference) ?? parseReference(reference)
   if (!parsed) return null
   const rows = await localKjvVerses(
     parsed.book.vpl,
@@ -119,9 +120,10 @@ export async function localLookupWord(query: string, lang?: 'he' | 'gr'): Promis
 
 export async function localGetCrossReferences(reference: string, limit = 8): Promise<LocalCrossRef[] | null> {
   if (!(await localBibleReady())) return null
-  const parsed = parseReference(reference)
-  if (!parsed || parsed.startVerse == null) return null
-  const fromOsis = toOsisVerse(parsed.book, parsed.startChapter, parsed.startVerse)
+  const parsed = extractReference(reference) ?? parseReference(reference)
+  if (!parsed) return null
+  const startVerse = parsed.startVerse ?? 1
+  const fromOsis = toOsisVerse(parsed.book, parsed.startChapter, startVerse)
   const rows = await localCrossReferences(fromOsis, limit)
   if (!rows.length) return []
   const results: LocalCrossRef[] = []

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import {
   SCRIPTURE_LOOKUP_UNAVAILABLE,
   ScriptureLookupUnavailableError,
+  ScriptureNotFoundError,
   getCrossReferences,
   lookupPassage,
   lookupWord,
@@ -13,7 +14,7 @@ import {
 import { meaningRelatesToSymbol, wordMatchesSymbol } from '../lib/bible-word-match.ts'
 import { resetRecordedBibleGrapheCalls, setBibleGrapheTransportForTests } from '../lib/bible-graphe.ts'
 import { bibleLookupPayloadContainsDream, sanitizeBibleGrapheArgs } from '../lib/bible-privacy.ts'
-import { isKjvHeading } from '../lib/bible-refs.ts'
+import { extractReference, isKjvHeading, parseReference } from '../lib/bible-refs.ts'
 import { clearLookupCacheForTests, resetBibleMemoryForTests, seedBibleMemoryForTests } from '../lib/bible-store.ts'
 import type { DiscipleResult, SeekerResult } from '../lib/types.ts'
 
@@ -169,6 +170,20 @@ setBibleLookupFnsForTests({
   },
   localSearch: async () => [],
 })
+assert(parseReference('Genesis 41:1-7 (KJV)')?.display === 'Genesis 41:1–7', 'KJV suffixes should still parse')
+assert(extractReference('Genesis 41:1-7, 15-16')?.display === 'Genesis 41:1–7', 'Comma verse lists should keep the first range')
+assert(extractReference('cf. Daniel 2:1, 19')?.display === 'Daniel 2:1', 'cf. prefixes and extra verses should still yield a reference')
+assert(extractReference('Pharaoh dreamed in Genesis 41')?.display === 'Genesis 41', 'A chapter-only citation inside a sentence should parse')
+
+setBibleLookupFnsForTests({
+  graphePassage: async () => {
+    throw new Error('Bible Graphe is down')
+  },
+  localPassage: async () => {
+    throw new Error('local bible query failed')
+  },
+  localReady: async () => true,
+})
 let unavailable = false
 try {
   await lookupPassage('John 3:16')
@@ -179,7 +194,32 @@ try {
     'Both sources failing should use the kind unavailable message',
   )
 }
-assert(unavailable, 'Both sources failing should throw ScriptureLookupUnavailableError')
+assert(unavailable, 'Both sources erroring should throw ScriptureLookupUnavailableError')
+
+setBibleLookupFnsForTests({
+  graphePassage: async () => {
+    throw new Error('Could not parse reference "Not a verse".')
+  },
+  localPassage: async () => null,
+  localReady: async () => true,
+})
+let missing = false
+try {
+  await lookupPassage('Not a verse')
+} catch (error) {
+  missing = error instanceof ScriptureNotFoundError
+}
+assert(missing, 'A missing or unparseable reference must not be treated as a lookup outage')
+
+setBibleLookupFnsForTests({
+  grapheXrefs: async () => {
+    throw new Error('Could not parse verse reference "Genesis 41". Try a single verse like "John 3:16".')
+  },
+  localXrefs: async () => [],
+  localReady: async () => true,
+})
+const skipped = await getCrossReferences('Genesis 41', 'all', 5)
+assert(Array.isArray(skipped), 'Chapter-only cross-references should return a list instead of failing the mapping')
 
 setBibleLookupFnsForTests({
   grapheWord: async (query) => {
@@ -486,12 +526,128 @@ assert(
   'One-time scripture quotes should be verified KJV text',
 )
 
+setBibleLookupFnsForTests({
+  grapheWord: async (query) => {
+    if (query === 'H2406' || query === 'chittah') return wheatEntry
+    return 'No Hebrew or Greek lexicon entry found'
+  },
+  localWord: async (query) => {
+    if (query === 'H2406' || query === 'chittah') {
+      return {
+        strongs: 'H2406',
+        lemma: 'חִטָּה',
+        transliteration: 'ḥiṭṭāh',
+        gloss: 'wheat',
+        definition: 'wheat, grain',
+        language: 'Hebrew',
+        sourceUrl: 'https://www.biblegraphe.com/word/H2406',
+        text: wheatEntry,
+      }
+    }
+    return null
+  },
+  localEnglishLexicon: async () => [],
+  grapheSearch: async () => {
+    throw new Error('Could not parse reference "search"')
+  },
+  localSearch: async () => [],
+  graphePassage: async (reference) => {
+    if (reference.startsWith('Psalm') || reference.startsWith('Psalms')) {
+      return '# Psalms 23:2 (KJV)\nLink: https://www.biblegraphe.com/psalms/23/2?t=kjv\n\n**2** He maketh me to lie down in green pastures: he leadeth me beside the still waters.'
+    }
+    if (reference.startsWith('Genesis 41')) {
+      return '# Genesis 41:1–7 (KJV)\nLink: https://www.biblegraphe.com/genesis/41?t=kjv\n\n**1** And it came to pass at the end of two full years, that Pharaoh dreamed: and, behold, he stood by the river.'
+    }
+    if (reference.startsWith('Daniel 2')) {
+      return '# Daniel 2:1 (KJV)\nLink: https://www.biblegraphe.com/daniel/2/1?t=kjv\n\n**1** And in the second year of the reign of Nebuchadnezzar, Nebuchadnezzar dreamed dreams.'
+    }
+    throw new Error('Could not parse reference')
+  },
+  localPassage: async (reference) => {
+    if (reference.includes('Psalm') || reference.includes('Psalms 23:2')) {
+      return {
+        reference: 'Psalms 23:2',
+        quote: 'He leadeth me beside the still waters.',
+        sourceUrl: 'https://www.biblegraphe.com/psalms/23/2?t=kjv',
+        heading: 'Psalms 23:2 (KJV)',
+        text: '# Psalms 23:2 (KJV)',
+      }
+    }
+    return null
+  },
+  grapheXrefs: async (reference) => {
+    if (reference.startsWith('Genesis 41') && !reference.includes(':')) {
+      throw new Error('Could not parse verse reference "Genesis 41".')
+    }
+    return '# Cross-References for Psalms 23:2 (KJV)\nLink: https://www.biblegraphe.com/psalms/23/2\nVerse: "still waters"\n\n- **John 4:14** [Related] — "The water that I shall give him shall be in him a well of water." (https://www.biblegraphe.com/john/4/14)'
+  },
+  localXrefs: async () => [],
+  localReady: async () => true,
+})
+resetBibleMemoryForTests()
+await clearLookupCacheForTests()
+
+const resilientSeeker: SeekerResult = {
+  ...wheatSeeker,
+  similarDreams: [
+    {
+      reference: 'Genesis 41',
+      quote: 'Pharaoh dreamed',
+      connection: 'Some may see this as possibly connected with a night dream.',
+    },
+    {
+      reference: 'Not a real citation',
+      quote: 'AI quote',
+      connection: 'Some may see this as possibly connected with the dream.',
+    },
+    {
+      reference: 'Psalm 23:2',
+      quote: 'AI quote that should be replaced',
+      connection: 'Some may see this as possibly connected with water imagery.',
+    },
+  ],
+}
+const verifiedResilientSeeker = await verifySeekerMapping(resilientSeeker)
+assert(
+  verifiedResilientSeeker.similarDreams?.some((item) => item.reference.includes('Psalms 23:2') || item.quote.includes('still waters')),
+  'A valid similar-dream reference should still be verified',
+)
+assert(
+  !verifiedResilientSeeker.similarDreams?.some((item) => item.reference === 'Not a real citation'),
+  'An unparseable similar-dream reference should be dropped',
+)
+
+const resilientDisciple: DiscipleResult = {
+  ...wheatDisciple,
+  scriptureAnchor: 'Daniel 2',
+  symbols: [
+    {
+      ...wheatDisciple.symbols[0]!,
+      scriptures: [
+        { reference: 'Genesis 41:1-7, 15', quote: 'AI odd quote' },
+        { reference: 'Psalm 23:2', quote: 'AI wheat quote' },
+      ],
+    },
+  ],
+}
+const verifiedResilientDisciple = await verifyDiscipleMapping(resilientDisciple)
+assert(verifiedResilientDisciple.scriptureAnchor.length > 0, 'A chapter-only anchor should not fail the mapping')
+assert(
+  verifiedResilientDisciple.symbols[0]?.scriptures.some((item) => item.quote.includes('still waters')),
+  'A valid disciple scripture should still be verified',
+)
+
 const aiSource = readFileSync(new URL('../lib/ai.ts', import.meta.url), 'utf8')
 const interpretRoute = readFileSync(new URL('../app/api/interpret/route.ts', import.meta.url), 'utf8')
+const dreamForm = readFileSync(new URL('../components/owner/DreamForm.tsx', import.meta.url), 'utf8')
 assert(aiSource.includes('return verifySeekerMapping('), 'Seeker mappings must go through Bible Graphe verification')
 assert(aiSource.includes('return verifyDiscipleMapping('), 'Disciple and one-time mappings must go through Bible Graphe verification')
 assert(interpretRoute.includes("interpretDisciple(dream, 'one-time')"), 'One-time results must use the verified Disciple mapping path')
 assert(!aiSource.includes('verifyFreeMapping'), 'Free mappings stay on the short unverified symbol view')
+assert(dreamForm.includes("Mapping..."), 'The dream form must show a loading state while mapping')
+assert(dreamForm.includes('role="alert"'), 'The dream form must announce mapping errors')
+assert(dreamForm.includes('data.error'), 'The dream form must show the server error message')
+assert(dreamForm.includes('Mapping your dream'), 'The dream form must keep a visible mapping status')
 
 setBibleLookupFnsForTests(null)
 console.log('Bible lookup fallback order, KJV checks, cache, and mapping verification passed')
