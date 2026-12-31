@@ -35,6 +35,12 @@ export type SeekerSymbol = {
   sourceUrl?: string
 }
 
+/** English story word plus the verified Hebrew or Greek script shown beside it. */
+export type StoryHighlight = {
+  word: string
+  originalWord: string
+}
+
 export type SeekerResult = {
   tier: 'seeker'
   title: string
@@ -43,6 +49,8 @@ export type SeekerResult = {
   symbols: SeekerSymbol[]
   similarDreams?: SimilarDream[] | null
   prayer?: string | null
+  storyParagraphs?: string[]
+  storyHighlights?: StoryHighlight[]
 }
 
 export type ScriptureRef = { reference: string; quote: string; sourceUrl?: string }
@@ -83,6 +91,8 @@ export type DiscipleResult = {
   symbols: DiscipleSymbol[]
   similarDreams?: SimilarDream[] | null
   prayer?: string | null
+  storyParagraphs?: string[]
+  storyHighlights?: StoryHighlight[]
 }
 
 export type InterpretationResult = FreeResult | SeekerResult | DiscipleResult

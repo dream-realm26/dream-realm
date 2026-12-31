@@ -6,8 +6,18 @@ import { dayFromTimestamp } from '@/lib/dates'
 import { formatDate, formatDay, highlightDream } from '@/lib/format'
 import { audienceFromPlan, canUseFeature, type FeatureAudience } from '@/lib/features'
 import { redactFreeResultForClient } from '@/lib/free-result-privacy'
+import {
+  LEGACY_POSSIBLE_MEANINGS_TITLE,
+  STORY_SECTION_TITLE,
+} from '@/lib/interpretation-style'
+import {
+  alignStoryHighlights,
+  hasStoryFormat,
+  highlightStory,
+  storyPlainText,
+} from '@/lib/story-mapping'
 import { shortenExcerpt } from '@/lib/testimonies'
-import type { DiscipleResult, DreamRecord, FreeResult, SeekerResult } from '@/lib/types'
+import type { DiscipleResult, DreamRecord, FreeResult, SeekerResult, StoryHighlight } from '@/lib/types'
 import { PrayerBox, ReadingActions, SimilarDreamsBox, UnfoldNote } from './ReadingExtras'
 import { UnfoldedNoteView, UnfoldedStory } from './TestimonyShare'
 
@@ -131,12 +141,51 @@ function DreamText({ text, words }: { text: string; words: string[] }) {
 const POSSIBLE_MEANINGS_DISCLAIMER =
   'These are only possible suggestions for prayerful reflection. They are not advice, counseling, or a final word on your dream. Please seek the Lord in prayer and biblical, spiritual counsel.'
 
-function PossibleMeaningsBox({ text }: { text: string }) {
+function StoryParagraph({
+  text,
+  highlights,
+}: {
+  text: string
+  highlights: StoryHighlight[]
+}) {
+  return (
+    <p className="story-paragraph">
+      {highlightStory(text, highlights).map((part, index) =>
+        part.highlight ? (
+          <span key={index}>
+            <span className="highlight">{part.text}</span>
+            {part.originalWord ? <span className="story-original-word"> ({part.originalWord})</span> : null}
+          </span>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
+      )}
+    </p>
+  )
+}
+
+function PossibleMeaningsBox({
+  result,
+}: {
+  result: SeekerResult | DiscipleResult
+}) {
+  const story = hasStoryFormat(result)
+  const paragraphs = story ? (result.storyParagraphs ?? []).filter((paragraph) => paragraph.trim()) : []
+  const highlights = story
+    ? alignStoryHighlights(result.storyHighlights ?? [], result.symbols, paragraphs.join(' '))
+    : []
+
   return (
     <section className="possible-meanings-box">
-      <div className="section-title">Possible Meanings: Suggestions Only</div>
+      <div className="section-title">{story ? STORY_SECTION_TITLE : LEGACY_POSSIBLE_MEANINGS_TITLE}</div>
       <p className="possible-meanings-callout">{POSSIBLE_MEANINGS_DISCLAIMER}</p>
-      <p className="interpretation">{text}</p>
+      {story ? (
+        paragraphs.map((paragraph, index) => (
+          <StoryParagraph key={index} text={paragraph} highlights={highlights} />
+        ))
+      ) : (
+        <p className="interpretation">{storyPlainText(result)}</p>
+      )}
     </section>
   )
 }
@@ -184,7 +233,7 @@ export function SeekerResultView({
           dreamId={dream.id}
           unfoldNote={unfoldNote}
           dreamText={dream.dreamText}
-          interpretationExcerpt={shortenExcerpt(result.overview ?? '')}
+          interpretationExcerpt={shortenExcerpt(storyPlainText(result))}
           dreamDate={dream.dreamDate}
           readingDate={dayFromTimestamp(dream.createdAt)}
           accountName={accountName}
@@ -195,7 +244,7 @@ export function SeekerResultView({
         Seeker view shows Strong’s numbers and short possibilities. For full Hebrew & Greek studies, multiple Scripture references, and reflection points, see the Disciple Account.
       </div>
       <p className="footer-note">Strong’s numbers from the Hebrew and Greek originals. For study and reflection only.</p>
-      <PossibleMeaningsBox text={result.overview} />
+      <PossibleMeaningsBox result={result} />
     </div>
   )
 }
@@ -337,7 +386,7 @@ export function DiscipleResultView({
           dreamId={dreamId}
           unfoldNote={savedUnfoldNote}
           dreamText={dreamText}
-          interpretationExcerpt={shortenExcerpt(result.interpretation ?? '')}
+          interpretationExcerpt={shortenExcerpt(storyPlainText(result))}
           dreamDate={dreamDate ?? dayFromTimestamp(createdAt)}
           readingDate={dayFromTimestamp(createdAt)}
           accountName={accountName}
@@ -365,7 +414,7 @@ export function DiscipleResultView({
           Strong’s numbers from the Hebrew and Greek originals. Mappings are spiritual and symbolic, not exhaustive.
         </p>
       )}
-      <PossibleMeaningsBox text={result.interpretation} />
+      <PossibleMeaningsBox result={result} />
     </div>
   )
 }

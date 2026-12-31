@@ -3,7 +3,9 @@ import { z } from 'zod'
 import {
   INTERPRETATION_FIELD_DESCRIPTIONS,
   interpretationStyleRules,
+  storyFormatRules,
 } from './interpretation-style'
+import { clipStoryHighlights, clipStoryParagraphs, joinStoryParagraphs } from './story-mapping'
 import {
   SCRIPTURE_LOOKUP_UNAVAILABLE,
   isScriptureLookupUnavailableError,
@@ -325,6 +327,15 @@ const scriptureSchema = z.object({
   quote: z.string(),
 })
 
+const storyHighlightSchema = z.object({
+  word: z.string().describe('The English symbol word as it appears in the story.'),
+  originalWord: z
+    .string()
+    .describe(
+      'The matching Hebrew or Greek word in original script only. Prefer Hebrew. Leave empty if unsure. No Strong\'s number and no transliteration.',
+    ),
+})
+
 const similarDreamSchema = z.object({
   reference: z.string(),
   quote: z.string(),
@@ -357,7 +368,12 @@ export const freeSchema = z.object({
 
 export const seekerSchema = z.object({
   title: z.string(),
-  overview: z.string().describe(INTERPRETATION_FIELD_DESCRIPTIONS.overview),
+  storyParagraphs: z
+    .array(z.string())
+    .min(3)
+    .max(5)
+    .describe(INTERPRETATION_FIELD_DESCRIPTIONS.storyParagraphs),
+  storyHighlights: z.array(storyHighlightSchema).describe(INTERPRETATION_FIELD_DESCRIPTIONS.storyHighlights),
   highlightWords: z.array(z.string()),
   symbols: z.array(
     z.object({
@@ -376,7 +392,12 @@ export const seekerSchema = z.object({
 export const discipleSchema = z.object({
   title: z.string(),
   scriptureAnchor: z.string(),
-  interpretation: z.string().describe(INTERPRETATION_FIELD_DESCRIPTIONS.interpretation),
+  storyParagraphs: z
+    .array(z.string())
+    .min(3)
+    .max(5)
+    .describe(INTERPRETATION_FIELD_DESCRIPTIONS.storyParagraphs),
+  storyHighlights: z.array(storyHighlightSchema).describe(INTERPRETATION_FIELD_DESCRIPTIONS.storyHighlights),
   highlightWords: z.array(z.string()),
   symbols: z.array(
     z.object({
@@ -399,6 +420,8 @@ export function clipFreeOutput(output: z.infer<typeof freeSchema>): z.infer<type
 export function clipSeekerOutput(output: z.infer<typeof seekerSchema>): z.infer<typeof seekerSchema> {
   return {
     ...output,
+    storyParagraphs: clipStoryParagraphs(output.storyParagraphs),
+    storyHighlights: clipStoryHighlights(output.storyHighlights),
     highlightWords: output.highlightWords.slice(0, MAX_HIGHLIGHT_WORDS),
     symbols: output.symbols.slice(0, MAX_SYMBOLS),
     similarDreams: output.similarDreams.slice(0, 3),
@@ -410,6 +433,8 @@ export function clipDiscipleOutput(
 ): z.infer<typeof discipleSchema> {
   return {
     ...output,
+    storyParagraphs: clipStoryParagraphs(output.storyParagraphs),
+    storyHighlights: clipStoryHighlights(output.storyHighlights),
     highlightWords: output.highlightWords.slice(0, MAX_HIGHLIGHT_WORDS),
     symbols: output.symbols.slice(0, MAX_SYMBOLS).map((symbol) => ({
       ...symbol,
@@ -598,24 +623,39 @@ export async function interpretSeeker(dream: string): Promise<SeekerResult> {
     maxOutputTokens: SEEKER_MAX_OUTPUT_TOKENS,
     clip: clipSeekerOutput,
     system: `${SCHOLARLY_SHARED_RULES}
+${storyFormatRules()}
 Return a Seeker mapping:
 - title: a short name for the dream
-- overview: one paragraph of tentative biblical possibilities
+- storyParagraphs: 3 to 5 short paragraphs telling the story of the dream
+- storyHighlights: key English symbol words from the story, each with only the matching Hebrew or Greek original-script word
 - highlightWords: 1 to 12 symbol words as they appear in the dream text
 - symbols: 3 to 6 cards, each with Hebrew or Greek word, transliteration, Strong's number, possible meaning, and short tentative possibilities.
 - similarDreams: 1 to 3 biblical dreams or passages with shared imagery, each with a real reference, a short KJV quote, and a tentative connection.
 - prayer: a short gentle prayer prompt for reflection, with no commands or advice.`,
     retrySystem: `${GENTLE_RETRY_RULES}
+${storyFormatRules()}
 Return a Seeker mapping:
 - title: a short name for the dream
-- overview: one paragraph of tentative biblical possibilities
+- storyParagraphs: 3 to 5 short paragraphs telling the story of the dream
+- storyHighlights: key English symbol words from the story, each with only the matching Hebrew or Greek original-script word
 - highlightWords: 1 to 12 symbol words as they appear in the dream text
 - symbols: 3 to 6 cards, each with Hebrew or Greek word, transliteration, Strong's number, possible meaning, and short tentative possibilities.
 - similarDreams: 1 to 3 biblical dreams or passages with shared imagery, each with a real reference, a short KJV quote, and a tentative connection.
 - prayer: a short gentle prayer prompt for reflection, with no commands or advice.`,
     prompt: wrapDreamForStudy(dream),
   })
-  return verifySeekerMapping({ tier: 'seeker', ...output })
+  const storyParagraphs = clipStoryParagraphs(output.storyParagraphs)
+  return verifySeekerMapping({
+    tier: 'seeker',
+    title: output.title,
+    overview: joinStoryParagraphs(storyParagraphs),
+    storyParagraphs,
+    storyHighlights: output.storyHighlights,
+    highlightWords: output.highlightWords,
+    symbols: output.symbols,
+    similarDreams: output.similarDreams,
+    prayer: output.prayer,
+  })
 }
 
 export async function interpretDisciple(
@@ -627,26 +667,42 @@ export async function interpretDisciple(
     maxOutputTokens: DISCIPLE_MAX_OUTPUT_TOKENS,
     clip: clipDiscipleOutput,
     system: `${SCHOLARLY_SHARED_RULES}
+${storyFormatRules()}
 Return a Disciple mapping:
 - title: a short name for the dream
 - scriptureAnchor: one real verse reference such as Proverbs 25:2
-- interpretation: two short paragraphs of tentative reflection on possible meanings. Call this section a mapping in any heading-like wording. Hedge every symbolic meaning. Do not include advice, action steps, instructions, or meta-instructions such as "Emphasize this".
+- storyParagraphs: 3 to 5 short paragraphs telling the story of the dream. Hedge every symbolic meaning. Do not include advice, action steps, instructions, or meta-instructions such as "Emphasize this".
+- storyHighlights: key English symbol words from the story, each with only the matching Hebrew or Greek original-script word
 - highlightWords: 1 to 12 symbol words as they appear in the dream text
 - symbols: 3 to 6 original-language cards, each with word, transliteration, Strong's number, possible meaning, and 2 or 3 related scriptures with short accurate quotes.
 - similarDreams: 1 to 3 biblical dreams or passages with shared imagery, each with a real reference, a short KJV quote, and a tentative connection.
 - prayer: a short gentle prayer prompt for reflection, with no commands or advice.`,
     retrySystem: `${GENTLE_RETRY_RULES}
+${storyFormatRules()}
 Return a Disciple mapping:
 - title: a short name for the dream
 - scriptureAnchor: one real verse reference such as Proverbs 25:2
-- interpretation: two short paragraphs of tentative reflection on possible meanings. Call this section a mapping in any heading-like wording. Hedge every symbolic meaning. Do not include advice, action steps, instructions, or meta-instructions such as "Emphasize this".
+- storyParagraphs: 3 to 5 short paragraphs telling the story of the dream. Hedge every symbolic meaning. Do not include advice, action steps, instructions, or meta-instructions such as "Emphasize this".
+- storyHighlights: key English symbol words from the story, each with only the matching Hebrew or Greek original-script word
 - highlightWords: 1 to 12 symbol words as they appear in the dream text
 - symbols: 3 to 6 original-language cards, each with word, transliteration, Strong's number, possible meaning, and 2 or 3 related scriptures with short accurate quotes.
 - similarDreams: 1 to 3 biblical dreams or passages with shared imagery, each with a real reference, a short KJV quote, and a tentative connection.
 - prayer: a short gentle prayer prompt for reflection, with no commands or advice.`,
     prompt: wrapDreamForStudy(dream),
   })
-  return verifyDiscipleMapping({ tier, ...output })
+  const storyParagraphs = clipStoryParagraphs(output.storyParagraphs)
+  return verifyDiscipleMapping({
+    tier,
+    title: output.title,
+    scriptureAnchor: output.scriptureAnchor,
+    interpretation: joinStoryParagraphs(storyParagraphs),
+    storyParagraphs,
+    storyHighlights: output.storyHighlights,
+    highlightWords: output.highlightWords,
+    symbols: output.symbols,
+    similarDreams: output.similarDreams,
+    prayer: output.prayer,
+  })
 }
 
 export async function createDreamImage(dream: string): Promise<string> {

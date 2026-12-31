@@ -8,6 +8,7 @@
     "start": "next start",
     "test:limits": "node scripts/test-ai-limits.mjs",
     "test:schema": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-disciple-schema.ts",
+    "test:story": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-story-mapping.ts",
     "test:dates": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-dates.ts",
     "test:plans": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-plan-switch.ts",
     "test:tester": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-tester-codes.ts",

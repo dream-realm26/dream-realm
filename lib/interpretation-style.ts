@@ -14,6 +14,8 @@
 export const PREFERRED_TENTATIVE_PHRASES = [
   'possibly',
   'maybe',
+  'may suggest',
+  'could suggest',
   'this may suggest',
   'it could point to',
   'some may see this as',
@@ -124,6 +126,19 @@ export const BANNED_PHRASE_VARIANTS = [
  */
 export const AVOIDED_FORTUNE_WORDS = ['reading', 'readings']
 
+/**
+ * Dream-result wording the mapper must never use.
+ * The mapping is a study aid, not an interpretation.
+ * Scripture quotations may still keep the Bible's own words.
+ */
+export const AVOIDED_INTERPRETATION_WORDS = [
+  'interpretation',
+  'interpretations',
+  'interpret',
+  'interpreting',
+  'open to multiple interpretations',
+]
+
 /** Kept for the schema test and any older imports. */
 export const OVERLY_CERTAIN_PHRASES = BANNED_CERTAINTY_PHRASES
 
@@ -142,16 +157,30 @@ export const FORBIDDEN_ROLES = [
 export const PRAYER_AND_COUNSEL_ENCOURAGEMENT =
   'The person may pray about this and seek biblical and spiritual counsel, for example from Scripture, a pastor, or trusted spiritual mentors, for their own discernment.'
 
+/** Title shown above the story section at the bottom of paid mapping results. */
+export const STORY_SECTION_TITLE = 'The story of your dream (suggestions only)'
+
+/** Older saved mappings keep this heading when they have no story paragraphs. */
+export const LEGACY_POSSIBLE_MEANINGS_TITLE = 'Possible Meanings: Suggestions Only'
+
+/** Closing line for the story section. Keep this wording. */
+export const STORY_CLOSING =
+  'These are only possibilities for prayerful reflection. Please bring them to the Lord and to trusted biblical counsel.'
+
 /** Short field descriptions used by the structured mapping schemas. */
 export const INTERPRETATION_FIELD_DESCRIPTIONS = {
   meaning:
     'A short possible symbolic meaning, always hedged with tentative language. Never stated as fact. Not advice or an instruction.',
   overview:
-    'One paragraph of possible biblical meanings, framed tentatively for reflection. Never stated as fact. Not advice, guidance, or action steps.',
+    'The story of the dream in 3 to 5 short paragraphs of warm second-person prose. Walk scene by scene. Hedge every symbolic meaning. Weave in KJV Scripture quotes with references. End with the approved prayerful-reflection closing. Never stated as fact. Not advice, guidance, or action steps.',
   possibilities:
     'Short possible meanings, always hedged with tentative language. Never stated as fact. Not advice or instructions.',
   interpretation:
-    'Two short paragraphs of tentative reflection on possible meanings. Every symbolic meaning must be hedged. Reflections and prayer prompts only. Not advice, counseling, action steps, or meta-instructions.',
+    'The story of the dream in 3 to 5 short paragraphs of warm second-person prose. Walk scene by scene. Every symbolic meaning must be hedged. Weave in KJV Scripture quotes with references. End with the approved prayerful-reflection closing. Reflections only. Not advice, counseling, action steps, or meta-instructions.',
+  storyParagraphs:
+    'Three to five short paragraphs that retell the dream scene by scene in warm second-person prose. Hedge every symbolic meaning. Use KJV quotes with references. Do not include Hebrew or Greek script, Strong\'s numbers, or transliterations. End the last paragraph with the approved closing line.',
+  storyHighlights:
+    'Key English symbol words as they appear in the story, each with the matching Hebrew or Greek word in original script only. Prefer Hebrew. Prefer the same original-language word as the symbol cards. Leave originalWord empty if unsure.',
 }
 
 function quotedList(items: string[]): string {
@@ -185,7 +214,26 @@ Banned variants are also forbidden, including: ${quotedList(BANNED_PHRASE_VARIAN
 Do not output meta-instructions or labels such as "Emphasize this" or "emphasize this".
 Keep Scripture references and symbolic meanings, but frame every meaning as a possible mapping of biblical symbols.
 Call the dream result a mapping or mappings. Never call it a ${quotedList(AVOIDED_FORTUNE_WORDS)}. Those words can sound like fortune-telling. Ordinary uses such as reading Scripture are allowed when the sentence is about reading the Bible, not about the dream result.
+Never use ${quotedList(AVOIDED_INTERPRETATION_WORDS)} for the dream result. Do not say a dream is "open to multiple interpretations".
 Where guidance would naturally appear, do not give it. Instead: ${PRAYER_AND_COUNSEL_ENCOURAGEMENT}
 This prayer and biblical-counsel encouragement is allowed.
 Before finalizing, rewrite any sentence that reads as a directive, recommendation, counseling, unhedged certainty, or meta-instruction into tentative possibility language.`
+}
+
+/**
+ * Story-version rules for the Possible Meanings section on paid mappings.
+ * Keep this in the mapping prompt. Do not copy it into other files.
+ */
+export function storyFormatRules(): string {
+  return `STORY VERSION — FIRM RULE:
+Write the Possible Meanings section as a story titled "${STORY_SECTION_TITLE}".
+Use 3 to 5 short paragraphs of warm, plain second-person prose.
+Walk through the dream scene by scene, with openings such as "Your dream opens with...", "Then the scene changes...", and "Finally...".
+Weave in King James Version Scripture quotes with references.
+Hedge every symbolic meaning with words such as ${quotedList(PREFERRED_TENTATIVE_PHRASES)}.
+Do not put Hebrew or Greek script, Strong's numbers, or transliterations in the story paragraphs. The site will place the verified original-script word beside each highlighted English symbol.
+In storyHighlights, list the key English symbol words as they appear in the story. For each one, give only the matching Hebrew or Greek word in original script. Prefer Hebrew over Greek. Prefer the same original-language word that belongs on the symbol card.
+End the last paragraph with: "${STORY_CLOSING}"
+Never sound like advice or counseling. Never use New Age language.
+Never use ${quotedList(AVOIDED_INTERPRETATION_WORDS)} or ${quotedList(AVOIDED_FORTUNE_WORDS)} for the dream result.`
 }

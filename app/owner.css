@@ -712,6 +712,20 @@
 .possible-meanings-box .interpretation {
   margin-bottom: 1.1rem;
 }
+.possible-meanings-box .story-paragraph {
+  font-size: 1.1875rem;
+  line-height: 1.75;
+  margin: 0 0 1.1rem;
+  overflow-wrap: anywhere;
+}
+.story-paragraph .highlight,
+.story-original-word {
+  color: var(--gold);
+  font-weight: 600;
+}
+.story-original-word {
+  font-weight: 500;
+}
 .notes-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

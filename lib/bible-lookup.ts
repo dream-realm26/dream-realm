@@ -35,7 +35,15 @@ import {
   meaningRelatesToSymbol,
   wordMatchesSymbol,
 } from './bible-word-match'
-import type { DiscipleResult, DiscipleSymbol, ScriptureRef, SeekerResult, SeekerSymbol, SimilarDream } from './types'
+import {
+  alignStoryHighlights,
+  clipStoryParagraphs,
+  findReferencesInText,
+  hasStoryFormat,
+  joinStoryParagraphs,
+  replaceNearestQuote,
+} from './story-mapping'
+import type { DiscipleResult, DiscipleSymbol, ScriptureRef, SeekerResult, SeekerSymbol, SimilarDream, StoryHighlight } from './types'
 
 export const SCRIPTURE_LOOKUP_UNAVAILABLE =
   'Scripture lookup is briefly unavailable. Please try again in a few minutes.'
@@ -585,6 +593,38 @@ async function verifiedSimilar(item: SimilarDream): Promise<SimilarDream | null>
   }
 }
 
+async function verifyStoryParagraphQuotes(paragraphs: string[]): Promise<string[]> {
+  const verified: string[] = []
+  for (const paragraph of paragraphs) {
+    let next = paragraph
+    const refs = findReferencesInText(paragraph)
+    for (const item of [...refs].reverse()) {
+      // Bible Graphe receives only the Scripture reference, never the dream text.
+      const passage = await tryLookupPassage(item.reference)
+      if (!passage?.quote) continue
+      next = replaceNearestQuote(next, item.index, passage.quote)
+    }
+    verified.push(next)
+  }
+  return verified
+}
+
+async function verifiedStoryFields(
+  paragraphs: string[] | undefined,
+  highlights: StoryHighlight[] | undefined,
+  symbols: Array<{ name: string; language: 'Hebrew' | 'Greek'; originalWord: string; strongs: string }>,
+): Promise<{ storyParagraphs?: string[]; storyHighlights?: StoryHighlight[]; storyText?: string }> {
+  if (!hasStoryFormat({ storyParagraphs: paragraphs })) return {}
+  const clipped = clipStoryParagraphs(paragraphs ?? [])
+  const storyParagraphs = await verifyStoryParagraphQuotes(clipped)
+  const storyText = joinStoryParagraphs(storyParagraphs)
+  return {
+    storyParagraphs,
+    storyHighlights: alignStoryHighlights(highlights ?? [], symbols, storyText),
+    storyText,
+  }
+}
+
 export async function verifySeekerMapping(result: SeekerResult): Promise<SeekerResult> {
   const symbols: SeekerSymbol[] = []
   for (const symbol of result.symbols) {
@@ -600,10 +640,16 @@ export async function verifySeekerMapping(result: SeekerResult): Promise<SeekerR
     await tryCrossReferences(verified.reference, 5)
   }
 
+  const sorted = sortHebrewThenGreek(symbols)
+  const story = await verifiedStoryFields(result.storyParagraphs, result.storyHighlights, sorted)
+
   return {
     ...result,
-    symbols: sortHebrewThenGreek(symbols),
+    overview: story.storyText ?? result.overview,
+    symbols: sorted,
     similarDreams,
+    storyParagraphs: story.storyParagraphs,
+    storyHighlights: story.storyHighlights,
   }
 }
 
@@ -637,14 +683,20 @@ export async function verifyDiscipleMapping(result: DiscipleResult): Promise<Dis
     if (verified) similarDreams.push(verified)
   }
 
+  const sorted = sortHebrewThenGreek(symbols)
+  const story = await verifiedStoryFields(result.storyParagraphs, result.storyHighlights, sorted)
+
   return {
     ...result,
     scriptureAnchor: anchor?.reference ?? result.scriptureAnchor,
     scriptureAnchorQuote: anchor?.quote,
     scriptureAnchorUrl: anchor?.sourceUrl,
     relatedPassages: related.slice(0, 3),
-    symbols: sortHebrewThenGreek(symbols),
+    interpretation: story.storyText ?? result.interpretation,
+    symbols: sorted,
     similarDreams,
+    storyParagraphs: story.storyParagraphs,
+    storyHighlights: story.storyHighlights,
   }
 }
 
