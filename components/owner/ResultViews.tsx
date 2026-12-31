@@ -19,6 +19,7 @@ import {
 import { shortenExcerpt } from '@/lib/testimonies'
 import type { DiscipleResult, DreamRecord, FreeResult, SeekerResult, StoryHighlight } from '@/lib/types'
 import { PrayerBox, ReadingActions, SimilarDreamsBox, UnfoldNote } from './ReadingExtras'
+import { OneTimeKeepMapping, OneTimeKeepNotice } from './OneTimeKeepMapping'
 import { UnfoldedNoteView, UnfoldedStory } from './TestimonyShare'
 
 function FreeSubscribeCallout() {
@@ -326,6 +327,17 @@ export function DiscipleResultView({
       <div className="result-header">✦ DREAM MAPPING RESULT ✦</div>
       <h2 className="result-title">Mapping: {result.title}</h2>
       {dreamDate ? <p className="dreamed-chip">{formatDay(dreamDate)}</p> : null}
+      {oneTime && !shared ? <OneTimeKeepNotice /> : null}
+      {oneTime && !shared ? (
+        <OneTimeKeepMapping
+          payload={{
+            dream: dreamText,
+            dreamDate,
+            createdAt,
+            result,
+          }}
+        />
+      ) : null}
       {!shared ? <ReadingActions audience={featureAudience} dreamId={dreamId} /> : null}
       <div className="meta">
         Mapped on {formatDate(createdAt)} &nbsp;|&nbsp; Scripture Anchor: {result.scriptureAnchor}
@@ -405,10 +417,13 @@ export function DiscipleResultView({
         </div>
       ) : null}
       {oneTime ? (
-        <p className="footer-note">
-          Copy your report now if you want to keep it. It is not saved to an account. If you want to save reports on this website,{' '}
-          <Link href="/sign-up" className="list-link">sign up for the Disciple Account</Link>.
-        </p>
+        <>
+          {!shared ? <OneTimeKeepNotice /> : null}
+          <p className="footer-note">
+            This Dream Mapping is not saved on the site. Email it or download the PDF if you want to keep it. If you want to save reports on this website,{' '}
+            <Link href="/sign-up" className="list-link">sign up for the Disciple Account</Link>.
+          </p>
+        </>
       ) : (
         <p className="footer-note">
           Strong’s numbers from the Hebrew and Greek originals. Mappings are spiritual and symbolic, not exhaustive.

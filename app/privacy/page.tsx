@@ -68,7 +68,9 @@ export default function PrivacyPage() {
         <li>
           <strong>One-time $20 Disciple report:</strong> the report is not saved to an account. The
           result is held in session storage in your browser. We store a Stripe Checkout session
-          identifier so we can confirm payment and mark the one-time pass as used.
+          identifier so we can confirm payment and mark the one-time pass as used. If you ask us to
+          email the mapping, we send that mapping to the address you enter and do not save the
+          mapping or that email address to an account.
         </li>
       </ul>
 
@@ -186,7 +188,7 @@ export default function PrivacyPage() {
           payment webhooks
         </li>
         <li>
-          <strong>Resend</strong> — delivery of password-reset emails
+          <strong>Resend</strong> — delivery of password-reset emails and one-time mapping emails
         </li>
         <li>
           <strong>Unsplash</strong> — delivery of the decorative background image on the plans page
@@ -234,7 +236,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           One-time reports are not stored in our database. The Stripe session ID and used/unused
-          status of a one-time pass are kept so we can honor the purchase and prevent reuse.
+          status of a one-time pass are kept so we can honor the purchase and prevent reuse. If you
+          email a one-time mapping, the address is used only to send that message.
         </li>
         <li>
           The one-time cookie expires after 24 hours. Session storage lasts for the browser session.

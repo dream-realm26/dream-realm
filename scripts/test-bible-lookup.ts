@@ -668,7 +668,8 @@ assert(!aiSource.includes('verifyFreeMapping'), 'Free mappings stay on the short
 assert(dreamForm.includes("Mapping..."), 'The dream form must show a loading state while mapping')
 assert(dreamForm.includes('role="alert"'), 'The dream form must announce mapping errors')
 assert(dreamForm.includes('data.error'), 'The dream form must show the server error message')
-assert(dreamForm.includes('Mapping your dream'), 'The dream form must keep a visible mapping status')
+assert(dreamForm.includes('MappingProgress'), 'The dream form must keep a visible mapping status')
+assert(dreamForm.includes('if (loading) return'), 'The dream form must block a second submit while mapping')
 
 setBibleLookupFnsForTests(null)
 console.log('Bible lookup fallback order, KJV checks, cache, and mapping verification passed')
