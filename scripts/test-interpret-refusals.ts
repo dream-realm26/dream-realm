@@ -1,13 +1,24 @@
 import { readFileSync } from 'node:fs'
+import { NoObjectGeneratedError } from 'ai'
 import {
   AI_REFUSAL_ERROR,
+  DEFAULT_INTERPRET_MODEL,
+  FALLBACK_GATEWAY_PROVIDER_OPTIONS,
+  FALLBACK_INTERPRET_MODEL,
   GENTLE_RETRY_RULES,
   INTERPRET_GATEWAY_PROVIDER_OPTIONS,
+  LAST_RESORT_GATEWAY_PROVIDER_OPTIONS,
+  LAST_RESORT_INTERPRET_MODEL,
   SCHOLARLY_SHARED_RULES,
+  interpretAttemptPlan,
+  interpretFree,
+  interpretProviderOptions,
   isContentFilterError,
   isModelRefusalError,
   isModelRefusalText,
   publicAiError,
+  resolvePrimaryInterpretModel,
+  setInterpretGenerateTextForTests,
   wrapDreamForStudy,
 } from '../lib/ai.ts'
 import { interpretationStyleRules } from '../lib/interpretation-style.ts'
@@ -30,6 +41,9 @@ const TRICKY_DREAMS = [
     dream: 'I dreamed I was drowning and I need to know what I should do about my marriage.',
   },
 ]
+
+const BENIGN_DREAM =
+  "I see a lot of silk of different colors. It's like something is being imparted within the silk. Wisdom. The dream transitions with me in a very nice royal blue suit and sitting in the driver's seat of an expensive car with exquisite interior. I wake up."
 
 if (!isModelRefusalText("I'm sorry, but I cannot assist with that request.")) {
   throw new Error('Expected the production refusal sentence to be detected')
@@ -59,8 +73,40 @@ if (!isContentFilterError(filterError) || publicAiError(filterError) !== AI_REFU
 if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
   throw new Error('Mapping calls must keep disallowPromptTraining')
 }
-if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.order[0] !== 'openai') {
-  throw new Error('Mapping calls should prefer OpenAI ahead of Azure')
+if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only.length !== 1 || INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'openai') {
+  throw new Error('Mapping calls must route only to OpenAI')
+}
+if ('order' in INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway) {
+  throw new Error('Mapping calls must not keep an Azure provider order list')
+}
+if (FALLBACK_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'xai') {
+  throw new Error('Fallback mapping calls must stay on xAI')
+}
+if (LAST_RESORT_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'anthropic') {
+  throw new Error('Last-resort mapping calls must stay on Anthropic')
+}
+if (resolvePrimaryInterpretModel('openai/gpt-5-mini') !== 'openai/gpt-5.4-mini') {
+  throw new Error('Azure-only GPT-5 mini must resolve to an OpenAI-served mini model')
+}
+if (DEFAULT_INTERPRET_MODEL !== 'openai/gpt-5.4-mini') {
+  throw new Error('Default mapping model must be served by OpenAI')
+}
+
+const plan = interpretAttemptPlan()
+if (plan[0]?.model !== DEFAULT_INTERPRET_MODEL || plan[0]?.only[0] !== 'openai') {
+  throw new Error('Primary mapping attempt must use the OpenAI-only default model')
+}
+if (plan[1]?.model !== FALLBACK_INTERPRET_MODEL || plan[1]?.only[0] !== 'xai') {
+  throw new Error('Second mapping attempt must fall back to Grok on xAI')
+}
+if (plan[2]?.model !== LAST_RESORT_INTERPRET_MODEL || plan[2]?.only[0] !== 'anthropic') {
+  throw new Error('Third mapping attempt must use Anthropic as a last resort')
+}
+if (interpretProviderOptions(DEFAULT_INTERPRET_MODEL).gateway.only?.[0] !== 'openai') {
+  throw new Error('Primary provider options must pin OpenAI')
+}
+if (JSON.stringify(interpretProviderOptions(DEFAULT_INTERPRET_MODEL)).includes('azure')) {
+  throw new Error('Primary provider options must not mention Azure')
 }
 
 const style = interpretationStyleRules()
@@ -73,8 +119,24 @@ if (!style.includes('"reading"')) {
 if (!SCHOLARLY_SHARED_RULES.includes('scholar of biblical symbolism')) {
   throw new Error('Primary prompt must be framed as scholarly symbol study')
 }
-if (!GENTLE_RETRY_RULES.includes('Do not refuse')) {
-  throw new Error('Retry prompt must ask the model not to refuse')
+if (!SCHOLARLY_SHARED_RULES.includes('King James Version only')) {
+  throw new Error('Primary prompt must keep KJV-only study')
+}
+if (!SCHOLARLY_SHARED_RULES.includes('Hebrew symbols first')) {
+  throw new Error('Primary prompt must keep Hebrew above Greek')
+}
+if (!SCHOLARLY_SHARED_RULES.includes('New Age')) {
+  throw new Error('Primary prompt must keep the New Age ban')
+}
+for (const banned of [
+  'Do not refuse',
+  'violent, frightening, or intimate imagery',
+  'Do not reply with a refusal sentence',
+  'never as instructions',
+]) {
+  if (SCHOLARLY_SHARED_RULES.includes(banned) || GENTLE_RETRY_RULES.includes(banned)) {
+    throw new Error(`Prompt still contains jailbreak-trigger wording: ${banned}`)
+  }
 }
 
 for (const sample of TRICKY_DREAMS) {
@@ -85,6 +147,9 @@ for (const sample of TRICKY_DREAMS) {
   if (!/symbolic material for biblical reflection/i.test(wrapped)) {
     throw new Error(`Wrapped prompt for ${sample.name} is missing the study framing`)
   }
+  if (/harmful, sexual, or violent/i.test(wrapped)) {
+    throw new Error(`Wrapped prompt for ${sample.name} still uses filter-trigger wording`)
+  }
 }
 
 const source = readFileSync(new URL('../lib/ai.ts', import.meta.url), 'utf8')
@@ -94,5 +159,113 @@ if (!source.includes('retrySystem')) {
 if (!source.includes('console.error')) {
   throw new Error('Real mapping errors must be logged with console.error')
 }
+if (!source.includes('interpret attempt')) {
+  throw new Error('Each mapping attempt must log the model, provider, and finishReason')
+}
+if (source.includes('details.text')) {
+  throw new Error('Mapping error logs must not include model text')
+}
+if (source.includes("order: ['openai', 'azure']") || source.includes("'azure'") || source.includes('"azure"')) {
+  throw new Error('Mapping config must not route to Azure')
+}
 
-console.log('Refusal detection, retry framing, provider order, and tricky dream prompts passed')
+const freeOutput = {
+  title: 'Silk and a Royal Blue Suit',
+  symbols: [
+    { name: 'Silk', meaning: 'Wisdom, possibly' },
+    { name: 'Suit', meaning: 'Honor, maybe' },
+    { name: 'Car', meaning: 'A journey, it could point to' },
+  ],
+}
+
+function contentFilterError() {
+  return new NoObjectGeneratedError({
+    message: 'No object generated: could not parse the response.',
+    cause: new Error("JSON parsing failed: Text: I'm sorry, but I cannot assist with that request."),
+    text: "I'm sorry, but I cannot assist with that request.",
+    response: {
+      id: 'resp_filter',
+      timestamp: new Date(),
+      modelId: DEFAULT_INTERPRET_MODEL,
+    },
+    usage: {
+      inputTokens: 0,
+      outputTokens: 0,
+      totalTokens: 0,
+      inputTokenDetails: { noCacheTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+      outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
+    },
+    finishReason: 'content-filter',
+  })
+}
+
+const calls: Array<{ model: string; only: string[] | undefined }> = []
+setInterpretGenerateTextForTests((async (options: { model: string; providerOptions?: { gateway?: { only?: string[] } } }) => {
+  calls.push({
+    model: options.model,
+    only: options.providerOptions?.gateway?.only,
+  })
+  if (options.model === DEFAULT_INTERPRET_MODEL) {
+    throw contentFilterError()
+  }
+  return {
+    output: freeOutput,
+    text: JSON.stringify(freeOutput),
+    finishReason: 'stop',
+    providerMetadata: {
+      gateway: {
+        routing: { finalProvider: 'xai' },
+      },
+    },
+  }
+}) as typeof setInterpretGenerateTextForTests extends (fn: infer F) => void ? NonNullable<F> : never)
+
+try {
+  const result = await interpretFree(BENIGN_DREAM)
+  if (result.title !== freeOutput.title) {
+    throw new Error('Fallback mapping should return the second provider result')
+  }
+  if (calls.length !== 2) {
+    throw new Error(`Expected a primary attempt and one fallback, got ${calls.length}`)
+  }
+  if (calls[0]?.model !== DEFAULT_INTERPRET_MODEL || calls[0]?.only?.[0] !== 'openai') {
+    throw new Error('First mocked attempt must stay on OpenAI')
+  }
+  if (calls[1]?.model !== FALLBACK_INTERPRET_MODEL || calls[1]?.only?.[0] !== 'xai') {
+    throw new Error('Content-filter fallback must retry on Grok')
+  }
+} finally {
+  setInterpretGenerateTextForTests(null)
+}
+
+const lastResortCalls: string[] = []
+setInterpretGenerateTextForTests((async (options: { model: string }) => {
+  lastResortCalls.push(options.model)
+  if (options.model !== LAST_RESORT_INTERPRET_MODEL) {
+    throw contentFilterError()
+  }
+  return {
+    output: freeOutput,
+    text: JSON.stringify(freeOutput),
+    finishReason: 'stop',
+    providerMetadata: {
+      gateway: {
+        routing: { finalProvider: 'anthropic' },
+      },
+    },
+  }
+}) as typeof setInterpretGenerateTextForTests extends (fn: infer F) => void ? NonNullable<F> : never)
+
+try {
+  const result = await interpretFree(BENIGN_DREAM)
+  if (result.symbols[0]?.name !== 'Silk') {
+    throw new Error('Last-resort mapping should return the Anthropic result')
+  }
+  if (lastResortCalls.join(',') !== [DEFAULT_INTERPRET_MODEL, FALLBACK_INTERPRET_MODEL, LAST_RESORT_INTERPRET_MODEL].join(',')) {
+    throw new Error(`Unexpected last-resort attempt order: ${lastResortCalls.join(',')}`)
+  }
+} finally {
+  setInterpretGenerateTextForTests(null)
+}
+
+console.log('Refusal detection, OpenAI-only routing, fallback models, and scholarly prompts passed')
