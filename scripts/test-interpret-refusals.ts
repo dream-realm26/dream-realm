@@ -82,13 +82,13 @@ if ('order' in INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway) {
 if (FALLBACK_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'xai') {
   throw new Error('Fallback mapping calls must stay on xAI')
 }
-if (LAST_RESORT_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'anthropic') {
-  throw new Error('Last-resort mapping calls must stay on Anthropic')
+if (LAST_RESORT_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'vertex') {
+  throw new Error('Last-resort mapping calls must stay on Vertex')
 }
-if (resolvePrimaryInterpretModel('openai/gpt-5-mini') !== 'openai/gpt-5.4-mini') {
-  throw new Error('Azure-only GPT-5 mini must resolve to an OpenAI-served mini model')
+if (resolvePrimaryInterpretModel('openai/gpt-5-mini') !== 'openai/gpt-5.4-nano') {
+  throw new Error('Azure-only GPT-5 mini must resolve to an OpenAI-served model')
 }
-if (DEFAULT_INTERPRET_MODEL !== 'openai/gpt-5.4-mini') {
+if (DEFAULT_INTERPRET_MODEL !== 'openai/gpt-5.4-nano') {
   throw new Error('Default mapping model must be served by OpenAI')
 }
 
@@ -99,8 +99,8 @@ if (plan[0]?.model !== DEFAULT_INTERPRET_MODEL || plan[0]?.only[0] !== 'openai')
 if (plan[1]?.model !== FALLBACK_INTERPRET_MODEL || plan[1]?.only[0] !== 'xai') {
   throw new Error('Second mapping attempt must fall back to Grok on xAI')
 }
-if (plan[2]?.model !== LAST_RESORT_INTERPRET_MODEL || plan[2]?.only[0] !== 'anthropic') {
-  throw new Error('Third mapping attempt must use Anthropic as a last resort')
+if (plan[2]?.model !== LAST_RESORT_INTERPRET_MODEL || plan[2]?.only[0] !== 'vertex') {
+  throw new Error('Third mapping attempt must use Gemini on Vertex as a last resort')
 }
 if (interpretProviderOptions(DEFAULT_INTERPRET_MODEL).gateway.only?.[0] !== 'openai') {
   throw new Error('Primary provider options must pin OpenAI')
@@ -250,7 +250,7 @@ setInterpretGenerateTextForTests((async (options: { model: string }) => {
     finishReason: 'stop',
     providerMetadata: {
       gateway: {
-        routing: { finalProvider: 'anthropic' },
+        routing: { finalProvider: 'vertex' },
       },
     },
   }
@@ -259,7 +259,7 @@ setInterpretGenerateTextForTests((async (options: { model: string }) => {
 try {
   const result = await interpretFree(BENIGN_DREAM)
   if (result.symbols[0]?.name !== 'Silk') {
-    throw new Error('Last-resort mapping should return the Anthropic result')
+    throw new Error('Last-resort mapping should return the Gemini result')
   }
   if (lastResortCalls.join(',') !== [DEFAULT_INTERPRET_MODEL, FALLBACK_INTERPRET_MODEL, LAST_RESORT_INTERPRET_MODEL].join(',')) {
     throw new Error(`Unexpected last-resort attempt order: ${lastResortCalls.join(',')}`)

@@ -30,16 +30,17 @@ export const AI_CREDITS_ERROR =
 /**
  * GPT-5 mini is currently served only by Azure on the AI Gateway.
  * Azure Prompt Shields can block a benign dream before the model runs.
- * GPT-5.4 mini is the closest mini model that OpenAI itself still serves.
+ * GPT-5.4 nano is served by OpenAI and is included in the Gateway free tier.
+ * GPT-5.4 mini is OpenAI-served too, but this team cannot call it without purchased credits.
  */
-export const DEFAULT_INTERPRET_MODEL = 'openai/gpt-5.4-mini'
+export const DEFAULT_INTERPRET_MODEL = 'openai/gpt-5.4-nano'
 export const FALLBACK_INTERPRET_MODEL = process.env.AI_FALLBACK_MODEL || 'spacexai/grok-4.7'
 export const LAST_RESORT_INTERPRET_MODEL =
-  process.env.AI_LAST_RESORT_MODEL || 'anthropic/claude-haiku-4.5'
+  process.env.AI_LAST_RESORT_MODEL || 'google/gemini-2.5-flash'
 
 const AZURE_ONLY_OPENAI_MODELS: Record<string, string> = {
-  'openai/gpt-5-mini': 'openai/gpt-5.4-mini',
-  'openai/gpt-5': 'openai/gpt-5.4',
+  'openai/gpt-5-mini': 'openai/gpt-5.4-nano',
+  'openai/gpt-5': 'openai/gpt-5.4-nano',
   'openai/gpt-5-nano': 'openai/gpt-5.4-nano',
 }
 
@@ -442,7 +443,7 @@ export const FALLBACK_GATEWAY_PROVIDER_OPTIONS = {
 export const LAST_RESORT_GATEWAY_PROVIDER_OPTIONS = {
   gateway: {
     disallowPromptTraining: true,
-    only: ['anthropic'] as string[],
+    only: ['vertex'] as string[],
   },
 } as const
 
@@ -450,6 +451,7 @@ function onlyProvidersForModel(model: string): string[] {
   if (model.startsWith('openai/')) return ['openai']
   if (model.startsWith('spacexai/') || model.startsWith('xai/')) return ['xai']
   if (model.startsWith('anthropic/')) return ['anthropic']
+  if (model.startsWith('google/')) return ['vertex']
   return []
 }
 
