@@ -25,10 +25,6 @@ export default async function OneTimePage() {
           <Link href="/terms" className="list-link">Terms of Service</Link> and{' '}
           <Link href="/privacy" className="list-link">Privacy Policy</Link>.
         </p>
-        <div className="input-disclaimer">
-          <strong>Before you continue</strong>
-          Remain in prayer as you consider this report. Dream Realm provides biblical references, original-language insights, and AI-assisted mappings for study and reflection only. It does not offer personal advice. Compare everything with Scripture and seek the guidance of the Holy Spirit, your pastor, and trusted advisors before any decision. Copy your report if you wish to keep it — it will not be stored. If you want to save reports on this website, sign up for the Disciple Account.
-        </div>
         {!hasStripe() ? <p className="setup-note">Payments are not set up yet.</p> : null}
         {hasStripe() && !paid ? (
           <p className="setup-note">Complete the $20 payment to unlock this one-time report.</p>
@@ -36,7 +32,6 @@ export default async function OneTimePage() {
         <DreamForm
           tier="one-time"
           formClass="disciple-form"
-          checkboxLabel="I understand this is a one-time full research report for reflection only, not advice, and it will not be saved."
           buttonLabel="Get One-Time Report — $20"
         />
       </div>

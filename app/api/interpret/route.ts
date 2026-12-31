@@ -7,6 +7,7 @@ import {
   mockInterpretSeeker,
 } from '@/lib/ai-mock'
 import { parseStoredDay } from '@/lib/dates'
+import { publicFreeInterpretPayload } from '@/lib/free-result-privacy'
 import { createId } from '@/lib/ids'
 import {
   dailyFreeLimitMessage,
@@ -82,6 +83,7 @@ export async function POST(req: Request) {
           const result = aiMockEnabled() ? await mockInterpretFree(dream) : await interpretFree(dream)
           return { result, dreamDate }
         },
+        toPublic: publicFreeInterpretPayload,
       })
     }
 
@@ -203,13 +205,15 @@ async function handleMeteredInterpret(input: {
   usageLimit: number
   limitMessage: string
   run: () => Promise<CachedInterpret>
+  toPublic?: (payload: CachedInterpret) => CachedInterpret
 }): Promise<Response> {
+  const toPublic = input.toPublic ?? ((payload: CachedInterpret) => payload)
   const rate = await reserveUsage(input.subjectKey, `rate_${input.rateKind}`, utcMinuteKey(), input.rateLimit)
   if (!rate.ok) return jsonError(rateLimitMessage('mapping'), 429)
 
   const idemKey = idempotencyKey([input.subjectKey, input.usageKind, input.dream, input.dreamDate])
   const cached = await readIdempotentResponse<CachedInterpret>(idemKey)
-  if (cached) return Response.json(cached)
+  if (cached) return Response.json(toPublic(cached))
 
   const lockKey = `interpret:${idemKey}`
   const locked = await acquireInflight(lockKey)
@@ -217,7 +221,7 @@ async function handleMeteredInterpret(input: {
 
   try {
     const again = await readIdempotentResponse<CachedInterpret>(idemKey)
-    if (again) return Response.json(again)
+    if (again) return Response.json(toPublic(again))
 
     const usage = await reserveUsage(input.subjectKey, input.usageKind, input.usagePeriod, input.usageLimit)
     if (!usage.ok) return jsonError(input.limitMessage, 429, { remaining: 0 })
@@ -225,7 +229,7 @@ async function handleMeteredInterpret(input: {
     try {
       const payload = await input.run()
       await writeIdempotentResponse(idemKey, payload)
-      return Response.json(payload)
+      return Response.json(toPublic(payload))
     } catch (error) {
       await refundUsage(input.subjectKey, input.usageKind, input.usagePeriod)
       throw error

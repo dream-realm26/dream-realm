@@ -5,10 +5,22 @@ import { useEffect, useState } from 'react'
 import { dayFromTimestamp } from '@/lib/dates'
 import { formatDate, formatDay, highlightDream } from '@/lib/format'
 import { audienceFromPlan, canUseFeature, type FeatureAudience } from '@/lib/features'
+import { redactFreeResultForClient } from '@/lib/free-result-privacy'
 import { shortenExcerpt } from '@/lib/testimonies'
 import type { DiscipleResult, DreamRecord, FreeResult, SeekerResult } from '@/lib/types'
 import { PrayerBox, ReadingActions, SimilarDreamsBox, UnfoldNote } from './ReadingExtras'
 import { UnfoldedNoteView, UnfoldedStory } from './TestimonyShare'
+
+function FreeSubscribeCallout() {
+  return (
+    <div className="free-locked-callout">
+      <p>For a complete review, subscribe to Seeker or Disciple.</p>
+      <Link href="/page2" className="gold-btn">
+        View plans
+      </Link>
+    </div>
+  )
+}
 
 export function FreeResultView({
   dream,
@@ -19,22 +31,42 @@ export function FreeResultView({
   result: FreeResult
   dreamDate?: string
 }) {
+  const publicResult = redactFreeResultForClient(result)
+  const [firstSymbol, ...lockedSymbols] = publicResult.symbols
+
   return (
     <div className="free-result-wrap">
       <div className="free-kicker">✦ FREE MAPPING ✦</div>
-      <h1>{result.title}</h1>
+      <h1>{publicResult.title}</h1>
       {dreamDate ? <p className="dreamed-on">{formatDay(dreamDate)}</p> : null}
       <div className="free-section-title">YOUR DREAM</div>
       <p className="dream-text-plain">{dream}</p>
       <div className="free-section-title">KEY SYMBOLS</div>
-      <div className="free-symbols">
-        {result.symbols.map((symbol) => (
-          <div className="free-symbol" key={symbol.name}>
-            <strong>{symbol.name}</strong>
-            {symbol.meaning}
+      {firstSymbol ? (
+        <div className="free-symbols free-symbols-open">
+          <div className="free-symbol">
+            <strong>{firstSymbol.name}</strong>
+            {firstSymbol.meaning}
           </div>
-        ))}
-      </div>
+        </div>
+      ) : null}
+      {lockedSymbols.length ? (
+        <div className="free-locked-symbols">
+          <div className="free-symbols free-symbols-blurred" aria-hidden="true">
+            {lockedSymbols.map((symbol) => (
+              <div className="free-symbol" key={symbol.name}>
+                <strong>{symbol.name}</strong>
+                {symbol.meaning}
+              </div>
+            ))}
+          </div>
+          <FreeSubscribeCallout />
+        </div>
+      ) : (
+        <div className="free-locked-symbols free-locked-symbols-single">
+          <FreeSubscribeCallout />
+        </div>
+      )}
       <div className="upgrade-note">
         Free view gives a short overview and basic symbols. For Strong’s numbers, more possibilities, and saved history, see{' '}
         <Link href="/page2" className="list-link">Seeker Access</Link>. For full Hebrew & Greek studies, see{' '}

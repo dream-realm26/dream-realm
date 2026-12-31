@@ -10,19 +10,15 @@ type Tier = 'free' | 'seeker' | 'disciple' | 'one-time'
 
 export function DreamForm({
   tier,
-  checkboxLabel,
   buttonLabel,
   formClass,
 }: {
   tier: Tier
-  checkboxLabel?: string
   buttonLabel: string
   formClass?: string
 }) {
   const router = useRouter()
   const today = useLocalToday()
-  const needsAck = Boolean(checkboxLabel)
-  const [acked, setAcked] = useState(false)
   const [dream, setDream] = useState('')
   const [dreamDate, setDreamDate] = useState('')
   const [dateTouched, setDateTouched] = useState(false)
@@ -35,7 +31,6 @@ export function DreamForm({
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (needsAck && !acked) return
     const text = dream.trim()
     if (!text) return
     const chosenDate = dreamDate || localToday()
@@ -80,20 +75,6 @@ export function DreamForm({
 
   return (
     <>
-      {needsAck ? (
-        <div className="input-ack">
-          <label>
-            <input
-              type="checkbox"
-              id="ack-check"
-              checked={acked}
-              onChange={(e) => setAcked(e.target.checked)}
-            />
-            {checkboxLabel}
-          </label>
-        </div>
-      ) : null}
-
       <form id="dream-form" className={`dream-form ${formClass ?? ''}`} onSubmit={onSubmit}>
         <div className="dream-date-field">
           <label htmlFor="dream-date">Date of dream</label>
@@ -134,7 +115,7 @@ export function DreamForm({
           <strong>Disclaimer</strong>
           This mapping is for reflection only. It is not advice, counseling, or prophecy. Seek prayer and biblical or spiritual counsel. Dream Realm is for adults 18 and older.
         </div>
-        <button type="submit" id="submit-btn" className="gold-btn" disabled={(needsAck && !acked) || loading}>
+        <button type="submit" id="submit-btn" className="gold-btn" disabled={loading}>
           {loading ? 'Mapping...' : buttonLabel}
         </button>
       </form>
