@@ -18,6 +18,11 @@ export function SimilarDreamsBox({ items }: { items?: SimilarDream[] | null }) {
           <article className="note-card" key={`${item.reference}-${item.quote}`}>
             <h4>{item.reference}</h4>
             <p className="meaning">“{item.quote}”</p>
+            {item.sourceUrl ? (
+              <a className="source-link" href={item.sourceUrl} target="_blank" rel="noreferrer">
+                Bible Graphe
+              </a>
+            ) : null}
             <p className="possibilities">{item.connection}</p>
           </article>
         ))}

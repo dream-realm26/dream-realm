@@ -18,6 +18,7 @@ export default function AboutPage() {
         <nav className="about-inpage" aria-label="On this page">
           <a href="#how-it-works">How it works</a>
           <a href="#what-we-believe">What We Believe</a>
+          <a href="#sources">Sources</a>
           <a href="#faq">FAQ</a>
         </nav>
         <p>
@@ -147,6 +148,42 @@ export default function AboutPage() {
               </p>
             </li>
           </ol>
+        </section>
+
+        <section className="about-sources" id="sources" aria-labelledby="sources-heading">
+          <h2 id="sources-heading">Scripture Sources &amp; Thanks</h2>
+          <p>
+            We are grateful to{' '}
+            <a href="https://www.biblegraphe.com" target="_blank" rel="noreferrer">Bible Graphe</a>
+            {' '}for a free, careful way to look up Scripture, cross-references, and Hebrew and Greek words.
+            Dream Realm uses Bible Graphe first for those lookups, and keeps a local copy of the same kinds of sources so a mapping can still go forward if that service is briefly unavailable.
+          </p>
+          <div className="about-source-card">
+            <h3>King James Version</h3>
+            <p>
+              Scripture quotations are from the King James Version, which is in the public domain.
+              The local copy of the text is taken from eBible.org.
+              In the United Kingdom, Crown rights still apply to printing the King James Version.
+            </p>
+          </div>
+          <div className="about-source-card">
+            <h3>STEPBible Hebrew and Greek lexicons</h3>
+            <p>
+              Hebrew and Greek definitions come from the STEPBible TBESH and TBESG lexicons by Tyndale House, Cambridge, used under{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+            </p>
+          </div>
+          <div className="about-source-card">
+            <h3>OpenBible.info cross-references</h3>
+            <p>
+              Related passages come from the OpenBible.info cross-reference data, used under{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+            </p>
+          </div>
+          <p>
+            These sources were reformatted and adapted for display in Dream Realm mappings.
+            A mapping remains a humble study aid, to be weighed with prayer, Scripture, and trusted biblical counsel.
+          </p>
         </section>
 
         <section className="about-faq" id="faq" aria-labelledby="faq-heading">

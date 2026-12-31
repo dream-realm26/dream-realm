@@ -636,6 +636,15 @@
   overflow-wrap: anywhere;
 }
 .scripture-list strong { color: var(--gold); font-weight: 500; }
+.source-link {
+  display: inline-block;
+  margin: 0.15rem 0 0.35rem;
+  color: var(--gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-decoration: underline;
+}
+.note-card .source-link { margin-bottom: 0.45rem; }
 
 .sidebar-main h2.page-heading {
   font-size: 1.8rem;
@@ -1077,6 +1086,23 @@
 .about-inpage a:hover { text-decoration: underline; }
 .about-how { margin-top: 0.4rem; }
 .about-believe { margin-top: 0.4rem; }
+.about-sources { margin-top: 0.4rem; }
+.about-sources h2 { scroll-margin-top: 1.2rem; }
+.about-sources a { color: var(--gold); }
+.about-source-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem 1rem 1.15rem;
+  margin: 0.9rem 0;
+}
+.about-source-card h3 {
+  color: var(--gold);
+  font-weight: 400;
+  font-size: 1.05rem;
+  margin: 0 0 0.45rem;
+}
+.about-source-card p { margin: 0; }
 .about-believe-grid {
   list-style: none;
   margin: 0.8rem 0 0;

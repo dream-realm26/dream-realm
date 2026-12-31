@@ -4,6 +4,12 @@ import {
   INTERPRETATION_FIELD_DESCRIPTIONS,
   interpretationStyleRules,
 } from './interpretation-style'
+import {
+  SCRIPTURE_LOOKUP_UNAVAILABLE,
+  isScriptureLookupUnavailableError,
+  verifyDiscipleMapping,
+  verifySeekerMapping,
+} from './bible-lookup'
 import type { DiscipleResult, FreeResult, SeekerResult } from './types'
 
 export const FRIENDLY_AI_ERROR =
@@ -146,6 +152,7 @@ export function publicAiError(error: unknown): string {
   if (isAiModelNotFoundError(error)) return AI_MODEL_NOT_FOUND_ERROR
   if (isAiCreditsError(error)) return AI_CREDITS_ERROR
   if (isModelRefusalError(error)) return AI_REFUSAL_ERROR
+  if (isScriptureLookupUnavailableError(error)) return SCRIPTURE_LOOKUP_UNAVAILABLE
   return FRIENDLY_AI_ERROR
 }
 
@@ -205,8 +212,10 @@ Dreams can include intense, violent, frightening, or intimate imagery. Study tho
 Be humble: offer possibilities for prayerful reflection, not prophecy or personal advice.
 ${interpretationStyleRules()}
 Use accurate Strong's numbers (H for Hebrew, G for Greek) that match the original-language word you cite.
-Only cite Bible verses and quotations you are confident exist. Do not invent references or quotations.
+Only cite Bible verses you are confident exist. Do not invent references.
+The site looks up verified King James Version text and Hebrew or Greek word studies after you return the mapping. Give real references and Strong's numbers. Do not choose a Bible translation.
 If unsure of a Strong's number or verse, choose a well-known accurate alternative rather than guessing.
+When Hebrew and Greek symbols both appear, list the Hebrew symbols first.
 Keep language clear, humble, and suitable for study.
 Always return the structured mapping fields. Do not reply with a refusal sentence.`
 
@@ -425,7 +434,7 @@ Return a Seeker mapping:
 - prayer: a short gentle prayer prompt for reflection, with no commands or advice.`,
     prompt: wrapDreamForStudy(dream),
   })
-  return { tier: 'seeker', ...output }
+  return verifySeekerMapping({ tier: 'seeker', ...output })
 }
 
 export async function interpretDisciple(
@@ -456,7 +465,7 @@ Return a Disciple mapping:
 - prayer: a short gentle prayer prompt for reflection, with no commands or advice.`,
     prompt: wrapDreamForStudy(dream),
   })
-  return { tier, ...output }
+  return verifyDiscipleMapping({ tier, ...output })
 }
 
 export async function createDreamImage(dream: string): Promise<string> {

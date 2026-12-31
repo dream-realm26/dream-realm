@@ -22,7 +22,7 @@ export default async function ScripturePage({
     if (result.scriptureAnchor) {
       items.push({
         reference: result.scriptureAnchor,
-        quote: 'Scripture anchor for this mapping.',
+        quote: result.scriptureAnchorQuote || 'Scripture anchor for this mapping.',
         dreamId: dream.id,
         title: dream.title,
       })

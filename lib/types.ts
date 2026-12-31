@@ -32,6 +32,7 @@ export type SeekerSymbol = {
   strongs: string
   meaning: string
   possibilities: string
+  sourceUrl?: string
 }
 
 export type SeekerResult = {
@@ -44,12 +45,19 @@ export type SeekerResult = {
   prayer?: string | null
 }
 
-export type ScriptureRef = { reference: string; quote: string }
+export type ScriptureRef = { reference: string; quote: string; sourceUrl?: string }
 
 export type SimilarDream = {
   reference: string
   quote: string
   connection: string
+  sourceUrl?: string
+}
+
+export type RelatedPassage = {
+  reference: string
+  quote: string
+  sourceUrl?: string
 }
 
 export type DiscipleSymbol = {
@@ -60,12 +68,16 @@ export type DiscipleSymbol = {
   strongs: string
   meaning: string
   scriptures: ScriptureRef[]
+  sourceUrl?: string
 }
 
 export type DiscipleResult = {
   tier: 'disciple' | 'one-time'
   title: string
   scriptureAnchor: string
+  scriptureAnchorQuote?: string
+  scriptureAnchorUrl?: string
+  relatedPassages?: RelatedPassage[]
   interpretation: string
   highlightWords: string[]
   symbols: DiscipleSymbol[]

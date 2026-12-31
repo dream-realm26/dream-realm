@@ -7,6 +7,8 @@ export function OwnerFooter() {
       <div className="owner-footer-links">
         <Link href="/about">About</Link>
         &nbsp;·&nbsp;
+        <Link href="/about#sources">Sources</Link>
+        &nbsp;·&nbsp;
         <Link href="/testimonies">Stories</Link>
         &nbsp;·&nbsp;
         <Link href="/about#faq">FAQ</Link>

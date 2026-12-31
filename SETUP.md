@@ -20,6 +20,14 @@ Accounts, saved dreams, journals, and Dream Images need a database.
 
 If you use another Postgres host, paste its connection URL into **Settings → Environment Variables** as `DATABASE_URL`.
 
+After the database is connected, load the local Scripture backup once:
+
+```
+npm run import:bible
+```
+
+That command needs `DATABASE_URL`. It does not need a Bible Graphe key. The tables are also created automatically the first time the site uses Postgres. If you prefer to apply them yourself, run `migrations/011_bible_lookup.sql`.
+
 ## 3. Add a sign-in secret
 
 1. Open **Settings → Environment Variables**.

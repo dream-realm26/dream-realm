@@ -14,6 +14,9 @@
     "test:signup-tester": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-signup-tester.ts",
     "test:privacy": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-ai-privacy.ts",
     "test:refusals": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-interpret-refusals.ts",
+    "test:bible": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-bible-lookup.ts",
+    "test:bible-live": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-bible-graphe-live.ts",
+    "import:bible": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/import-bible-data.ts",
     "test:reset": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-password-reset.ts",
     "test:testimonies": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-testimonies.ts"
   },

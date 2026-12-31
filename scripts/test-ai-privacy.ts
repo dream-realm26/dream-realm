@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { GATEWAY_PROVIDER_OPTIONS, IMAGE_PROVIDER_OPTIONS, INTERPRET_GATEWAY_PROVIDER_OPTIONS } from '../lib/ai.ts'
+import { bibleLookupPayloadContainsDream, sanitizeBibleGrapheArgs } from '../lib/bible-privacy.ts'
 import { FAQ_GROUPS, faqJsonLd } from '../lib/faq.ts'
 
 if (GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
@@ -34,4 +35,40 @@ if (!json.mainEntity.some((item) => item.name === 'Is my dream used to train AI?
   throw new Error('FAQ JSON-LD is missing the training answer')
 }
 
+const dream = 'I dreamed I was standing in a locked garden and heard my mother calling my name.'
+const lookupPayloads = [
+  sanitizeBibleGrapheArgs('lookup_passage', { reference: 'John 3:16', translation: 'kjv' }),
+  sanitizeBibleGrapheArgs('get_cross_references', { reference: 'Psalm 23:2', kind: 'all', translation: 'kjv', limit: 5 }),
+  sanitizeBibleGrapheArgs('lookup_word', { query: 'H4325', lang: 'he' }),
+  sanitizeBibleGrapheArgs('search_scripture', { query: 'still waters', lang: 'en', translation: 'kjv', tier: 'exact', limit: 5 }),
+]
+for (const payload of lookupPayloads) {
+  if (bibleLookupPayloadContainsDream(payload, dream)) {
+    throw new Error('Bible Graphe lookups must never include a member dream')
+  }
+  if ('include_interlinear' in payload) {
+    throw new Error('Bible Graphe lookups must not pass include_interlinear')
+  }
+  if ('translation' in payload && payload.translation !== 'kjv') {
+    throw new Error('Bible Graphe lookups must stay on the KJV')
+  }
+}
+
+let rejectedDream = false
+try {
+  sanitizeBibleGrapheArgs('search_scripture', { query: dream, lang: 'en', translation: 'kjv' })
+} catch {
+  rejectedDream = true
+}
+if (!rejectedDream) {
+  throw new Error('A dream description must not be accepted as a Bible Graphe search term')
+}
+
+const lookupSource = readFileSync(new URL('../lib/bible-lookup.ts', import.meta.url), 'utf8')
+const grapheSource = readFileSync(new URL('../lib/bible-graphe.ts', import.meta.url), 'utf8')
+if (/\bdream:\s*string\b/.test(lookupSource) || grapheSource.includes('wrapDreamForStudy') || lookupSource.includes('wrapDreamForStudy')) {
+  throw new Error('Bible lookup modules must not receive dream text')
+}
+
 console.log('AI calls disallow prompt training and the FAQ matches')
+console.log('Bible Graphe lookups send only references, words, or search terms')

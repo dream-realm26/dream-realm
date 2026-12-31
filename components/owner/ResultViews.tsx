@@ -47,6 +47,15 @@ export function FreeResultView({
   )
 }
 
+function SourceLink({ href, label }: { href?: string; label: string }) {
+  if (!href) return null
+  return (
+    <a className="source-link" href={href} target="_blank" rel="noreferrer">
+      {label}
+    </a>
+  )
+}
+
 function DreamText({ text, words }: { text: string; words: string[] }) {
   return (
     <p className="dream-text">
@@ -98,6 +107,7 @@ export function SeekerResultView({
               {symbol.language}: {symbol.originalWord} ({symbol.transliteration})
             </div>
             <div className="strong">Strong’s: {symbol.strongs}</div>
+            <SourceLink href={symbol.sourceUrl} label="Bible Graphe word study" />
             <div className="meaning">{symbol.meaning}</div>
             <div className="possibilities">Possibilities: {symbol.possibilities}</div>
           </div>
@@ -203,6 +213,8 @@ export function DiscipleResultView({
       {!shared ? <ReadingActions audience={featureAudience} dreamId={dreamId} /> : null}
       <div className="meta">
         Mapped on {formatDate(createdAt)} &nbsp;|&nbsp; Scripture Anchor: {result.scriptureAnchor}
+        {result.scriptureAnchorQuote ? <> — {result.scriptureAnchorQuote}</> : null}{' '}
+        <SourceLink href={result.scriptureAnchorUrl} label="Bible Graphe" />
       </div>
       <div className="section-title">YOUR DREAM</div>
       <DreamText text={dreamText} words={result.highlightWords} />
@@ -217,11 +229,13 @@ export function DiscipleResultView({
               {symbol.language}: {symbol.originalWord} ({symbol.transliteration})
             </div>
             <div className="strong">Strong’s: {symbol.strongs}</div>
+            <SourceLink href={symbol.sourceUrl} label="Bible Graphe word study" />
             <div className="meaning">{symbol.meaning}</div>
             <ul className="scripture-list">
               {symbol.scriptures.map((item) => (
                 <li key={item.reference}>
-                  <strong>{item.reference}</strong> — {item.quote}
+                  <strong>{item.reference}</strong> — {item.quote}{' '}
+                  <SourceLink href={item.sourceUrl} label="Bible Graphe" />
                 </li>
               ))}
             </ul>
@@ -234,7 +248,21 @@ export function DiscipleResultView({
           <ul className="scripture-list reading-scriptures">
             {scriptures.map((item) => (
               <li key={`${item.reference}-${item.quote}`}>
-                <strong>{item.reference}</strong> — {item.quote}
+                <strong>{item.reference}</strong> — {item.quote}{' '}
+                <SourceLink href={item.sourceUrl} label="Bible Graphe" />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {result.relatedPassages?.length ? (
+        <>
+          <div className="section-title">RELATED PASSAGES</div>
+          <ul className="scripture-list reading-scriptures">
+            {result.relatedPassages.map((item) => (
+              <li key={`${item.reference}-${item.quote}`}>
+                <strong>{item.reference}</strong> — {item.quote}{' '}
+                <SourceLink href={item.sourceUrl} label="Bible Graphe" />
               </li>
             ))}
           </ul>
