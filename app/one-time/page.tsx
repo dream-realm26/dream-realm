@@ -1,5 +1,4 @@
 import { cookies } from 'next/headers'
-import Link from 'next/link'
 import { DreamForm } from '@/components/owner/DreamForm'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
@@ -17,14 +16,9 @@ export default async function OneTimePage() {
     <div className="owner-page">
       <OwnerHeader />
       <div className="owner-container wide">
-        <h1 className="page-title">One-Time Disciple Report</h1>
+        <h1 className="visually-hidden">Dream Mapping</h1>
         <div className="price">$20</div>
         <p className="lead">Full Disciple-level research for a single dream. All symbols, all biblical meanings, Hebrew & Greek studies, and reflection points. Not saved to an account.</p>
-        <p className="legal-agree">
-          By purchasing this report you agree to the{' '}
-          <Link href="/terms" className="list-link">Terms of Service</Link> and{' '}
-          <Link href="/privacy" className="list-link">Privacy Policy</Link>.
-        </p>
         {!hasStripe() ? <p className="setup-note">Payments are not set up yet.</p> : null}
         {hasStripe() && !paid ? (
           <p className="setup-note">Complete the $20 payment to unlock this one-time report.</p>

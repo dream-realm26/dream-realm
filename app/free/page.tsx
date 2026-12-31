@@ -9,7 +9,7 @@ export default function FreePage() {
     <div className="owner-page">
       <OwnerHeader />
       <div className="owner-container">
-        <h1 className="page-title">Free Mapping</h1>
+        <h1 className="visually-hidden">Dream Mapping</h1>
         <p className="lead">Enter your dream for a basic Scripture-based look at key symbols.</p>
         <DreamForm
           tier="free"
