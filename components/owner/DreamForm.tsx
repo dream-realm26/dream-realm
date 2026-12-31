@@ -15,12 +15,13 @@ export function DreamForm({
   formClass,
 }: {
   tier: Tier
-  checkboxLabel: string
+  checkboxLabel?: string
   buttonLabel: string
   formClass?: string
 }) {
   const router = useRouter()
   const today = useLocalToday()
+  const needsAck = Boolean(checkboxLabel)
   const [acked, setAcked] = useState(false)
   const [dream, setDream] = useState('')
   const [dreamDate, setDreamDate] = useState('')
@@ -34,7 +35,7 @@ export function DreamForm({
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!acked) return
+    if (needsAck && !acked) return
     const text = dream.trim()
     if (!text) return
     const chosenDate = dreamDate || localToday()
@@ -79,17 +80,19 @@ export function DreamForm({
 
   return (
     <>
-      <div className="input-ack">
-        <label>
-          <input
-            type="checkbox"
-            id="ack-check"
-            checked={acked}
-            onChange={(e) => setAcked(e.target.checked)}
-          />
-          {checkboxLabel}
-        </label>
-      </div>
+      {needsAck ? (
+        <div className="input-ack">
+          <label>
+            <input
+              type="checkbox"
+              id="ack-check"
+              checked={acked}
+              onChange={(e) => setAcked(e.target.checked)}
+            />
+            {checkboxLabel}
+          </label>
+        </div>
+      ) : null}
 
       <form id="dream-form" className={`dream-form ${formClass ?? ''}`} onSubmit={onSubmit}>
         <div className="dream-date-field">
@@ -131,7 +134,7 @@ export function DreamForm({
           <strong>Disclaimer</strong>
           This mapping is for reflection only. It is not advice, counseling, or prophecy. Seek prayer and biblical or spiritual counsel. Dream Realm is for adults 18 and older.
         </div>
-        <button type="submit" id="submit-btn" className="gold-btn" disabled={!acked || loading}>
+        <button type="submit" id="submit-btn" className="gold-btn" disabled={(needsAck && !acked) || loading}>
           {loading ? 'Mapping...' : buttonLabel}
         </button>
       </form>

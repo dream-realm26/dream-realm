@@ -11,9 +11,15 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [billingInterval, setBillingInterval] = useState<BillingInterval>('month')
+  const [acked, setAcked] = useState(false)
+  const planLocked = !acked
 
   async function goPaid(kind: 'seeker' | 'disciple' | 'one-time') {
     setMessage('')
+    if (!acked) {
+      setMessage('Please read the disclaimer and check the box to continue.')
+      return
+    }
     if (!paymentsReady) {
       setMessage('Payments are not set up yet.')
       return
@@ -81,36 +87,63 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
         )}
       </div>
 
+      {planLocked ? (
+        <p className="page2-disclaimer-hint page2-disclaimer-hint-above">
+          Please check the disclaimer box below to continue with a plan.
+        </p>
+      ) : null}
+
       <section className="plans">
         <div className="plan">
           <h3>Free Mapping</h3>
           <p>Begin your journey with a free, Scripture-based dream mapping.</p>
-          <button id="btn-free" onClick={() => router.push('/free')}>
+          <button id="btn-free" disabled={planLocked} onClick={() => router.push('/free')}>
             Start Free
           </button>
         </div>
         <div className="plan">
           <h3>Seeker Access</h3>
           <p>Explore symbols, numbers, and biblical meanings to deepen your understanding.</p>
-          <button disabled={busy !== null} id="btn-seeker" onClick={() => goPaid('seeker')}>
+          <button disabled={planLocked || busy !== null} id="btn-seeker" onClick={() => goPaid('seeker')}>
             {yearly ? 'Yearly - $160' : 'Choose Seeker'}
           </button>
         </div>
         <div className="plan">
           <h3>Disciple Report</h3>
           <p>Receive a comprehensive report with Hebrew & Greek insights and biblical reflection.</p>
-          <button disabled={busy !== null} id="btn-disciple" onClick={() => goPaid('disciple')}>
+          <button disabled={planLocked || busy !== null} id="btn-disciple" onClick={() => goPaid('disciple')}>
             {yearly ? 'Yearly - $290' : 'Choose Disciple'}
           </button>
         </div>
         <div className="plan">
           <h3>One-Time Disciple Report</h3>
           <p>$20.00 — Full Hebrew & Greek insights for a single dream. Not saved to an account.</p>
-          <button disabled={busy !== null} id="btn-onetime" onClick={() => goPaid('one-time')}>
+          <button disabled={planLocked || busy !== null} id="btn-onetime" onClick={() => goPaid('one-time')}>
             Get One-Time Report
           </button>
         </div>
       </section>
+
+      <div className="page2-disclaimer">
+        <div className="input-disclaimer">
+          <strong>Disclaimer</strong>
+          Before acting on anything you find here, stay in ongoing prayer about your dream. This site offers biblical references and AI-assisted mappings to support your reflection and study of dreams through Scripture. Use spiritual discernment in every case—compare all results with God’s Word, and seek the guidance of the Holy Spirit, your pastor, and trusted spiritual advisors before taking any next steps.
+        </div>
+        <div className="input-ack">
+          <label>
+            <input
+              type="checkbox"
+              id="ack-check"
+              checked={acked}
+              onChange={(e) => setAcked(e.target.checked)}
+            />
+            I have read the disclaimer and agree to remain in prayer and exercise spiritual discernment.
+          </label>
+        </div>
+        {planLocked ? (
+          <p className="page2-disclaimer-hint">Please check the disclaimer box to continue with a plan.</p>
+        ) : null}
+      </div>
     </>
   )
 }
