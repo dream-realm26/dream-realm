@@ -42,6 +42,7 @@ export async function mockInterpretSeeker(): Promise<SeekerResult> {
         strongs: 'H4325',
         meaning: 'Water',
         possibilities: 'Cleansing or trial.',
+        sourceUrl: 'https://www.biblegraphe.com/word/H4325',
       },
       {
         name: 'Light',

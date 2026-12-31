@@ -7,6 +7,20 @@ Import this repo into Vercel and set Framework Preset to Next.js.
 
 See [SETUP.md](./SETUP.md) for the database, sign-in, Stripe, AI Gateway, and usage-limit settings.
 
+## Scripture lookups and local backup
+
+Paid mappings look up King James Version passages, cross-references, and Hebrew or Greek Strong’s words through [Bible Graphe](https://www.biblegraphe.com). No Bible Graphe API key is needed.
+
+If Bible Graphe is down, or a result is not labeled KJV, the site uses a local copy in Postgres. Load that copy after `DATABASE_URL` is set:
+
+```
+npm run import:bible
+```
+
+The import downloads the public-domain KJV text from eBible.org, the STEPBible TBESH and TBESG lexicons, and the OpenBible.info cross-references. It is safe to run more than once. The tables are also created automatically the first time the site uses the database. If you prefer to create them yourself, run `migrations/011_bible_lookup.sql`.
+
+Until the import has been run, mappings still work while Bible Graphe is available. After a failed lookup with no local copy, the member sees: “Scripture lookup is briefly unavailable. Please try again in a few minutes.” That failed mapping is not counted against the usage limit.
+
 ## AI usage limits
 
 `/api/interpret` and `/api/dream-image` enforce server-side caps before any paid model call. Counters live in Postgres so they work on Vercel serverless. Every limit can be changed with an environment variable; the defaults are:
