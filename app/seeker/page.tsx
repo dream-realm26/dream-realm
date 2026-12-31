@@ -32,14 +32,9 @@ export default async function SeekerPage({
           <Link href="/terms" className="list-link">Terms of Service</Link> and{' '}
           <Link href="/privacy" className="list-link">Privacy Policy</Link>.
         </p>
-        <div className="input-disclaimer">
-          <strong>Please note</strong>
-          Stay in prayer as you review what is shared here. Dream Realm supplies biblical references and AI-supported mappings so you can study your dreams in the light of Scripture. It does not give personal advice. Weigh every result against God’s Word and seek the Holy Spirit, your pastor, and trusted advisors before any decision.
-        </div>
         <DreamForm
           tier="seeker"
           formClass="seeker-form"
-          checkboxLabel="I understand this is for study and reflection only, not advice, and I will test everything against Scripture."
           buttonLabel="Map as Seeker"
         />
       </div>

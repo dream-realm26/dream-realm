@@ -32,14 +32,9 @@ export default async function DisciplePage({
           <Link href="/terms" className="list-link">Terms of Service</Link> and{' '}
           <Link href="/privacy" className="list-link">Privacy Policy</Link>.
         </p>
-        <div className="input-disclaimer">
-          <strong>A word before you continue</strong>
-          Keep praying over your dream as you study what is presented. Dream Realm supplies biblical references, original-language insights, and AI-assisted mappings for your reflection. It does not give personal advice or tell you what to do. Test every result against Scripture and seek the Holy Spirit, your pastor, and trusted advisors as you weigh any next steps.
-        </div>
         <DreamForm
           tier="disciple"
           formClass="disciple-form"
-          checkboxLabel="I understand this provides full research for study and reflection only, not advice, and I will test everything against Scripture."
           buttonLabel="Generate Disciple Report"
         />
       </div>
