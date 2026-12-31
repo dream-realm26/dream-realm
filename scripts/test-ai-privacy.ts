@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs'
-import { GATEWAY_PROVIDER_OPTIONS, IMAGE_PROVIDER_OPTIONS, INTERPRET_GATEWAY_PROVIDER_OPTIONS } from '../lib/ai.ts'
+import {
+  FALLBACK_GATEWAY_PROVIDER_OPTIONS,
+  GATEWAY_PROVIDER_OPTIONS,
+  IMAGE_PROVIDER_OPTIONS,
+  INTERPRET_GATEWAY_PROVIDER_OPTIONS,
+  LAST_RESORT_GATEWAY_PROVIDER_OPTIONS,
+} from '../lib/ai.ts'
 import { bibleLookupPayloadContainsDream, sanitizeBibleGrapheArgs } from '../lib/bible-privacy.ts'
 import { FAQ_GROUPS, faqJsonLd } from '../lib/faq.ts'
 import { redactFreeResultForClient } from '../lib/free-result-privacy.ts'
@@ -13,13 +19,22 @@ if (IMAGE_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
 if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
   throw new Error('Mapping calls must disallow prompt training')
 }
-if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.order[0] !== 'openai') {
-  throw new Error('Mapping calls must prefer OpenAI before Azure')
+if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'openai' || INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only.length !== 1) {
+  throw new Error('Mapping calls must route only to OpenAI')
+}
+if (FALLBACK_GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
+  throw new Error('Fallback mapping calls must disallow prompt training')
+}
+if (LAST_RESORT_GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
+  throw new Error('Last-resort mapping calls must disallow prompt training')
 }
 
 const source = readFileSync(new URL('../lib/ai.ts', import.meta.url), 'utf8')
-if (!source.includes('providerOptions: INTERPRET_PROVIDER_OPTIONS')) {
+if (!source.includes('providerOptions: interpretProviderOptions(attempt.model)')) {
   throw new Error('generateText interpretations must pass the gateway provider options')
+}
+if (source.includes("'azure'") || source.includes('"azure"')) {
+  throw new Error('Mapping calls must not route to Azure')
 }
 if (!source.includes('providerOptions: IMAGE_PROVIDER_OPTIONS')) {
   throw new Error('generateImage must pass the gateway provider options')
