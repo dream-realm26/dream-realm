@@ -11,6 +11,7 @@ export default function robots(): MetadataRoute.Robots {
         '/interpretations',
         '/readings',
         '/dream-interpretations',
+        '/dream-mapping',
         '/journal',
         '/scripture',
         '/account',

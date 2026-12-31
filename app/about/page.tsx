@@ -41,7 +41,7 @@ export default function AboutPage() {
           <strong>See the patterns.</strong> Most dreams are forgotten or buried in a notebook. Dream Realm helps you see what keeps returning over weeks and months.
         </p>
         <p>
-          <strong>Humble by design.</strong> Dream Realm never says &quot;God is telling you…&quot; Every interpretation is offered as a possibility for your own study and reflection, and it points you back to prayer, Scripture and trusted biblical counsel. &quot;Prove all things; hold fast that which is good.&quot; (1 Thessalonians 5:21)
+          <strong>Humble by design.</strong> Dream Realm never says &quot;God is telling you…&quot; Every mapping is offered as a possibility for your own study and reflection, and it points you back to prayer, Scripture and trusted biblical counsel. &quot;Prove all things; hold fast that which is good.&quot; (1 Thessalonians 5:21)
         </p>
         <p>
           <strong>Private and personal.</strong> Some dreams are too personal to share right away. Dream Realm gives you a quiet place to reflect before you bring them to God in prayer and to the people you trust.
@@ -69,20 +69,20 @@ export default function AboutPage() {
             </li>
             <li>
               <span className="about-how-num">2</span>
-              <h3>Receive an interpretation</h3>
-              <p>The interpretation offers possible symbolic meanings, Scripture references, and Hebrew and Greek word studies. The wording stays tentative, and an interpretation is never advice.</p>
-              <p className="about-how-plan">Free interpretations give a short symbol overview. Seeker and Disciple add Strong’s numbers and similar Scripture passages. Disciple adds fuller Hebrew and Greek notes. A prayer prompt is on Seeker, Disciple, and the one-time report.</p>
+              <h3>Receive a mapping</h3>
+              <p>The mapping offers possible symbolic meanings, Scripture references, and Hebrew and Greek word studies. The wording stays tentative, and a mapping is never advice.</p>
+              <p className="about-how-plan">Free mappings give a short symbol overview. Seeker and Disciple add Strong’s numbers and similar Scripture passages. Disciple adds fuller Hebrew and Greek notes. A prayer prompt is on Seeker, Disciple, and the one-time report.</p>
             </li>
             <li>
               <span className="about-how-num">3</span>
               <h3>Pray and reflect</h3>
-              <p>Personal reflections can be kept in My Journal. An interpretation may point back to prayer and to biblical and spiritual counsel for personal discernment.</p>
+              <p>Personal reflections can be kept in My Journal. A mapping may point back to prayer and to biblical and spiritual counsel for personal discernment.</p>
               <p className="about-how-plan">My Journal is a Seeker and Disciple feature. The prayer prompt is on Seeker, Disciple, and the one-time report.</p>
             </li>
             <li>
               <span className="about-how-num">4</span>
               <h3>Look back</h3>
-              <p>A saved interpretation can hold a private note for “How did this unfold?” Recurring symbols can be seen over time.</p>
+              <p>A saved mapping can hold a private note for “What came of this dream?” Recurring symbols can be seen over time.</p>
               <p className="about-how-plan">The follow-up note is on Seeker and Disciple. Your Patterns is on Disciple.</p>
             </li>
           </ol>

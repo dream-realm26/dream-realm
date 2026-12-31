@@ -83,8 +83,8 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
 
       <section className="plans">
         <div className="plan">
-          <h3>Free Interpretation</h3>
-          <p>Begin your journey with a free, Scripture-based dream interpretation.</p>
+          <h3>Free Mapping</h3>
+          <p>Begin your journey with a free, Scripture-based dream mapping.</p>
           <button id="btn-free" onClick={() => router.push('/free')}>
             Start Free
           </button>

@@ -1,7 +1,7 @@
 /**
- * Interpretation tone and wording rules.
+ * Mapping tone and wording rules.
  *
- * Edit this file to change how every dream reading is written.
+ * Edit this file to change how every dream mapping is written.
  * Free, Seeker, Disciple, and the $20 one-time report all import
  * these lists. Do not copy the phrases into other files.
  *
@@ -10,7 +10,7 @@
  * at the end.
  */
 
-/** Words and phrases the interpreter should prefer. */
+/** Words and phrases the mapper should prefer. */
 export const PREFERRED_TENTATIVE_PHRASES = [
   'possibly',
   'maybe',
@@ -118,15 +118,16 @@ export const BANNED_PHRASE_VARIANTS = [
 ]
 
 /**
- * Fortune-telling wording to avoid in dream interpretations.
+ * Fortune-telling wording to avoid in dream mappings.
  * Ordinary uses such as reading Scripture are still allowed.
+ * The mapper must never call the dream result a reading.
  */
 export const AVOIDED_FORTUNE_WORDS = ['reading', 'readings']
 
 /** Kept for the schema test and any older imports. */
 export const OVERLY_CERTAIN_PHRASES = BANNED_CERTAINTY_PHRASES
 
-/** Roles the interpreter must not take. */
+/** Roles the mapper must not take. */
 export const FORBIDDEN_ROLES = [
   'counselor',
   'pastor',
@@ -141,7 +142,7 @@ export const FORBIDDEN_ROLES = [
 export const PRAYER_AND_COUNSEL_ENCOURAGEMENT =
   'The person may pray about this and seek biblical and spiritual counsel, for example from Scripture, a pastor, or trusted spiritual mentors, for their own discernment.'
 
-/** Short field descriptions used by the structured reading schemas. */
+/** Short field descriptions used by the structured mapping schemas. */
 export const INTERPRETATION_FIELD_DESCRIPTIONS = {
   meaning:
     'A short possible symbolic meaning, always hedged with tentative language. Never stated as fact. Not advice or an instruction.',
@@ -164,7 +165,7 @@ function joinWithOr(items: string[]): string {
 }
 
 /**
- * The full tone block inserted into every interpretation system prompt.
+ * The full tone block inserted into every mapping system prompt.
  * Edit the arrays and sentences above; this function only joins them.
  */
 export function interpretationStyleRules(): string {
@@ -182,8 +183,8 @@ Do not use overly certain phrasing such as: ${quotedList(BANNED_CERTAINTY_PHRASE
 Do not use counseling or therapy language such as: ${quotedList(BANNED_COUNSELING_PHRASES)}.
 Banned variants are also forbidden, including: ${quotedList(BANNED_PHRASE_VARIANTS)}.
 Do not output meta-instructions or labels such as "Emphasize this" or "emphasize this".
-Keep Scripture references and symbolic meanings, but frame every meaning as a possible interpretation.
-Do not call the dream result a ${quotedList(AVOIDED_FORTUNE_WORDS)}. Those words can sound like fortune-telling. Use interpretation or interpretations instead. Ordinary uses such as reading Scripture are allowed when the sentence is about reading the Bible, not about the dream result.
+Keep Scripture references and symbolic meanings, but frame every meaning as a possible mapping of biblical symbols.
+Call the dream result a mapping or mappings. Never call it a ${quotedList(AVOIDED_FORTUNE_WORDS)}. Those words can sound like fortune-telling. Ordinary uses such as reading Scripture are allowed when the sentence is about reading the Bible, not about the dream result.
 Where guidance would naturally appear, do not give it. Instead: ${PRAYER_AND_COUNSEL_ENCOURAGEMENT}
 This prayer and biblical-counsel encouragement is allowed.
 Before finalizing, rewrite any sentence that reads as a directive, recommendation, counseling, unhedged certainty, or meta-instruction into tentative possibility language.`

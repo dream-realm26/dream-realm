@@ -68,18 +68,18 @@ export function monthlyImageLimitMessage(limit: number, now = new Date()): strin
 }
 
 export function monthlyInterpretLimitMessage(planLabel: string, limit: number, now = new Date()): string {
-  return `You've used all ${limit} ${planLabel} interpretations for this month, which resets on ${formatResetDate(nextUtcMonth(now))}.`
+  return `You've used all ${limit} ${planLabel} mappings for this month, which resets on ${formatResetDate(nextUtcMonth(now))}.`
 }
 
 export function dailyFreeLimitMessage(limit: number, now = new Date()): string {
-  return `You've used all ${limit} free interpretations for today, which resets on ${formatResetDate(nextUtcDay(now))}.`
+  return `You've used all ${limit} free mappings for today, which resets on ${formatResetDate(nextUtcDay(now))}.`
 }
 
 export function oneTimeUsedMessage(): string {
-  return 'This one-time report has already been used. The $20 purchase covers one Disciple interpretation.'
+  return 'This one-time report has already been used. The $20 purchase covers one Disciple mapping.'
 }
 
-export function rateLimitMessage(kind: 'interpretation' | 'dream image'): string {
+export function rateLimitMessage(kind: 'mapping' | 'dream image'): string {
   return `Please wait a minute before requesting another ${kind}.`
 }
 

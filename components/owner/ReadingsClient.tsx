@@ -67,16 +67,16 @@ export function ReadingsClient({
 
   return (
     <>
-      <h2 className="page-heading">Dream Interpretations</h2>
-      <p className="sub">Saved interpretations for your dreams, with dates, search, and patterns.</p>
+      <h2 className="page-heading">Dream Mapping</h2>
+      <p className="sub">Saved mappings for your dreams, with dates, search, and patterns.</p>
       {interpretationPath(plan) ? (
         <p className="new-reading-wrap">
-          <Link href={interpretationPath(plan)!} className="gold-btn new-reading-btn">New Dream Interpretation</Link>
+          <Link href={interpretationPath(plan)!} className="gold-btn new-reading-btn">New Dream Mapping</Link>
         </p>
       ) : null}
 
       <div className="search-box">
-        <h3>Search Dream Interpretations</h3>
+        <h3>Search Dream Mapping</h3>
         <p>Search titles, dream text, dates, or symbols.</p>
         <form
           className="search-row"
@@ -91,13 +91,13 @@ export function ReadingsClient({
             placeholder="Search symbols, words, or themes (e.g. door, water, house)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search dream interpretations"
+            aria-label="Search dream mappings"
           />
           <button type="submit">Search</button>
         </form>
       </div>
 
-      <div className="journal-tabs" role="tablist" aria-label="Dream Interpretations sections">
+      <div className="journal-tabs" role="tablist" aria-label="Dream Mapping sections">
         <button
           type="button"
           role="tab"
@@ -105,7 +105,7 @@ export function ReadingsClient({
           className={tab === 'readings' ? 'active' : undefined}
           onClick={() => setTab('readings')}
         >
-          All Interpretations ({dreams.length})
+          All Mappings ({dreams.length})
         </button>
         <button
           type="button"
@@ -121,7 +121,7 @@ export function ReadingsClient({
       {error ? <p className="form-error">{error}</p> : null}
       {symbolFilter ? (
         <p className="sub">
-          Showing interpretations with this symbol.{' '}
+          Showing mappings with this symbol.{' '}
           <button type="button" className="entry-link" style={{ background: 'none', border: 'none', padding: 0 }} onClick={() => setSymbolFilter('')}>
             Clear filter
           </button>
@@ -129,9 +129,9 @@ export function ReadingsClient({
       ) : null}
 
       {tab === 'readings' ? (
-        <section className="journal-panel" aria-label="All Interpretations">
+        <section className="journal-panel" aria-label="All Mappings">
           {filteredDreams.length === 0 ? (
-            <p className="sub">{appliedQuery.trim() || symbolFilter ? 'No dream interpretations match that search.' : 'No saved dream interpretations yet.'}</p>
+            <p className="sub">{appliedQuery.trim() || symbolFilter ? 'No dream mappings match that search.' : 'No saved dream mappings yet.'}</p>
           ) : (
             filteredDreams.map((dream) => (
               <article className="entry" key={dream.id}>
@@ -141,7 +141,7 @@ export function ReadingsClient({
                 <p className="entry-preview">{dream.dreamText.slice(0, 180)}</p>
                 <div className="entry-actions">
                   <Link href={`/interpretations/${dream.id}`} className="entry-link">
-                    View interpretation →
+                    View mapping →
                   </Link>
                   <label className="inline-date">
                     Dream date
@@ -169,7 +169,7 @@ export function ReadingsClient({
             <>
               <h3 className="journal-panel-title">Recurring symbols</h3>
               {symbolPatterns.length === 0 ? (
-                <p className="sub">Save a few interpretations to see recurring symbols here.</p>
+                <p className="sub">Save a few mappings to see recurring symbols here.</p>
               ) : (
                 <div className="pattern-bars">
                   {symbolPatterns.map((pattern) => (

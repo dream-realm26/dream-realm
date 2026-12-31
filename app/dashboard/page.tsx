@@ -39,12 +39,12 @@ export default async function DashboardPage({
         <h2 className="page-heading">Dashboard</h2>
         {newReadingHref ? (
           <p className="new-reading-wrap">
-            <Link href={newReadingHref} className="gold-btn new-reading-btn">New Dream Interpretation</Link>
+            <Link href={newReadingHref} className="gold-btn new-reading-btn">New Dream Mapping</Link>
           </p>
         ) : null}
         <p className="welcome">Welcome back. Here is a quick view of your account.</p>
         <div className="cards">
-          <Link href="/readings" className="card"><div className="num">{dreams.length}</div><div className="label">Dream Interpretations</div></Link>
+          <Link href="/readings" className="card"><div className="num">{dreams.length}</div><div className="label">Dream Mapping</div></Link>
           <Link href="/journal" className="card"><div className="num">{journal.length}</div><div className="label">Journal Entries</div></Link>
           <Link href="/readings" className="card"><div className="num">{patterns.length}</div><div className="label">Recurring Symbols</div></Link>
           <div className="card"><div className="num">{scriptures.size}</div><div className="label">Scripture References</div></div>

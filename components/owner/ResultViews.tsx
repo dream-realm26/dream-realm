@@ -21,7 +21,7 @@ export function FreeResultView({
 }) {
   return (
     <div className="free-result-wrap">
-      <div className="free-kicker">✦ FREE INTERPRETATION ✦</div>
+      <div className="free-kicker">✦ FREE MAPPING ✦</div>
       <h1>{result.title}</h1>
       {dreamDate ? <p className="dreamed-on">{formatDay(dreamDate)}</p> : null}
       <div className="free-section-title">YOUR DREAM</div>
@@ -41,7 +41,7 @@ export function FreeResultView({
         <Link href="/page2" className="list-link">Disciple</Link>.
       </div>
       <p className="footer-note">
-        This free interpretation is not saved. Copy it if you wish to keep it. For study and reflection only.
+        This free mapping is not saved. Copy it if you wish to keep it. For study and reflection only.
       </p>
     </div>
   )
@@ -78,12 +78,12 @@ export function SeekerResultView({
   const [unfoldNote, setUnfoldNote] = useState(dream.unfoldNote ?? '')
   return (
     <div className="print-reading">
-      <div className="result-header">✦ SEEKER INTERPRETATION ✦</div>
-      <h2 className="result-title">Interpretation: {dream.title}</h2>
+      <div className="result-header">✦ SEEKER MAPPING ✦</div>
+      <h2 className="result-title">Mapping: {dream.title}</h2>
       <p className="dreamed-chip">{formatDay(dream.dreamDate)}</p>
       {!shared ? <ReadingActions audience={audience} dreamId={dream.id} /> : null}
       <div className="meta">
-        Interpreted on {formatDate(dream.createdAt)} &nbsp;|&nbsp; Seeker Access
+        Mapped on {formatDate(dream.createdAt)} &nbsp;|&nbsp; Seeker Access
       </div>
       <div className="section-title">YOUR DREAM</div>
       <DreamText text={dream.dreamText} words={result.highlightWords} />
@@ -197,12 +197,12 @@ export function DiscipleResultView({
 
   return (
     <div className="print-reading">
-      <div className="result-header">✦ DREAM INTERPRETATION RESULT ✦</div>
-      <h2 className="result-title">Interpretation: {result.title}</h2>
+      <div className="result-header">✦ DREAM MAPPING RESULT ✦</div>
+      <h2 className="result-title">Mapping: {result.title}</h2>
       {dreamDate ? <p className="dreamed-chip">{formatDay(dreamDate)}</p> : null}
       {!shared ? <ReadingActions audience={featureAudience} dreamId={dreamId} /> : null}
       <div className="meta">
-        Interpreted on {formatDate(createdAt)} &nbsp;|&nbsp; Scripture Anchor: {result.scriptureAnchor}
+        Mapped on {formatDate(createdAt)} &nbsp;|&nbsp; Scripture Anchor: {result.scriptureAnchor}
       </div>
       <div className="section-title">YOUR DREAM</div>
       <DreamText text={dreamText} words={result.highlightWords} />
@@ -276,7 +276,7 @@ export function DiscipleResultView({
         </p>
       ) : (
         <p className="footer-note">
-          Strong’s numbers from the Hebrew and Greek originals. Interpretations are spiritual and symbolic, not exhaustive.
+          Strong’s numbers from the Hebrew and Greek originals. Mappings are spiritual and symbolic, not exhaustive.
         </p>
       )}
     </div>
@@ -310,9 +310,9 @@ export function StoredResultLoader({ kind }: { kind: 'free' | 'one-time' }) {
     const startHref = kind === 'free' ? '/free' : '/one-time'
     return (
       <div className="owner-container">
-        <p className="setup-note">No interpretation is ready to show. Please enter a dream first.</p>
+        <p className="setup-note">No mapping is ready to show. Please enter a dream first.</p>
         <p className="result-empty-actions">
-          <Link href={startHref} className="list-link">Start a new interpretation</Link>
+          <Link href={startHref} className="list-link">Start a new mapping</Link>
           <Link href="/page2" className="list-link">View plans</Link>
         </p>
       </div>

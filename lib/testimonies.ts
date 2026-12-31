@@ -97,7 +97,7 @@ export function toPublicTestimony(record: TestimonyRecord): PublicTestimony {
 export function storyShareMailto(shareUrl: string): string {
   const subject = 'A dream I wanted to share with you'
   const body = [
-    'I wanted to share a dream interpretation with you.',
+    'I wanted to share a dream mapping with you.',
     '',
     'You can read it here:',
     shareUrl,

@@ -18,7 +18,7 @@ export async function mockInterpretFree(dream: string): Promise<FreeResult> {
   await maybeDelayAndFail()
   return {
     tier: 'free',
-    title: 'Mock Free Interpretation',
+    title: 'Mock Free Mapping',
     symbols: [
       { name: 'Water', meaning: 'Cleansing' },
       { name: 'Light', meaning: dream.slice(0, 24) || 'Possible guidance' },
@@ -30,7 +30,7 @@ export async function mockInterpretSeeker(): Promise<SeekerResult> {
   await maybeDelayAndFail()
   return {
     tier: 'seeker',
-    title: 'Mock Seeker Interpretation',
+    title: 'Mock Seeker Mapping',
     overview: 'A mocked Seeker overview for local limit tests.',
     highlightWords: ['water'],
     symbols: [
@@ -73,9 +73,9 @@ export async function mockInterpretDisciple(tier: 'disciple' | 'one-time'): Prom
   await maybeDelayAndFail()
   return {
     tier,
-    title: 'Mock Disciple Interpretation',
+    title: 'Mock Disciple Mapping',
     scriptureAnchor: 'Proverbs 25:2',
-    interpretation: 'A mocked Disciple interpretation for local limit tests.',
+    interpretation: 'A mocked Disciple mapping for local limit tests.',
     highlightWords: ['water'],
     symbols: [
       {

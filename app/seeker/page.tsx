@@ -25,7 +25,7 @@ export default async function SeekerPage({
         <p className="reading-back-links">
           <Link href="/dashboard" className="list-link">Dashboard</Link>
           {' · '}
-          <Link href="/readings" className="list-link">Dream Interpretations</Link>
+          <Link href="/readings" className="list-link">Dream Mapping</Link>
         </p>
         <p className="legal-agree">
           Paid access is subject to the{' '}
@@ -34,13 +34,13 @@ export default async function SeekerPage({
         </p>
         <div className="input-disclaimer">
           <strong>Please note</strong>
-          Stay in prayer as you review what is shared here. Dream Realm supplies biblical references and AI-supported interpretations so you can study your dreams in the light of Scripture. It does not give personal advice. Weigh every result against God’s Word and seek the Holy Spirit, your pastor, and trusted advisors before any decision.
+          Stay in prayer as you review what is shared here. Dream Realm supplies biblical references and AI-supported mappings so you can study your dreams in the light of Scripture. It does not give personal advice. Weigh every result against God’s Word and seek the Holy Spirit, your pastor, and trusted advisors before any decision.
         </div>
         <DreamForm
           tier="seeker"
           formClass="seeker-form"
           checkboxLabel="I understand this is for study and reflection only, not advice, and I will test everything against Scripture."
-          buttonLabel="Interpret as Seeker"
+          buttonLabel="Map as Seeker"
         />
       </div>
       <OwnerFooter />

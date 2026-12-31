@@ -26,7 +26,7 @@ export default async function Home() {
         </h1>
 
         <p className="mt-2 max-w-[22rem] font-serif text-[clamp(0.95rem,3.2vw,1.2rem)] italic leading-relaxed text-muted-foreground sm:mt-3 sm:max-w-xl">
-          An AI-Powered Biblical Dream Interpretation Platform.
+          An AI-Powered Biblical Dream Mapping Platform.
         </p>
 
         <Link
@@ -54,7 +54,7 @@ export default async function Home() {
           </article>
           <article>
             <h3>Humble by design</h3>
-            <p>Every interpretation is offered as a possibility, pointing you back to prayer and biblical counsel.</p>
+            <p>Every mapping is offered as a possibility, pointing you back to prayer and biblical counsel.</p>
           </article>
         </div>
         <Link href="/about" className="why-story">Read our story →</Link>

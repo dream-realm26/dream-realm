@@ -26,7 +26,7 @@ export default async function Page2({
       <div className="page2-verse">“Do not interpretations belong to God?” — Genesis 40:8</div>
       <section className="page2-hero">
         <div className="page2-hero-content">
-          <h1>Biblical Dream Interpretation</h1>
+          <h1>Biblical Dream Mapping</h1>
           <p className="page2-subtitle">Hebrew & Greek word-based insights grounded in Scripture</p>
         </div>
       </section>
