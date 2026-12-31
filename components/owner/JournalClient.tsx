@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { localToday } from '@/lib/dates'
 import { formatDay } from '@/lib/format'
@@ -212,6 +213,13 @@ export function JournalClient({
             <article className="entry" key={entry.id}>
               <div className="entry-date">{formatDay(entry.entryDate)}</div>
               <div className="entry-title">{entry.title}</div>
+              {entry.dreamId ? (
+                <p className="entry-mood">
+                  <Link href={`/interpretations/${entry.dreamId}`} className="list-link">
+                    Open this mapping
+                  </Link>
+                </p>
+              ) : null}
               {entry.mood ? <p className="entry-mood">{entry.mood}</p> : null}
               <p className="entry-preview">{openId === entry.id ? entry.body : entry.body.slice(0, 180)}</p>
               <div className="entry-actions">

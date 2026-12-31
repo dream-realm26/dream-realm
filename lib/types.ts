@@ -116,6 +116,7 @@ export type JournalRecord = {
   body: string
   mood: string
   entryDate: string
+  dreamId: string | null
   createdAt: string
   updatedAt: string
 }

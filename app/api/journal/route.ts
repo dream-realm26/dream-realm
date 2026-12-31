@@ -1,7 +1,18 @@
 import { createId } from '@/lib/ids'
-import { parseJournalInput } from '@/lib/journal'
+import { JOURNAL_BODY_MAX, journalTitleFromDream, parseJournalInput } from '@/lib/journal'
 import { getCurrentUser } from '@/lib/session'
-import { deleteJournal, getJournal, listJournal, saveJournal, updateJournal } from '@/lib/store'
+import {
+  deleteJournal,
+  getDream,
+  getJournal,
+  getJournalByDreamId,
+  listJournal,
+  saveJournal,
+  updateDreamUnfoldNote,
+  updateJournal,
+} from '@/lib/store'
+
+const UNFOLD_MAX = 4000
 
 function memberError(user: { plan: string; effectivePlan?: string } | null) {
   if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
@@ -34,6 +45,12 @@ export async function POST(req: Request) {
 
   const parsedBody = await readBody(req)
   if (!parsedBody.ok) return parsedBody.response
+
+  const fromDreamId = typeof parsedBody.body.fromDreamId === 'string' ? parsedBody.body.fromDreamId.trim() : ''
+  if (fromDreamId) {
+    return saveNoteFromDream(user!.id, fromDreamId, parsedBody.body.note)
+  }
+
   const parsed = parseJournalInput(parsedBody.body)
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 })
 
@@ -45,10 +62,52 @@ export async function POST(req: Request) {
     body: parsed.value.body,
     mood: parsed.value.mood,
     entryDate: parsed.value.entryDate,
+    dreamId: null,
     createdAt: now,
     updatedAt: now,
   })
   return Response.json({ entry })
+}
+
+async function saveNoteFromDream(userId: string, dreamId: string, rawNote: unknown) {
+  const dream = await getDream(userId, dreamId)
+  if (!dream) return Response.json({ error: 'That mapping could not be found.' }, { status: 404 })
+
+  const noteSource = typeof rawNote === 'string' ? rawNote : dream.unfoldNote
+  const note = noteSource.trim()
+  if (!note) return Response.json({ error: 'Please write a private note first.' }, { status: 400 })
+  if (note.length > UNFOLD_MAX || note.length > JOURNAL_BODY_MAX) {
+    return Response.json({ error: `Please keep the follow-up under ${UNFOLD_MAX} characters.` }, { status: 400 })
+  }
+
+  const savedDream = await updateDreamUnfoldNote(userId, dreamId, note)
+  if (!savedDream) return Response.json({ error: 'That mapping could not be found.' }, { status: 404 })
+
+  const title = journalTitleFromDream(dream.title, dream.dreamDate)
+  const existing = await getJournalByDreamId(userId, dreamId)
+  if (existing) {
+    const entry = await updateJournal(userId, existing.id, {
+      title,
+      body: note,
+      entryDate: dream.dreamDate,
+    })
+    if (!entry) return Response.json({ error: 'That journal entry could not be found.' }, { status: 404 })
+    return Response.json({ entry, dream: savedDream })
+  }
+
+  const now = new Date().toISOString()
+  const entry = await saveJournal({
+    id: createId('jnl_'),
+    userId,
+    title,
+    body: note,
+    mood: '',
+    entryDate: dream.dreamDate,
+    dreamId,
+    createdAt: now,
+    updatedAt: now,
+  })
+  return Response.json({ entry, dream: savedDream })
 }
 
 export async function PATCH(req: Request) {

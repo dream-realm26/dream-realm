@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { canUseFeature, featureUpsell, type FeatureAudience } from '@/lib/features'
 import type { SimilarDream } from '@/lib/types'
@@ -55,6 +56,8 @@ export function UnfoldNote({
   const allowed = canUseFeature(audience, 'unfoldNote')
   const [note, setNote] = useState(initialNote)
   const [message, setMessage] = useState('')
+  const [journalMessage, setJournalMessage] = useState('')
+  const [journalSaved, setJournalSaved] = useState(false)
   const [busy, setBusy] = useState(false)
 
   if (!allowed) {
@@ -69,6 +72,8 @@ export function UnfoldNote({
   async function save() {
     setBusy(true)
     setMessage('')
+    setJournalMessage('')
+    setJournalSaved(false)
     try {
       const res = await fetch('/api/dreams', {
         method: 'PATCH',
@@ -91,6 +96,34 @@ export function UnfoldNote({
     }
   }
 
+  async function saveToJournal() {
+    setBusy(true)
+    setMessage('')
+    setJournalMessage('')
+    setJournalSaved(false)
+    try {
+      const res = await fetch('/api/journal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fromDreamId: dreamId, note }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        const saved = typeof data.dream?.unfoldNote === 'string' ? data.dream.unfoldNote : note.trim()
+        setNote(saved)
+        onSaved?.(saved)
+        setJournalSaved(true)
+        setJournalMessage('Saved to your Journal.')
+      } else {
+        setJournalMessage(data.error || 'Could not save this note to your Journal.')
+      }
+    } catch {
+      setJournalMessage('Could not save this note to your Journal.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <section className="reading-extra no-print">
       <div className="section-title">WHAT CAME OF THIS DREAM?</div>
@@ -106,6 +139,26 @@ export function UnfoldNote({
         Save
       </button>
       {message ? <p className="form-error">{message}</p> : null}
+      <button
+        type="button"
+        className="unfold-journal"
+        onClick={() => void saveToJournal()}
+        disabled={busy}
+      >
+        Save to my Journal
+      </button>
+      {journalMessage ? (
+        journalSaved ? (
+          <p className="calm-notice" role="status">
+            {journalMessage}{' '}
+            <Link href="/journal" className="list-link">
+              Open my Journal
+            </Link>
+          </p>
+        ) : (
+          <p className="form-error">{journalMessage}</p>
+        )
+      ) : null}
     </section>
   )
 }

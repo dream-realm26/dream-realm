@@ -388,7 +388,18 @@
   font-family: inherit;
   font-size: 1rem;
 }
-.unfold-journal { display: block; margin-top: 0.8rem; color: var(--gold); font-size: 0.85rem; }
+.unfold-journal {
+  display: block;
+  margin: 0.8rem auto 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+.unfold-journal:disabled { color: #777; cursor: not-allowed; }
 .pattern-bars { margin-bottom: 1.5rem; }
 .pattern-row { margin-bottom: 0.9rem; }
 .pattern-label { display: flex; justify-content: space-between; color: var(--gold); margin-bottom: 0.3rem; }

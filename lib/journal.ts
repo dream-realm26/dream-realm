@@ -1,8 +1,16 @@
 import { parseStoredDay } from './dates'
+import { formatDay } from './format'
 
 export const JOURNAL_TITLE_MAX = 120
 export const JOURNAL_BODY_MAX = 10000
 export const JOURNAL_MOOD_MAX = 40
+
+export function journalTitleFromDream(title: string, dreamDate: string): string {
+  const base = title.trim() || 'Dream mapping'
+  const labeled = `${base} (${formatDay(dreamDate)})`
+  if (labeled.length <= JOURNAL_TITLE_MAX) return labeled
+  return base.slice(0, JOURNAL_TITLE_MAX)
+}
 
 export type JournalInput = {
   title: string
