@@ -327,6 +327,59 @@ function pickPrimaryLexicon(rows: LexiconRow[]): LexiconRow | null {
   return [...rows].sort((a, b) => a.id.localeCompare(b.id))[0] ?? null
 }
 
+function lexiconEnglishHaystack(row: LexiconRow): string {
+  return `${row.gloss} ${row.definition}`.toLowerCase()
+}
+
+function rankEnglishLexiconMatch(row: LexiconRow, needle: string): number {
+  const gloss = row.gloss.toLowerCase()
+  if (gloss === needle) return 0
+  if (gloss.split(/[,;/]/).map((part) => part.trim()).includes(needle)) return 1
+  if (gloss.includes(needle)) return 2
+  if (row.definition.toLowerCase().includes(needle)) return 3
+  return 4
+}
+
+export async function localLexiconSearchByEnglish(
+  query: string,
+  lang?: 'he' | 'gr',
+  limit = 8,
+): Promise<LexiconRow[]> {
+  const needle = query.trim().toLowerCase()
+  if (!needle) return []
+
+  const rankAndSlice = (rows: LexiconRow[]) =>
+    rows
+      .filter((row) => (!lang || row.lang === lang) && lexiconEnglishHaystack(row).includes(needle))
+      .sort((a, b) => {
+        const rank = rankEnglishLexiconMatch(a, needle) - rankEnglishLexiconMatch(b, needle)
+        return rank !== 0 ? rank : a.id.localeCompare(b.id)
+      })
+      .slice(0, limit)
+
+  if (!hasDatabase()) return rankAndSlice(memory().lexicon)
+  await ensureBibleSchema()
+  const db = await getSql()
+  if (!db) return rankAndSlice(memory().lexicon)
+
+  const like = `%${needle}%`
+  const rows = lang
+    ? await db`
+        SELECT id, strongs, lang, lemma, transliteration, gloss, definition
+        FROM bible_lexicon
+        WHERE lang = ${lang}
+          AND (lower(gloss) LIKE ${like} OR lower(definition) LIKE ${like})
+        LIMIT 24
+      `
+    : await db`
+        SELECT id, strongs, lang, lemma, transliteration, gloss, definition
+        FROM bible_lexicon
+        WHERE lower(gloss) LIKE ${like} OR lower(definition) LIKE ${like}
+        LIMIT 24
+      `
+  return rankAndSlice(rows.map((row) => mapLexiconRow(row as Record<string, unknown>)))
+}
+
 export async function localCrossReferences(fromOsis: string, limit: number): Promise<CrossRefRow[]> {
   if (!hasDatabase()) {
     return memory()

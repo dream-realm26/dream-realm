@@ -56,6 +56,30 @@ function SourceLink({ href, label }: { href?: string; label: string }) {
   )
 }
 
+function OriginalLanguageLines({
+  symbol,
+}: {
+  symbol: {
+    language: 'Hebrew' | 'Greek'
+    originalWord: string
+    transliteration: string
+    strongs: string
+    sourceUrl?: string
+  }
+}) {
+  // Hide the original-language line when Bible Graphe could not verify a matching word.
+  if (!symbol.strongs.trim() || !symbol.originalWord.trim()) return null
+  return (
+    <>
+      <div className="lang">
+        {symbol.language}: {symbol.originalWord} ({symbol.transliteration})
+      </div>
+      <div className="strong">Strong’s: {symbol.strongs}</div>
+      <SourceLink href={symbol.sourceUrl} label="Bible Graphe word study" />
+    </>
+  )
+}
+
 function DreamText({ text, words }: { text: string; words: string[] }) {
   return (
     <p className="dream-text">
@@ -69,6 +93,19 @@ function DreamText({ text, words }: { text: string; words: string[] }) {
         ),
       )}
     </p>
+  )
+}
+
+const POSSIBLE_MEANINGS_DISCLAIMER =
+  'These are only possible suggestions for prayerful reflection. They are not advice, counseling, or a final word on your dream. Please seek the Lord in prayer and biblical, spiritual counsel.'
+
+function PossibleMeaningsBox({ text }: { text: string }) {
+  return (
+    <section className="possible-meanings-box">
+      <div className="section-title">Possible Meanings: Suggestions Only</div>
+      <p className="possible-meanings-callout">{POSSIBLE_MEANINGS_DISCLAIMER}</p>
+      <p className="interpretation">{text}</p>
+    </section>
   )
 }
 
@@ -96,18 +133,12 @@ export function SeekerResultView({
       </div>
       <div className="section-title">YOUR DREAM</div>
       <DreamText text={dream.dreamText} words={result.highlightWords} />
-      <div className="section-title">POSSIBLE MEANINGS</div>
-      <p className="interpretation">{result.overview}</p>
       <div className="section-title">SYMBOLS</div>
       <div className="notes-grid">
         {result.symbols.map((symbol) => (
           <div className="note-card" key={symbol.name}>
             <h4>{symbol.name.toUpperCase()}</h4>
-            <div className="lang">
-              {symbol.language}: {symbol.originalWord} ({symbol.transliteration})
-            </div>
-            <div className="strong">Strong’s: {symbol.strongs}</div>
-            <SourceLink href={symbol.sourceUrl} label="Bible Graphe word study" />
+            <OriginalLanguageLines symbol={symbol} />
             <div className="meaning">{symbol.meaning}</div>
             <div className="possibilities">Possibilities: {symbol.possibilities}</div>
           </div>
@@ -132,6 +163,7 @@ export function SeekerResultView({
         Seeker view shows Strong’s numbers and short possibilities. For full Hebrew & Greek studies, multiple Scripture references, and reflection points, see the Disciple Account.
       </div>
       <p className="footer-note">Strong’s numbers from the Hebrew and Greek originals. For study and reflection only.</p>
+      <PossibleMeaningsBox text={result.overview} />
     </div>
   )
 }
@@ -218,18 +250,12 @@ export function DiscipleResultView({
       </div>
       <div className="section-title">YOUR DREAM</div>
       <DreamText text={dreamText} words={result.highlightWords} />
-      <div className="section-title">POSSIBLE MEANINGS</div>
-      <p className="interpretation">{result.interpretation}</p>
       <div className="section-title">SYMBOLS</div>
       <div className="notes-grid">
         {result.symbols.map((symbol) => (
           <div className="note-card" key={symbol.name}>
             <h4>{symbol.name.toUpperCase()}</h4>
-            <div className="lang">
-              {symbol.language}: {symbol.originalWord} ({symbol.transliteration})
-            </div>
-            <div className="strong">Strong’s: {symbol.strongs}</div>
-            <SourceLink href={symbol.sourceUrl} label="Bible Graphe word study" />
+            <OriginalLanguageLines symbol={symbol} />
             <div className="meaning">{symbol.meaning}</div>
             <ul className="scripture-list">
               {symbol.scriptures.map((item) => (
@@ -307,6 +333,7 @@ export function DiscipleResultView({
           Strong’s numbers from the Hebrew and Greek originals. Mappings are spiritual and symbolic, not exhaustive.
         </p>
       )}
+      <PossibleMeaningsBox text={result.interpretation} />
     </div>
   )
 }

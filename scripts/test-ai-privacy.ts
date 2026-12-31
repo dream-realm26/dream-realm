@@ -41,6 +41,8 @@ const lookupPayloads = [
   sanitizeBibleGrapheArgs('get_cross_references', { reference: 'Psalm 23:2', kind: 'all', translation: 'kjv', limit: 5 }),
   sanitizeBibleGrapheArgs('lookup_word', { query: 'H4325', lang: 'he' }),
   sanitizeBibleGrapheArgs('search_scripture', { query: 'still waters', lang: 'en', translation: 'kjv', tier: 'exact', limit: 5 }),
+  sanitizeBibleGrapheArgs('search_scripture', { query: 'wheat', lang: 'en', translation: 'kjv', tier: 'all', limit: 8 }),
+  sanitizeBibleGrapheArgs('lookup_word', { query: 'H2406', lang: 'he' }),
 ]
 for (const payload of lookupPayloads) {
   if (bibleLookupPayloadContainsDream(payload, dream)) {
