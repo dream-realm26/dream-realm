@@ -95,7 +95,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Can I download or print my mappings?',
         answer:
-          'Disciple mappings and the one-time report include a Download PDF button, which opens the browser print dialog with a print layout. Seeker mappings show that printing is available on Disciple. Free mappings can be copied from the result page.',
+          'Disciple mappings include a Download PDF button, which opens the browser print dialog with a print layout. The one-time report includes a Download PDF button that saves a PDF file, and an Email my mapping option. Seeker mappings show that printing is available on Disciple. Free mappings can be copied from the result page.',
       },
       {
         question: 'Why did my mapping fail, and what do I do?',
@@ -115,7 +115,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Are free mappings saved?',
         answer:
-          'No. A free mapping is not stored in the database. The result is held in the browser’s session storage so the result page can show it, and it is gone when that browser session ends.',
+          'No. A free mapping is not stored in the database. The result is held in the browser’s session storage so the result page can show it, and it is gone when that browser session ends. A one-time $20 mapping is also not saved on the site. The only ways to keep that mapping are to email it or download the PDF file.',
       },
       {
         question: 'Is my dream used to train AI?',

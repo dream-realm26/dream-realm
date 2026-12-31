@@ -229,11 +229,11 @@ export function ReadingActions({
       ) : audience !== 'one-time' && audience !== 'free' ? (
         <span className="feature-upsell">Share privately · {featureUpsell('sharePrivately')}</span>
       ) : null}
-      {canPdf ? (
+      {canPdf && audience !== 'one-time' ? (
         <button type="button" className="outline-btn" onClick={() => window.print()}>
           Download PDF
         </button>
-      ) : audience !== 'free' ? (
+      ) : audience !== 'free' && audience !== 'one-time' ? (
         <span className="feature-upsell">Download PDF · {featureUpsell('downloadPdf')}</span>
       ) : null}
       {message ? <p className="form-error">{message}</p> : null}

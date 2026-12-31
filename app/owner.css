@@ -475,6 +475,100 @@
   margin: 1rem 0;
   color: var(--gold);
 }
+.dream-form-busy {
+  opacity: 0.42;
+  pointer-events: none;
+}
+.mapping-progress {
+  max-width: 28rem;
+  margin: 0 auto 1.4rem;
+  padding: 1.4rem 1.2rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+.mapping-progress-orb {
+  width: 3.1rem;
+  height: 3.1rem;
+  margin: 0 auto 0.9rem;
+  border-radius: 50%;
+  border: 2px solid rgba(201, 184, 150, 0.28);
+  border-top-color: var(--gold);
+  animation: mapping-progress-spin 1.4s linear infinite;
+}
+.mapping-progress-kicker {
+  margin: 0 0 0.35rem;
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+.mapping-progress-line {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.15rem;
+}
+.mapping-progress-note {
+  margin: 0.55rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.92rem;
+}
+@keyframes mapping-progress-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapping-progress-orb { animation: none; border-top-color: var(--gold); }
+}
+.one-time-keep-notice,
+.one-time-keep {
+  max-width: 36rem;
+  margin: 0 auto 1.2rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  text-align: center;
+}
+.one-time-keep-notice strong,
+.one-time-keep h2 {
+  display: block;
+  margin: 0 0 0.4rem;
+  color: var(--gold);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.one-time-keep-notice p,
+.one-time-keep p {
+  margin: 0;
+  color: var(--foreground);
+}
+.one-time-email-form {
+  margin-top: 0.9rem;
+}
+.one-time-email-form label {
+  display: block;
+  color: var(--gold);
+  margin-bottom: 0.25rem;
+}
+.one-time-keep-hint {
+  margin: 0.35rem 0 0.6rem !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.9rem;
+}
+.one-time-email-form input {
+  width: 100%;
+  margin: 0.2rem 0 0.4rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 1rem;
+}
+.one-time-email-form input:focus { outline: none; border-color: var(--gold); }
+.one-time-pdf-btn { margin-top: 1rem; }
 
 .not-found {
   text-align: center;
@@ -1526,7 +1620,7 @@
     background: #fff !important;
     color: #222 !important;
   }
-  .sidebar, .owner-header, .owner-footer, .no-print, .reading-actions, .dream-image-box {
+  .sidebar, .owner-header, .owner-footer, .no-print, .reading-actions, .dream-image-box, .one-time-keep, .one-time-keep-notice, .mapping-progress {
     display: none !important;
   }
   .note-card, .prayer-box, .dreamed-chip, .possible-meanings-box, .possible-meanings-callout {

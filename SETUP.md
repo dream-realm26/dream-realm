@@ -35,7 +35,7 @@ That command needs `DATABASE_URL`. It does not need a Bible Graphe key. The tabl
 3. Use a long random string. You can make one with a password generator (at least 32 characters).
 4. Add `NEXTAUTH_URL` and set it to your live site address, for example `https://dream-realm-homepage-1.vercel.app`.
 
-Password reset emails need a Resend account. Create an API key, verify the domain `dream-realm.com` in Resend, then add `RESEND_API_KEY` in Vercel. `EMAIL_FROM` is optional and defaults to `Dream Realm <no-reply@dream-realm.com>`. Until the key is set, the Forgot password page says reset is not available yet.
+Password reset emails and one-time mapping emails need a Resend account. Create an API key, verify the domain `dream-realm.com` in Resend, then add `RESEND_API_KEY` in Vercel. `EMAIL_FROM` is optional and defaults to `Dream Realm <no-reply@dream-realm.com>`. Until the key is set, the Forgot password page says reset is not available yet, and the one-time result page says email isn’t set up yet.
 
 ## 4. Add Stripe payments
 
@@ -145,8 +145,8 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `DATABASE_URL` | Postgres connection URL for accounts and saved history |
 | `NEXTAUTH_SECRET` | Secret used to keep people signed in |
 | `NEXTAUTH_URL` | Public site address, including `https://` |
-| `RESEND_API_KEY` | Resend API key for password-reset email |
-| `EMAIL_FROM` | Optional. From address for password-reset email. Default `Dream Realm <no-reply@dream-realm.com>` |
+| `RESEND_API_KEY` | Resend API key for password-reset email and one-time mapping email |
+| `EMAIL_FROM` | Optional. From address for password-reset and one-time mapping email. Default `Dream Realm <no-reply@dream-realm.com>` |
 | `STRIPE_SECRET_KEY` | Stripe secret key |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
@@ -178,12 +178,12 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 - **Free**: no account. The mapping is not saved.
 - **Seeker ($16/month or $160/year)**: account, saved dreams, journal, Strong’s numbers. Yearly billing gives 2 months free.
 - **Disciple ($29/month or $290/year)**: everything in Seeker, plus full original-language notes, recurring journal patterns, and 10 Dream Images per month. Yearly billing gives 2 months free.
-- **One-time ($20)**: one Disciple-level report. It is not saved. The buyer should copy it.
+- **One-time ($20)**: one Disciple-level report. It is not saved. The buyer can email it or download the PDF.
 
 ## If something is missing
 
 - No `NEXTAUTH_SECRET`: sign-in pages say sign-in is not set up yet.
-- No `RESEND_API_KEY`: Forgot password says reset is not available yet.
+- No `RESEND_API_KEY`: Forgot password says reset is not available yet. The one-time result page says email isn’t set up yet.
 - No Stripe secret or price IDs: paid buttons say payments are not set up yet.
 - No `DATABASE_URL`: the site still opens, but accounts are only kept in temporary memory and will disappear.
 - AI Gateway not verified, or no Gateway key/OIDC: mapping pages say the mapping tool is not configured yet.

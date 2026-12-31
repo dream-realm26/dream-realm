@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { localToday } from '@/lib/dates'
 import { useLocalToday } from '@/lib/use-local-today'
+import { MappingProgress } from './MappingProgress'
 import { VoiceCaptureButton } from './VoiceCapture'
 
 type Tier = 'free' | 'seeker' | 'disciple' | 'one-time'
@@ -43,6 +44,7 @@ export function DreamForm({
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (loading) return
     const text = dream.trim()
     if (!text) {
       setError('Please describe your dream first.')
@@ -56,6 +58,7 @@ export function DreamForm({
     }
     setLoading(true)
     setError('')
+    let navigated = false
     try {
       const res = await fetch('/api/interpret', {
         method: 'POST',
@@ -68,6 +71,7 @@ export function DreamForm({
         return
       }
       if (data.redirect) {
+        navigated = true
         router.push(data.redirect)
         return
       }
@@ -84,17 +88,24 @@ export function DreamForm({
           createdAt: new Date().toISOString(),
         }),
       )
+      navigated = true
       router.push(tier === 'free' ? '/free/result' : '/one-time/result')
     } catch {
       setError(GENERIC_MAPPING_ERROR)
     } finally {
-      setLoading(false)
+      if (!navigated) setLoading(false)
     }
   }
 
   return (
     <>
-      <form id="dream-form" className={`dream-form ${formClass ?? ''}`} onSubmit={onSubmit} aria-busy={loading}>
+      {loading ? <MappingProgress /> : null}
+      <form
+        id="dream-form"
+        className={`dream-form ${formClass ?? ''}${loading ? ' dream-form-busy' : ''}`}
+        onSubmit={onSubmit}
+        aria-busy={loading}
+      >
         <div className="dream-date-field">
           <label htmlFor="dream-date">Date of dream</label>
           <p className="dream-date-hint" id="dream-date-hint">
@@ -108,6 +119,7 @@ export function DreamForm({
             max={today || undefined}
             min="1900-01-01"
             aria-describedby="dream-date-hint"
+            disabled={loading}
             onChange={(e) => {
               setDateTouched(true)
               setDreamDate(e.target.value || localToday())
@@ -128,6 +140,7 @@ export function DreamForm({
           required
           maxLength={4000}
           value={dream}
+          disabled={loading}
           onChange={(e) => setDream(e.target.value)}
         />
         <div className="form-disclaimer">
