@@ -7,7 +7,7 @@ export async function OwnerHeader({ logoHref = '/page2' }: { back?: boolean; log
   return (
     <header className="owner-header">
       <Link href={logoHref} className="owner-logo">
-        Dream Realm<span>BIBLICAL DREAM INTERPRETATION</span>
+        Dream Realm<span>BIBLICAL DREAM MAPPING</span>
       </Link>
       <nav>
         <Link href="/">Home</Link>

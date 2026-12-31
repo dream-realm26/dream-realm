@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <p>
         This Privacy Policy explains how <LegalPlaceholder>[COMPANY NAME]</LegalPlaceholder> (“we,”
         “us,” or “our”) collects, uses, stores, and shares information when you visit
-        www.dream-realm.com or use Dream Realm, an AI-powered biblical dream interpretation
+        www.dream-realm.com or use Dream Realm, an AI-powered biblical dream mapping
         platform (the “Service”).
       </p>
       <p>
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
       <h2>1. Who this policy covers</h2>
       <p>
         This policy applies to visitors who browse the site, people who request a free or one-time
-        interpretation without an account, and people who create an account. The Service is operated from{' '}
+        mapping without an account, and people who create an account. The Service is operated from{' '}
         <LegalPlaceholder>[STATE]</LegalPlaceholder>, <LegalPlaceholder>[COUNTRY]</LegalPlaceholder>.
       </p>
 
@@ -49,21 +49,21 @@ export default function PrivacyPage() {
         or in Account settings.
       </p>
 
-      <h3>Dream text and interpretations</h3>
+      <h3>Dream text and mappings</h3>
       <p>
         When you submit a dream, we receive the text you type (up to 4,000 characters). We send that
-        text to our AI provider so an interpretation can be generated. What we keep afterward depends on the
-        type of interpretation:
+        text to our AI provider so a mapping can be generated. What we keep afterward depends on the
+        type of mapping:
       </p>
       <ul>
         <li>
-          <strong>Free interpretation:</strong> no account is required. The dream text and result are not
+          <strong>Free mapping:</strong> no account is required. The dream text and result are not
           saved to our database. The result is held in your browser’s session storage so the result
           page can display it, and it is gone when that browser session ends.
         </li>
         <li>
-          <strong>Seeker or Disciple interpretation:</strong> we save the dream text, the generated title,
-          the interpretation, the plan tier, and the date to your account.
+          <strong>Seeker or Disciple mapping:</strong> we save the dream text, the generated title,
+          the mapping, the plan tier, and the date to your account.
         </li>
         <li>
           <strong>One-time $20 Disciple report:</strong> the report is not saved to an account. The
@@ -74,17 +74,17 @@ export default function PrivacyPage() {
 
       <h3>Private share links and public testimonies</h3>
       <p>
-        Disciple members can create a private share link for one saved interpretation. Anyone who has that
-        link can view the interpretation, and the follow-up note when one is present, until the link is
+        Disciple members can create a private share link for one saved mapping. Anyone who has that
+        link can view the mapping, and the follow-up note when one is present, until the link is
         revoked. The shared page is marked noindex.
       </p>
       <p>
-        Seeker and Disciple members may offer a testimony after saving how a dream unfolded. With
+        Seeker and Disciple members may offer a testimony after saving what came of this dream. With
         consent, Dream Realm may show an approved testimony publicly and use it in emails or
-        newsletters. A public testimony includes the dream text, a short excerpt of the interpretation, what
+        newsletters. A public testimony includes the dream text, a short excerpt of the mapping, what
         the member wrote about what happened, the dates, and the display name the member chose: a
         first name, initials, or Anonymous. Public testimonies do not show email addresses. A member
-        can withdraw a testimony from the interpretation page, which removes it from public view.
+        can withdraw a testimony from the mapping page, which removes it from public view.
       </p>
 
       <h3>Dream journal</h3>
@@ -127,8 +127,8 @@ export default function PrivacyPage() {
       <p>We use the information above to:</p>
       <ul>
         <li>Create and secure your account, keep you signed in, and send a password-reset email when you ask for one</li>
-        <li>Generate AI interpretations and Dream Images from the dream text you submit</li>
-        <li>Save Seeker and Disciple interpretations, journal entries, and Dream Images to your account</li>
+        <li>Generate AI mappings and Dream Images from the dream text you submit</li>
+        <li>Save Seeker and Disciple mappings, journal entries, and Dream Images to your account</li>
         <li>Show recurring symbols across saved dreams and journal notes for Disciple members</li>
         <li>Show approved testimonies publicly, and use them in emails or newsletters, when a member has given consent</li>
         <li>Process subscriptions and the one-time report, and manage billing through Stripe</li>
@@ -137,18 +137,18 @@ export default function PrivacyPage() {
         <li>Protect the Service against abuse, fraud, and technical failure</li>
       </ul>
       <p>
-        Dream text is sent to the AI provider solely to produce the interpretation or image you requested.
+        Dream text is sent to the AI provider solely to produce the mapping or image you requested.
         We do not sell personal information. We do not use dream text or journal entries for
         advertising.
       </p>
 
       <h2>4. AI processing of dream text</h2>
       <p>
-        Interpretations and Dream Images are generated by AI. Dream text is sent through the Vercel
+        Mappings and Dream Images are generated by AI. Dream text is sent through the Vercel
         AI Gateway. By default, the text model is OpenAI GPT-5 mini (`openai/gpt-5-mini`) and the
         image model is Black Forest Labs FLUX 3.1 Image (`bfl/flux-3.1-image`). The site operator can
         change those model names in configuration. Dreams go through Vercel AI Gateway to the AI
-        model only to produce the interpretation or image. Requests are restricted to providers with
+        model only to produce the mapping or image. Requests are restricted to providers with
         no-training agreements. Vercel AI Gateway does not retain prompt content after the request.
         It keeps request metadata such as the model, token usage, and cost. The upstream provider
         may keep data for up to 30 days for abuse monitoring.
@@ -228,7 +228,7 @@ export default function PrivacyPage() {
           is no longer shown on the public stories page.
         </li>
         <li>
-          Free interpretations are not stored in our database.
+          Free mappings are not stored in our database.
         </li>
         <li>
           One-time reports are not stored in our database. The Stripe session ID and used/unused
@@ -254,7 +254,7 @@ export default function PrivacyPage() {
       <h2>8. Access, export, and deletion</h2>
       <p>If you have a Seeker or Disciple account, you can:</p>
       <ul>
-        <li>View saved dreams, interpretations, and journal entries while signed in</li>
+        <li>View saved dreams, mappings, and journal entries while signed in</li>
         <li>Update your name and password on the Account page</li>
         <li>Download a copy of your email, name, plan, saved dreams, and journal entries using Export My Data</li>
         <li>Delete your account from the Account page</li>

@@ -60,12 +60,12 @@ export async function submitTestimony(
   const dream = await getDream(input.userId, input.dreamId)
   if (!dream) return { ok: false, error: 'That dream could not be found.', status: 404 }
   if (!dream.unfoldNote.trim()) {
-    return { ok: false, error: 'Please save how this dream unfolded first.', status: 400 }
+    return { ok: false, error: 'Please save what came of this dream first.', status: 400 }
   }
 
   const existing = await getOpenTestimonyForDream(input.userId, input.dreamId)
   if (existing) {
-    return { ok: false, error: 'This interpretation already has a testimony waiting or published.', status: 409 }
+    return { ok: false, error: 'This mapping already has a testimony waiting or published.', status: 409 }
   }
 
   const now = new Date().toISOString()

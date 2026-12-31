@@ -38,7 +38,7 @@ export async function POST(req: Request) {
 
   const dream = await getDream(user.id, dreamId)
   if (!dream || dream.tier !== 'disciple') {
-    return Response.json({ error: 'That Disciple interpretation could not be found.' }, { status: 404 })
+    return Response.json({ error: 'That Disciple mapping could not be found.' }, { status: 404 })
   }
 
   const limits = getAiLimits()

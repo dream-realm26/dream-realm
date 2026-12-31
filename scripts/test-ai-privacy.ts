@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { GATEWAY_PROVIDER_OPTIONS, IMAGE_PROVIDER_OPTIONS } from '../lib/ai.ts'
+import { GATEWAY_PROVIDER_OPTIONS, IMAGE_PROVIDER_OPTIONS, INTERPRET_GATEWAY_PROVIDER_OPTIONS } from '../lib/ai.ts'
 import { FAQ_GROUPS, faqJsonLd } from '../lib/faq.ts'
 
 if (GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
@@ -7,6 +7,12 @@ if (GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
 }
 if (IMAGE_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
   throw new Error('Dream image calls must disallow prompt training')
+}
+if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
+  throw new Error('Mapping calls must disallow prompt training')
+}
+if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.order[0] !== 'openai') {
+  throw new Error('Mapping calls must prefer OpenAI before Azure')
 }
 
 const source = readFileSync(new URL('../lib/ai.ts', import.meta.url), 'utf8')

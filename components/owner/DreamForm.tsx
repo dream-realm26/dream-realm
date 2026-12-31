@@ -53,7 +53,7 @@ export function DreamForm({
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error || 'The interpretation could not be completed just now. Please try again in a moment.')
+        setError(data.error || 'The mapping could not be completed just now. Please try again in a moment.')
         return
       }
       if (data.redirect) {
@@ -71,7 +71,7 @@ export function DreamForm({
       )
       router.push(tier === 'free' ? '/free/result' : '/one-time/result')
     } catch {
-      setError('The interpretation could not be completed just now. Please try again in a moment.')
+      setError('The mapping could not be completed just now. Please try again in a moment.')
     } finally {
       setLoading(false)
     }
@@ -92,6 +92,25 @@ export function DreamForm({
       </div>
 
       <form id="dream-form" className={`dream-form ${formClass ?? ''}`} onSubmit={onSubmit}>
+        <div className="dream-date-field">
+          <label htmlFor="dream-date">Date of dream</label>
+          <p className="dream-date-hint" id="dream-date-hint">
+            You can set this to an earlier date to back-date a dream.
+          </p>
+          <input
+            id="dream-date"
+            className="date-input"
+            type="date"
+            value={dreamDate}
+            max={today || undefined}
+            min="1900-01-01"
+            aria-describedby="dream-date-hint"
+            onChange={(e) => {
+              setDateTouched(true)
+              setDreamDate(e.target.value || localToday())
+            }}
+          />
+        </div>
         <div className="dream-form-label-row">
           <label htmlFor="dream">Your Dream</label>
           <VoiceCaptureButton
@@ -108,21 +127,12 @@ export function DreamForm({
           value={dream}
           onChange={(e) => setDream(e.target.value)}
         />
-        <label htmlFor="dream-date">Date of dream</label>
-        <input
-          id="dream-date"
-          className="date-input"
-          type="date"
-          value={dreamDate}
-          max={today || undefined}
-          min="1900-01-01"
-          onChange={(e) => {
-            setDateTouched(true)
-            setDreamDate(e.target.value || localToday())
-          }}
-        />
+        <div className="form-disclaimer">
+          <strong>Disclaimer</strong>
+          This mapping is for reflection only. It is not advice, counseling, or prophecy. Seek prayer and biblical or spiritual counsel. Dream Realm is for adults 18 and older.
+        </div>
         <button type="submit" id="submit-btn" className="gold-btn" disabled={!acked || loading}>
-          {loading ? 'Interpreting...' : buttonLabel}
+          {loading ? 'Mapping...' : buttonLabel}
         </button>
       </form>
       {error ? <p className="form-error">{error}</p> : null}

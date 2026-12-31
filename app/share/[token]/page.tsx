@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
-  title: 'Shared interpretation — Dream Realm',
+  title: 'Shared mapping — Dream Realm',
 }
 
 export default async function SharedReadingPage({ params }: { params: { token: string } }) {
@@ -21,7 +21,7 @@ export default async function SharedReadingPage({ params }: { params: { token: s
       <div className="owner-container wide print-reading">
         {!dream ? (
           <>
-            <h1 className="page-title">This shared interpretation is not available</h1>
+            <h1 className="page-title">This shared mapping is not available</h1>
             <p className="lead">The link may have been revoked, or it may be incomplete.</p>
           </>
         ) : dream.tier === 'seeker' ? (

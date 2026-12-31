@@ -55,7 +55,7 @@ export function UnfoldNote({
   if (!allowed) {
     return (
       <section className="reading-extra no-print">
-        <div className="section-title">HOW DID THIS UNFOLD?</div>
+        <div className="section-title">WHAT CAME OF THIS DREAM?</div>
         <FeatureLock feature="unfoldNote" />
       </section>
     )
@@ -88,14 +88,14 @@ export function UnfoldNote({
 
   return (
     <section className="reading-extra no-print">
-      <div className="section-title">HOW DID THIS UNFOLD?</div>
+      <div className="section-title">WHAT CAME OF THIS DREAM?</div>
       <textarea
         className="unfold-textarea"
         value={note}
         maxLength={4000}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="A private note about how this dream unfolded..."
-        aria-label="How did this unfold"
+        placeholder="A private note about what came of this dream..."
+        aria-label="What came of this dream"
       />
       <button type="button" className="gold-btn" onClick={() => void save()} disabled={busy}>
         Save

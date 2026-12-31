@@ -1,6 +1,6 @@
 import { getCurrentUser } from '@/lib/session'
 import { Providers } from './Providers'
-import { MemberSidebar } from './SiteChrome'
+import { MemberSidebar } from './MemberSidebar'
 
 export async function MemberShell({
   active,

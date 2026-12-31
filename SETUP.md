@@ -76,7 +76,7 @@ Use the test keys and test price IDs first. When you are ready for real payments
 
 ## 5. Add the AI Gateway
 
-Dream readings and Disciple Dream Images use the Vercel AI Gateway. The default text model is `openai/gpt-5-mini`. The default image model is `bfl/flux-3.1-image`. The site does not read `OPENAI_API_KEY`. Adding an OpenAI key alone will not turn interpretations on. FLUX 3.1 Image needs purchased AI Gateway Credits.
+Dream mappings and Disciple Dream Images use the Vercel AI Gateway. The default text model is `openai/gpt-5-mini`. The default image model is `bfl/flux-3.1-image`. The site does not read `OPENAI_API_KEY`. Adding an OpenAI key alone will not turn mappings on. FLUX 3.1 Image needs purchased AI Gateway Credits.
 
 1. In the Vercel project, open **AI Gateway** (or the AI settings for the project).
 2. Enable the gateway and add a payment card if Vercel asks for customer verification.
@@ -104,12 +104,12 @@ The site already applies these defaults. Change a value in Vercel only if you wa
 | --- | --- | --- |
 | `LIMIT_DREAM_TEXT_MAX` | `4000` | Maximum dream length in characters |
 | `LIMIT_REQUEST_BODY_BYTES` | `20000` | Maximum AI request body size |
-| `LIMIT_INTERPRET_FREE_DAILY` | `3` | Free readings per IP address per UTC day |
-| `LIMIT_INTERPRET_SEEKER_MONTHLY` | `30` | Seeker readings per member per UTC month |
-| `LIMIT_INTERPRET_DISCIPLE_MONTHLY` | `60` | Disciple readings per member per UTC month |
+| `LIMIT_INTERPRET_FREE_DAILY` | `3` | Free mappings per IP address per UTC day |
+| `LIMIT_INTERPRET_SEEKER_MONTHLY` | `30` | Seeker mappings per member per UTC month |
+| `LIMIT_INTERPRET_DISCIPLE_MONTHLY` | `60` | Disciple mappings per member per UTC month |
 | `LIMIT_INTERPRET_ONETIME` | `1` | Readings included with one $20 purchase |
 | `LIMIT_IMAGE_MONTHLY` | `10` | Dream Images per Disciple member per UTC month |
-| `RATE_LIMIT_INTERPRET_PER_MINUTE` | `5` | Interpretation requests per user or IP per minute |
+| `RATE_LIMIT_INTERPRET_PER_MINUTE` | `5` | Mapping requests per user or IP per minute |
 | `RATE_LIMIT_IMAGE_PER_MINUTE` | `3` | Dream Image requests per member per minute |
 
 ## 5c. Marketing opt-in export
@@ -152,10 +152,10 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `NEXT_PUBLIC_VOICE_PROVIDER` | Optional client copy of `VOICE_PROVIDER`. Default `browser` |
 | `LIMIT_DREAM_TEXT_MAX` | Optional. Default `4000` |
 | `LIMIT_REQUEST_BODY_BYTES` | Optional. Default `20000` |
-| `LIMIT_INTERPRET_FREE_DAILY` | Optional. Default `3` free readings per IP per UTC day |
-| `LIMIT_INTERPRET_SEEKER_MONTHLY` | Optional. Default `30` Seeker readings per member per UTC month |
-| `LIMIT_INTERPRET_DISCIPLE_MONTHLY` | Optional. Default `60` Disciple readings per member per UTC month |
-| `LIMIT_INTERPRET_ONETIME` | Optional. Default `1` reading per one-time purchase |
+| `LIMIT_INTERPRET_FREE_DAILY` | Optional. Default `3` free mappings per IP per UTC day |
+| `LIMIT_INTERPRET_SEEKER_MONTHLY` | Optional. Default `30` Seeker mappings per member per UTC month |
+| `LIMIT_INTERPRET_DISCIPLE_MONTHLY` | Optional. Default `60` Disciple mappings per member per UTC month |
+| `LIMIT_INTERPRET_ONETIME` | Optional. Default `1` mapping per one-time purchase |
 | `LIMIT_IMAGE_MONTHLY` | Optional. Default `10` Dream Images per Disciple per UTC month |
 | `RATE_LIMIT_INTERPRET_PER_MINUTE` | Optional. Default `5` |
 | `RATE_LIMIT_IMAGE_PER_MINUTE` | Optional. Default `3` |
@@ -165,7 +165,7 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 
 ## What each paid plan does
 
-- **Free**: no account. The reading is not saved.
+- **Free**: no account. The mapping is not saved.
 - **Seeker ($16/month or $160/year)**: account, saved dreams, journal, Strong’s numbers. Yearly billing gives 2 months free.
 - **Disciple ($29/month or $290/year)**: everything in Seeker, plus full original-language notes, recurring journal patterns, and 10 Dream Images per month. Yearly billing gives 2 months free.
 - **One-time ($20)**: one Disciple-level report. It is not saved. The buyer should copy it.
@@ -176,4 +176,4 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 - No `RESEND_API_KEY`: Forgot password says reset is not available yet.
 - No Stripe secret or price IDs: paid buttons say payments are not set up yet.
 - No `DATABASE_URL`: the site still opens, but accounts are only kept in temporary memory and will disappear.
-- AI Gateway not verified, or no Gateway key/OIDC: interpretation pages say the interpreter is not configured yet.
+- AI Gateway not verified, or no Gateway key/OIDC: mapping pages say the mapping tool is not configured yet.

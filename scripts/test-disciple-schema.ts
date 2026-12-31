@@ -125,6 +125,9 @@ for (const phrase of [
 if (!styleRules.includes('Every symbolic meaning must be hedged')) {
   throw new Error('Style rules must require hedged symbolic meanings')
 }
+if (!styleRules.includes('Call the dream result a mapping')) {
+  throw new Error('Style rules must tell the model to call the result a mapping')
+}
 if (!styleRules.includes('meta-instructions')) {
   throw new Error('Style rules must forbid meta-instructions')
 }

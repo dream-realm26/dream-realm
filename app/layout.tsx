@@ -11,8 +11,8 @@ const cormorant = Cormorant_Garamond({
 })
 
 const siteUrl = 'https://www.dream-realm.com'
-const siteTitle = 'Dream Realm — Biblical Dream Interpretation'
-const siteDescription = 'An AI-Powered Biblical Dream Interpretation Platform.'
+const siteTitle = 'Dream Realm — Biblical Dream Mapping'
+const siteDescription = 'An AI-Powered Biblical Dream Mapping Platform.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

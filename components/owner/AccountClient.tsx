@@ -38,7 +38,7 @@ export function AccountClient({
       ? 'Full access to all symbols, Hebrew & Greek notes, Strong’s numbers, reflection points, Journal research, and Dream Image (10/month).'
       : effectivePlan === 'seeker'
         ? 'Symbols, Strong’s numbers, saved history, and Journal research.'
-        : 'Redeem a tester code or choose a plan to open saved interpretations and the journal.'
+        : 'Redeem a tester code or choose a plan to open saved mappings and the journal.'
   const testerEndsLabel = testerEndsAt
     ? new Date(testerEndsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
     : ''

@@ -25,7 +25,7 @@ export default async function DisciplePage({
         <p className="reading-back-links">
           <Link href="/dashboard" className="list-link">Dashboard</Link>
           {' · '}
-          <Link href="/readings" className="list-link">Dream Interpretations</Link>
+          <Link href="/readings" className="list-link">Dream Mapping</Link>
         </p>
         <p className="legal-agree">
           Paid access is subject to the{' '}
@@ -34,7 +34,7 @@ export default async function DisciplePage({
         </p>
         <div className="input-disclaimer">
           <strong>A word before you continue</strong>
-          Keep praying over your dream as you study what is presented. Dream Realm supplies biblical references, original-language insights, and AI-assisted interpretations for your reflection. It does not give personal advice or tell you what to do. Test every result against Scripture and seek the Holy Spirit, your pastor, and trusted advisors as you weigh any next steps.
+          Keep praying over your dream as you study what is presented. Dream Realm supplies biblical references, original-language insights, and AI-assisted mappings for your reflection. It does not give personal advice or tell you what to do. Test every result against Scripture and seek the Holy Spirit, your pastor, and trusted advisors as you weigh any next steps.
         </div>
         <DreamForm
           tier="disciple"

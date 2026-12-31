@@ -148,7 +148,7 @@ export async function POST(req: Request) {
       }
 
       const rate = await reserveUsage(ipKey, 'rate_interpret', utcMinuteKey(), limits.rateInterpretPerMinute)
-      if (!rate.ok) return jsonError(rateLimitMessage('interpretation'), 429)
+      if (!rate.ok) return jsonError(rateLimitMessage('mapping'), 429)
 
       const lockKey = `onetime:${sessionId}`
       const locked = await acquireInflight(lockKey)
@@ -185,7 +185,7 @@ export async function POST(req: Request) {
       }
     }
 
-    return jsonError('Unknown interpretation type.', 400)
+    return jsonError('Unknown mapping type.', 400)
   } catch (error) {
     logAiError('interpret', error)
     return jsonError(publicAiError(error), 503)
@@ -205,7 +205,7 @@ async function handleMeteredInterpret(input: {
   run: () => Promise<CachedInterpret>
 }): Promise<Response> {
   const rate = await reserveUsage(input.subjectKey, `rate_${input.rateKind}`, utcMinuteKey(), input.rateLimit)
-  if (!rate.ok) return jsonError(rateLimitMessage('interpretation'), 429)
+  if (!rate.ok) return jsonError(rateLimitMessage('mapping'), 429)
 
   const idemKey = idempotencyKey([input.subjectKey, input.usageKind, input.dream, input.dreamDate])
   const cached = await readIdempotentResponse<CachedInterpret>(idemKey)
