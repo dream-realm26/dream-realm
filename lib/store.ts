@@ -165,6 +165,12 @@ async function ensureSchema() {
       await db`ALTER TABLE journal_entries ADD COLUMN IF NOT EXISTS mood TEXT NOT NULL DEFAULT ''`
       await db`ALTER TABLE journal_entries ADD COLUMN IF NOT EXISTS entry_date DATE`
       await db`ALTER TABLE journal_entries ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ`
+      await db`ALTER TABLE journal_entries ADD COLUMN IF NOT EXISTS dream_id TEXT`
+      await db`
+        CREATE INDEX IF NOT EXISTS journal_entries_user_dream_idx
+        ON journal_entries (user_id, dream_id)
+        WHERE dream_id IS NOT NULL
+      `
       await db`
         UPDATE journal_entries
         SET entry_date = (created_at AT TIME ZONE 'UTC')::date
@@ -496,9 +502,14 @@ function mapJournal(row: Record<string, unknown>): JournalRecord {
     body: String(row.body),
     mood: String(row.mood ?? ''),
     entryDate: asDay(row.entry_date, createdAt),
+    dreamId: row.dream_id ? String(row.dream_id) : null,
     createdAt,
     updatedAt: row.updated_at ? new Date(String(row.updated_at)).toISOString() : createdAt,
   }
+}
+
+function withJournalDefaults(entry: JournalRecord): JournalRecord {
+  return { ...entry, dreamId: entry.dreamId ?? null }
 }
 
 function sortDreamsByDate(dreams: DreamRecord[]): DreamRecord[] {
@@ -673,21 +684,22 @@ export async function updateDreamDate(userId: string, id: string, dreamDate: str
 }
 
 export async function saveJournal(entry: JournalRecord): Promise<JournalRecord> {
+  const stored = withJournalDefaults(entry)
   if (!hasDatabase()) {
-    memory().journal.unshift(entry)
-    return entry
+    memory().journal.unshift(stored)
+    return stored
   }
   await ensureSchema()
   await sql()`
-    INSERT INTO journal_entries (id, user_id, title, body, mood, entry_date, created_at, updated_at)
-    VALUES (${entry.id}, ${entry.userId}, ${entry.title}, ${entry.body}, ${entry.mood}, ${entry.entryDate}, ${entry.createdAt}, ${entry.updatedAt})
+    INSERT INTO journal_entries (id, user_id, title, body, mood, entry_date, dream_id, created_at, updated_at)
+    VALUES (${stored.id}, ${stored.userId}, ${stored.title}, ${stored.body}, ${stored.mood}, ${stored.entryDate}, ${stored.dreamId}, ${stored.createdAt}, ${stored.updatedAt})
   `
-  return entry
+  return stored
 }
 
 export async function listJournal(userId: string): Promise<JournalRecord[]> {
   if (!hasDatabase()) {
-    return sortJournalByDate(memory().journal.filter((j) => j.userId === userId))
+    return sortJournalByDate(memory().journal.filter((j) => j.userId === userId).map(withJournalDefaults))
   }
   await ensureSchema()
   const rows = await sql()`
@@ -700,10 +712,27 @@ export async function listJournal(userId: string): Promise<JournalRecord[]> {
 
 export async function getJournal(userId: string, id: string): Promise<JournalRecord | null> {
   if (!hasDatabase()) {
-    return memory().journal.find((entry) => entry.userId === userId && entry.id === id) ?? null
+    const found = memory().journal.find((entry) => entry.userId === userId && entry.id === id)
+    return found ? withJournalDefaults(found) : null
   }
   await ensureSchema()
   const rows = await sql()`SELECT * FROM journal_entries WHERE user_id = ${userId} AND id = ${id} LIMIT 1`
+  return rows[0] ? mapJournal(rows[0] as Record<string, unknown>) : null
+}
+
+export async function getJournalByDreamId(userId: string, dreamId: string): Promise<JournalRecord | null> {
+  if (!dreamId) return null
+  if (!hasDatabase()) {
+    const found = memory().journal.find((entry) => entry.userId === userId && entry.dreamId === dreamId)
+    return found ? withJournalDefaults(found) : null
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT * FROM journal_entries
+    WHERE user_id = ${userId} AND dream_id = ${dreamId}
+    ORDER BY updated_at DESC NULLS LAST, created_at DESC
+    LIMIT 1
+  `
   return rows[0] ? mapJournal(rows[0] as Record<string, unknown>) : null
 }
 

@@ -227,7 +227,7 @@ export function SeekerResultView({
       </div>
       {canUseFeature(audience, 'scriptureComparison') ? <SimilarDreamsBox items={result.similarDreams} /> : null}
       {canUseFeature(audience, 'prayer') ? <PrayerBox prayer={result.prayer} /> : null}
-      {shared ? <UnfoldedNoteView note={dream.unfoldNote} /> : <UnfoldNote dreamId={dream.id} initialNote={dream.unfoldNote ?? ''} audience={audience} onSaved={setUnfoldNote} />}
+      {shared ? <UnfoldedNoteView note={dream.unfoldNote} /> : null}
       {!shared ? (
         <UnfoldedStory
           dreamId={dream.id}
@@ -245,6 +245,9 @@ export function SeekerResultView({
       </div>
       <p className="footer-note">Strong’s numbers from the Hebrew and Greek originals. For study and reflection only.</p>
       <PossibleMeaningsBox result={result} />
+      {!shared ? (
+        <UnfoldNote dreamId={dream.id} initialNote={dream.unfoldNote ?? ''} audience={audience} onSaved={setUnfoldNote} />
+      ) : null}
     </div>
   )
 }
@@ -379,9 +382,6 @@ export function DiscipleResultView({
       {canUseFeature(featureAudience, 'prayer') ? <PrayerBox prayer={result.prayer} /> : null}
       {shared ? <UnfoldedNoteView note={unfoldNote} /> : null}
       {!shared && dreamId ? (
-        <UnfoldNote dreamId={dreamId} initialNote={unfoldNote} audience={featureAudience} onSaved={setSavedUnfoldNote} />
-      ) : null}
-      {!shared && dreamId ? (
         <UnfoldedStory
           dreamId={dreamId}
           unfoldNote={savedUnfoldNote}
@@ -415,6 +415,9 @@ export function DiscipleResultView({
         </p>
       )}
       <PossibleMeaningsBox result={result} />
+      {!shared && dreamId ? (
+        <UnfoldNote dreamId={dreamId} initialNote={unfoldNote} audience={featureAudience} onSaved={setSavedUnfoldNote} />
+      ) : null}
     </div>
   )
 }
