@@ -8,6 +8,7 @@ import {
   localGetCrossReferences,
   localLookupPassage,
   localLookupWord,
+  localSearchLexiconByEnglish,
   localSearchScripture,
 } from './bible-local'
 import { cacheKeyForLookup } from './bible-graphe'
@@ -25,6 +26,11 @@ import {
   parseReference,
 } from './bible-refs'
 import { readLookupCache, writeLookupCache } from './bible-store'
+import {
+  englishSearchTerms,
+  meaningRelatesToSymbol,
+  wordMatchesSymbol,
+} from './bible-word-match'
 import type { DiscipleResult, DiscipleSymbol, ScriptureRef, SeekerResult, SeekerSymbol, SimilarDream } from './types'
 
 export const SCRIPTURE_LOOKUP_UNAVAILABLE =
@@ -77,6 +83,7 @@ type LookupFns = {
   localWord: typeof localLookupWord
   localXrefs: typeof localGetCrossReferences
   localSearch: typeof localSearchScripture
+  localEnglishLexicon: typeof localSearchLexiconByEnglish
 }
 
 const defaultFns: LookupFns = {
@@ -88,6 +95,7 @@ const defaultFns: LookupFns = {
   localWord: localLookupWord,
   localXrefs: localGetCrossReferences,
   localSearch: localSearchScripture,
+  localEnglishLexicon: localSearchLexiconByEnglish,
 }
 
 let fns: LookupFns = { ...defaultFns }
@@ -112,9 +120,12 @@ async function cached<T>(tool: BibleGrapheTool, args: Record<string, unknown>, l
 }
 
 function parseWordResult(text: string, fallbackQuery: string, lang?: 'he' | 'gr'): WordLookup | null {
+  if (/no hebrew or greek lexicon entry found/i.test(text)) return null
   const heading = firstHeading(text)
   const match = heading.match(/^(.*?)\s+\((.*?)\)\s+[—-]\s+([HG]\d+)/)
-  const strongs = normalizeStrongs(match?.[3] || fallbackQuery) || normalizeStrongs(fallbackQuery)
+  // Do not invent a Strong's entry from the query when Bible Graphe did not return a lexicon heading.
+  if (!match) return null
+  const strongs = normalizeStrongs(match[3] || fallbackQuery)
   if (!strongs) return null
   const languageLine = text.match(/\*\*Language:\*\*\s*(.+)/i)?.[1] ?? ''
   const language: 'Hebrew' | 'Greek' =
@@ -291,27 +302,125 @@ function sortHebrewThenGreek<T extends { language: 'Hebrew' | 'Greek' }>(symbols
   })
 }
 
-async function verifiedWord(symbol: { language: 'Hebrew' | 'Greek'; strongs: string; originalWord: string; transliteration: string }): Promise<WordLookup> {
+type SymbolWordHint = {
+  name: string
+  language: 'Hebrew' | 'Greek'
+  strongs: string
+  originalWord: string
+  transliteration: string
+}
+
+async function tryLookupWord(query: string, lang?: 'he' | 'gr'): Promise<WordLookup | null> {
+  const trimmed = query.trim()
+  if (!trimmed) return null
+  try {
+    return await lookupWord(trimmed, lang)
+  } catch (error) {
+    if (error instanceof ScriptureLookupUnavailableError) return null
+    throw error
+  }
+}
+
+function extractStrongsFromText(text: string): string[] {
+  const found = new Set<string>()
+  const pattern = /\b([HG]\d{1,5})\b/gi
+  let match = pattern.exec(text)
+  while (match) {
+    const strongs = normalizeStrongs(match[1] ?? '')
+    if (strongs) found.add(strongs)
+    match = pattern.exec(text)
+  }
+  return Array.from(found)
+}
+
+async function lookupMatchingWord(
+  query: string,
+  lang: 'he' | 'gr',
+  symbol: SymbolWordHint,
+): Promise<WordLookup | null> {
+  const word = await tryLookupWord(query, lang)
+  if (!word) return null
+  return wordMatchesSymbol(word, symbol) ? word : null
+}
+
+async function findWordByEnglishName(symbol: SymbolWordHint, lang: 'he' | 'gr'): Promise<WordLookup | null> {
+  const candidates: string[] = []
+  const seen = new Set<string>()
+  const remember = (strongs: string | null | undefined) => {
+    const normalized = strongs ? normalizeStrongs(strongs) : null
+    if (!normalized || seen.has(normalized)) return
+    seen.add(normalized)
+    candidates.push(normalized)
+  }
+
+  for (const term of englishSearchTerms(symbol.name)) {
+    // lookup_word does not accept English, so search the local lexicon gloss/definition
+    // and Bible Graphe KJV scripture search for the English symbol name.
+    const localRows = await fns.localEnglishLexicon(term, lang, 8)
+    for (const row of localRows) remember(row.strongs)
+
+    try {
+      const passages = await searchScripture(term, 'en', 'all', 8)
+      for (const passage of passages) {
+        for (const strongs of extractStrongsFromText(passage.raw)) remember(strongs)
+      }
+    } catch (error) {
+      if (!(error instanceof ScriptureLookupUnavailableError)) throw error
+    }
+
+    for (const strongs of candidates) {
+      const word = await tryLookupWord(strongs, lang)
+      if (word && meaningRelatesToSymbol(symbol.name, word.gloss, word.definition)) {
+        return word
+      }
+    }
+  }
+
+  return null
+}
+
+async function verifiedWord(symbol: SymbolWordHint): Promise<WordLookup | null> {
   const lang = langCodeFromLanguage(symbol.language)
   const strongs = normalizeStrongs(symbol.strongs)
+
+  // Bible Graphe decides the Hebrew/Greek word. An AI Strong's number is only a hint:
+  // H2919 is dew, not wheat, so a mismatched lookup must not be shown on the card.
   if (strongs) {
-    try {
-      return await lookupWord(strongs, lang)
-    } catch (error) {
-      if (!(error instanceof ScriptureLookupUnavailableError)) throw error
-    }
+    const matched = await lookupMatchingWord(strongs, lang, symbol)
+    if (matched) return matched
   }
   if (symbol.originalWord.trim()) {
-    try {
-      return await lookupWord(symbol.originalWord.trim(), lang)
-    } catch (error) {
-      if (!(error instanceof ScriptureLookupUnavailableError)) throw error
-    }
+    const matched = await lookupMatchingWord(symbol.originalWord.trim(), lang, symbol)
+    if (matched) return matched
   }
   if (symbol.transliteration.trim()) {
-    return lookupWord(symbol.transliteration.trim(), lang)
+    const matched = await lookupMatchingWord(symbol.transliteration.trim(), lang, symbol)
+    if (matched) return matched
   }
-  throw new ScriptureLookupUnavailableError()
+
+  return findWordByEnglishName(symbol, lang)
+}
+
+function applyVerifiedWord<T extends SymbolWordHint & { sourceUrl?: string }>(symbol: T, word: WordLookup | null): T {
+  if (!word) {
+    // Nothing verifiably matched this English symbol, so the card must not show an
+    // unverified Hebrew/Greek word or Strong's number from the AI.
+    return {
+      ...symbol,
+      originalWord: '',
+      transliteration: '',
+      strongs: '',
+      sourceUrl: undefined,
+    }
+  }
+  return {
+    ...symbol,
+    language: word.language,
+    originalWord: word.lemma,
+    transliteration: word.transliteration || symbol.transliteration,
+    strongs: word.strongs,
+    sourceUrl: word.sourceUrl,
+  }
 }
 
 async function verifiedScripture(item: ScriptureRef): Promise<ScriptureRef> {
@@ -337,14 +446,7 @@ export async function verifySeekerMapping(result: SeekerResult): Promise<SeekerR
   const symbols: SeekerSymbol[] = []
   for (const symbol of result.symbols) {
     const word = await verifiedWord(symbol)
-    symbols.push({
-      ...symbol,
-      language: word.language,
-      originalWord: word.lemma,
-      transliteration: word.transliteration || symbol.transliteration,
-      strongs: word.strongs,
-      sourceUrl: word.sourceUrl,
-    })
+    symbols.push(applyVerifiedWord(symbol, word))
   }
 
   const similarDreams: SimilarDream[] = []
@@ -375,12 +477,7 @@ export async function verifyDiscipleMapping(result: DiscipleResult): Promise<Dis
       scriptures.push(await verifiedScripture(scripture))
     }
     symbols.push({
-      ...symbol,
-      language: word.language,
-      originalWord: word.lemma,
-      transliteration: word.transliteration || symbol.transliteration,
-      strongs: word.strongs,
-      sourceUrl: word.sourceUrl,
+      ...applyVerifiedWord(symbol, word),
       scriptures,
     })
   }

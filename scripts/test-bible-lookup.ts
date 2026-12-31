@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import {
   SCRIPTURE_LOOKUP_UNAVAILABLE,
   ScriptureLookupUnavailableError,
@@ -9,6 +10,7 @@ import {
   verifyDiscipleMapping,
   verifySeekerMapping,
 } from '../lib/bible-lookup.ts'
+import { meaningRelatesToSymbol, wordMatchesSymbol } from '../lib/bible-word-match.ts'
 import { resetRecordedBibleGrapheCalls, setBibleGrapheTransportForTests } from '../lib/bible-graphe.ts'
 import { bibleLookupPayloadContainsDream, sanitizeBibleGrapheArgs } from '../lib/bible-privacy.ts'
 import { isKjvHeading } from '../lib/bible-refs.ts'
@@ -181,10 +183,13 @@ assert(unavailable, 'Both sources failing should throw ScriptureLookupUnavailabl
 
 setBibleLookupFnsForTests({
   grapheWord: async (query) => {
-    if (query === 'H4325') {
+    if (query === 'H4325' || query === 'mayim' || query === 'מַי') {
       return '# מַי (ma.yim) — H4325\nLink: https://www.biblegraphe.com/word/H4325\n**Language:** Hebrew / Aramaic\n**Meaning:** water\n\n## Definition (STEPBible)\nwater, waters'
     }
-    return '# φῶς (phōs) — G5457\nLink: https://www.biblegraphe.com/word/G5457\n**Language:** Greek\n**Meaning:** light\n\n## Definition (STEPBible)\nlight'
+    if (query === 'G5457' || query === 'phos' || query === 'φῶς') {
+      return '# φῶς (phōs) — G5457\nLink: https://www.biblegraphe.com/word/G5457\n**Language:** Greek\n**Meaning:** light\n\n## Definition (STEPBible)\nlight'
+    }
+    throw new Error(`No lexicon mock for ${query}`)
   },
   graphePassage: async (reference) => {
     if (reference.startsWith('Psalm') || reference.startsWith('Psalms')) {
@@ -295,6 +300,198 @@ const xrefs = await getCrossReferences('John 3:16', 'all', 5)
 assert(xrefs[0]?.quote.includes('eternal life'), 'Cross-references should keep KJV previews')
 const search = await searchScripture('Proverbs 25:2', 'en', 'exact', 3)
 assert(search[0]?.reference.includes('Proverbs'), 'KJV search should return verified references')
+
+assert(
+  meaningRelatesToSymbol('Wheat', 'wheat', 'wheat, grain'),
+  'Wheat should match a wheat gloss',
+)
+assert(
+  !meaningRelatesToSymbol('Wheat', 'dew', 'dew'),
+  'Wheat must not match a dew gloss',
+)
+assert(
+  wordMatchesSymbol(
+    { lemma: 'מַי', transliteration: 'ma.yim', gloss: 'water', definition: 'water, waters' },
+    { name: 'Water', originalWord: 'mayim', transliteration: 'mayim' },
+  ),
+  'A water card should match the verified water entry',
+)
+
+const dewEntry =
+  '# טַל (ṭal) — H2919\nLink: https://www.biblegraphe.com/word/H2919\n**Language:** Hebrew / Aramaic\n**Meaning:** dew\n\n## Definition (STEPBible)\ndew'
+const wheatEntry =
+  '# חִטָּה (ḥiṭṭāh) — H2406\nLink: https://www.biblegraphe.com/word/H2406\n**Language:** Hebrew / Aramaic\n**Meaning:** wheat\n\n## Definition (STEPBible)\nwheat, grain'
+
+setBibleLookupFnsForTests({
+  grapheWord: async (query) => {
+    if (query === 'H2919' || query === 'tal' || query === 'ṭal') return dewEntry
+    if (query === 'H2406' || query === 'chittah' || query === 'ḥiṭṭāh' || query === 'wheat') {
+      if (query === 'wheat') return 'No Hebrew or Greek lexicon entry found'
+      return wheatEntry
+    }
+    return 'No Hebrew or Greek lexicon entry found'
+  },
+  localWord: async (query) => {
+    if (query === 'H2919' || query === 'tal') {
+      return {
+        strongs: 'H2919',
+        lemma: 'טַל',
+        transliteration: 'ṭal',
+        gloss: 'dew',
+        definition: 'dew',
+        language: 'Hebrew',
+        sourceUrl: 'https://www.biblegraphe.com/word/H2919',
+        text: dewEntry,
+      }
+    }
+    if (query === 'H2406' || query === 'chittah') {
+      return {
+        strongs: 'H2406',
+        lemma: 'חִטָּה',
+        transliteration: 'ḥiṭṭāh',
+        gloss: 'wheat',
+        definition: 'wheat, grain',
+        language: 'Hebrew',
+        sourceUrl: 'https://www.biblegraphe.com/word/H2406',
+        text: wheatEntry,
+      }
+    }
+    return null
+  },
+  localEnglishLexicon: async (query) => {
+    if (query.toLowerCase().includes('wheat')) {
+      return [
+        {
+          strongs: 'H2406',
+          lemma: 'חִטָּה',
+          transliteration: 'ḥiṭṭāh',
+          gloss: 'wheat',
+          definition: 'wheat, grain',
+          language: 'Hebrew',
+          sourceUrl: 'https://www.biblegraphe.com/word/H2406',
+          text: wheatEntry,
+        },
+      ]
+    }
+    return []
+  },
+  grapheSearch: async (query) =>
+    `# Scripture Search for "${query}" (KJV)\nLink: https://www.biblegraphe.com/search?lang=en&q=${encodeURIComponent(query)}&t=kjv\n\n- **Genesis 41:49** [Exact] — "And Joseph gathered corn as the sand of the sea." (https://www.biblegraphe.com/genesis/41/49)`,
+  graphePassage: async (reference) => {
+    if (reference.startsWith('Psalm') || reference.startsWith('Psalms')) {
+      return '# Psalms 23:2 (KJV)\nLink: https://www.biblegraphe.com/psalms/23/2?t=kjv\n\n**2** He maketh me to lie down in green pastures: he leadeth me beside the still waters.'
+    }
+    return kjvPassage.text
+  },
+  grapheXrefs: async () =>
+    '# Cross-References for Psalm 23:2 (KJV)\nLink: https://www.biblegraphe.com/psalms/23/2\nVerse: "still waters"\n\n- **John 4:14** [Related] — "The water that I shall give him shall be in him a well of water." (https://www.biblegraphe.com/john/4/14)',
+})
+resetBibleMemoryForTests()
+await clearLookupCacheForTests()
+seedBibleMemoryForTests({
+  verses: [
+    { bookCode: 'GEN', chapter: 41, verse: 49, text: 'And Joseph gathered corn as the sand of the sea.' },
+    { bookCode: 'PSA', chapter: 23, verse: 2, text: 'He leadeth me beside the still waters.' },
+  ],
+  lexicon: [
+    {
+      id: 'he:H2919',
+      strongs: 'H2919',
+      lang: 'he',
+      lemma: 'טַל',
+      transliteration: 'ṭal',
+      gloss: 'dew',
+      definition: 'dew',
+    },
+    {
+      id: 'he:H2406',
+      strongs: 'H2406',
+      lang: 'he',
+      lemma: 'חִטָּה',
+      transliteration: 'ḥiṭṭāh',
+      gloss: 'wheat',
+      definition: 'wheat, grain',
+    },
+  ],
+})
+
+const wheatSeeker: SeekerResult = {
+  tier: 'seeker',
+  title: 'Wheat field',
+  overview: 'The wheat may suggest provision.',
+  highlightWords: ['wheat'],
+  symbols: [
+    {
+      name: 'Wheat',
+      language: 'Hebrew',
+      originalWord: '',
+      transliteration: '',
+      strongs: 'H2919',
+      meaning: 'Wheat',
+      possibilities: 'Possible provision.',
+    },
+  ],
+  similarDreams: [],
+  prayer: null,
+}
+
+const verifiedWheat = await verifySeekerMapping(wheatSeeker)
+assert(verifiedWheat.symbols[0]?.strongs === 'H2406', 'A Wheat card with H2919 should be corrected to H2406')
+assert(verifiedWheat.symbols[0]?.originalWord === 'חִטָּה', 'The corrected Wheat card should use the verified wheat lemma')
+assert(verifiedWheat.symbols[0]?.strongs !== 'H2919', 'The dew Strong’s number must not remain on a Wheat card')
+
+const unmatchedSeeker: SeekerResult = {
+  ...wheatSeeker,
+  symbols: [
+    {
+      name: 'Xyzzy',
+      language: 'Hebrew',
+      originalWord: 'xyzzy',
+      transliteration: 'xyzzy',
+      strongs: 'H9999',
+      meaning: 'Unknown',
+      possibilities: 'Possible unknown image.',
+    },
+  ],
+}
+const verifiedUnmatched = await verifySeekerMapping(unmatchedSeeker)
+assert(!verifiedUnmatched.symbols[0]?.strongs, 'A no-match symbol must not keep an unverified Strong’s number')
+assert(!verifiedUnmatched.symbols[0]?.originalWord, 'A no-match symbol must not keep an unverified Hebrew or Greek word')
+
+const wheatDisciple: DiscipleResult = {
+  tier: 'one-time',
+  title: 'Wheat field',
+  scriptureAnchor: 'Psalm 23:2',
+  interpretation: 'The wheat may suggest provision.',
+  highlightWords: ['wheat'],
+  symbols: [
+    {
+      name: 'Wheat',
+      language: 'Hebrew',
+      originalWord: '',
+      transliteration: '',
+      strongs: 'H2919',
+      meaning: 'Wheat',
+      scriptures: [{ reference: 'Psalm 23:2', quote: 'AI wheat quote' }],
+    },
+  ],
+  similarDreams: [],
+  prayer: null,
+}
+const verifiedOneTime = await verifyDiscipleMapping(wheatDisciple)
+assert(verifiedOneTime.tier === 'one-time', 'One-time mappings should keep the one-time tier')
+assert(verifiedOneTime.symbols[0]?.strongs === 'H2406', 'One-time Wheat cards should use the same verified Strong’s correction')
+assert(
+  verifiedOneTime.symbols[0]?.scriptures[0]?.quote.includes('still waters'),
+  'One-time scripture quotes should be verified KJV text',
+)
+
+const aiSource = readFileSync(new URL('../lib/ai.ts', import.meta.url), 'utf8')
+const interpretRoute = readFileSync(new URL('../app/api/interpret/route.ts', import.meta.url), 'utf8')
+assert(aiSource.includes('return verifySeekerMapping('), 'Seeker mappings must go through Bible Graphe verification')
+assert(aiSource.includes('return verifyDiscipleMapping('), 'Disciple and one-time mappings must go through Bible Graphe verification')
+assert(interpretRoute.includes("interpretDisciple(dream, 'one-time')"), 'One-time results must use the verified Disciple mapping path')
+assert(!aiSource.includes('verifyFreeMapping'), 'Free mappings stay on the short unverified symbol view')
 
 setBibleLookupFnsForTests(null)
 console.log('Bible lookup fallback order, KJV checks, cache, and mapping verification passed')

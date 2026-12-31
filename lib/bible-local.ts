@@ -14,6 +14,7 @@ import {
   localKjvVerses,
   localLexiconByQuery,
   localLexiconByStrongs,
+  localLexiconSearchByEnglish,
   localSearchKjv,
 } from './bible-store'
 
@@ -72,6 +73,28 @@ export async function localLookupPassage(reference: string): Promise<LocalPassag
     heading,
     text: `# ${heading}\nLink: ${sourceUrl}\n\n${body}`,
   }
+}
+
+export async function localSearchLexiconByEnglish(
+  query: string,
+  lang?: 'he' | 'gr',
+  limit = 8,
+): Promise<LocalWord[]> {
+  const rows = await localLexiconSearchByEnglish(query, lang, limit)
+  return rows.map((row) => {
+    const language = row.lang === 'he' ? 'Hebrew' : 'Greek'
+    const sourceUrl = bibleGrapheWordUrl(row.strongs)
+    return {
+      strongs: row.strongs,
+      lemma: row.lemma,
+      transliteration: row.transliteration,
+      gloss: row.gloss,
+      definition: row.definition,
+      language,
+      sourceUrl,
+      text: `# ${row.lemma} (${row.transliteration}) — ${row.strongs}\nLink: ${sourceUrl}\n**Language:** ${language}\n**Meaning:** ${row.gloss}\n\n## Definition (STEPBible)\n${row.definition}`,
+    }
+  })
 }
 
 export async function localLookupWord(query: string, lang?: 'he' | 'gr'): Promise<LocalWord | null> {

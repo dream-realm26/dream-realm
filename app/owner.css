@@ -600,6 +600,30 @@
 .dream-text .highlight { color: var(--gold); font-weight: 600; }
 .interpretation { font-size: 1.1875rem; line-height: 1.75; margin-bottom: 2rem; overflow-wrap: anywhere; }
 .interpretation em { color: var(--gold); }
+.possible-meanings-box {
+  margin-top: 2rem;
+  padding: 1.25rem 1.2rem 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.possible-meanings-box .section-title {
+  margin-top: 0;
+}
+.possible-meanings-callout {
+  margin: 0.9rem 0 1.15rem;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  background: var(--gold-wash);
+  color: var(--foreground);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.possible-meanings-box .interpretation {
+  margin-bottom: 1.1rem;
+}
 .notes-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1371,6 +1395,9 @@
   .voice-record-btn { width: 7.2rem; height: 7.2rem; }
   .inline-date { width: 100%; }
   .similar-grid { grid-template-columns: 1fr; }
+  .notes-grid { grid-template-columns: 1fr; }
+  .possible-meanings-box { padding: 1.05rem 0.95rem 0.3rem; }
+  .possible-meanings-callout { font-size: 1.02rem; padding: 0.9rem 0.95rem; }
   .about-how-grid { grid-template-columns: 1fr; }
   .owner-header nav { gap: 0.25rem 0.85rem; }
   .owner-header nav a { font-size: 0.85rem; }
@@ -1384,7 +1411,7 @@
   .sidebar, .owner-header, .owner-footer, .no-print, .reading-actions, .dream-image-box {
     display: none !important;
   }
-  .note-card, .prayer-box, .dreamed-chip {
+  .note-card, .prayer-box, .dreamed-chip, .possible-meanings-box, .possible-meanings-callout {
     background: #fff !important;
     border-color: #c9b896 !important;
     color: #222 !important;
