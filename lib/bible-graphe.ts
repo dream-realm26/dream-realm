@@ -5,7 +5,25 @@ import {
 } from './bible-privacy'
 import { KJV_TRANSLATION } from './bible-refs'
 
-export const BIBLE_GRAPHE_TIMEOUT_MS = 3500
+export const BIBLE_GRAPHE_TIMEOUT_MS = 8000
+
+export class BibleGrapheNotFoundError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'BibleGrapheNotFoundError'
+  }
+}
+
+export function isBibleGrapheNotFoundError(error: unknown): boolean {
+  return error instanceof BibleGrapheNotFoundError ||
+    (error instanceof Error && error.name === 'BibleGrapheNotFoundError')
+}
+
+export function isBibleGrapheNotFoundText(text: string): boolean {
+  return /could not parse (?:verse )?reference|no hebrew or greek lexicon entry found|no (?:kjv )?verses? found|passage not found|reference not found/i.test(
+    text.trim(),
+  )
+}
 
 export type BibleGrapheCall = {
   tool: BibleGrapheTool
@@ -74,11 +92,18 @@ function resultText(payload: unknown): string {
     error?: { message?: string }
     result?: { isError?: boolean; content?: Array<{ type?: string; text?: string }> }
   }
-  if (record.error?.message) throw new Error(record.error.message)
+  if (record.error?.message) {
+    if (isBibleGrapheNotFoundText(record.error.message)) {
+      throw new BibleGrapheNotFoundError(record.error.message)
+    }
+    throw new Error(record.error.message)
+  }
   const text = record.result?.content?.find((item) => item.type === 'text' || item.text)?.text
   if (!text) throw new Error('Bible Graphe returned no text')
-  if (record.result?.isError) throw new Error(text)
-  if (/^could not parse reference/i.test(text.trim())) throw new Error(text)
+  if (record.result?.isError || isBibleGrapheNotFoundText(text)) {
+    if (isBibleGrapheNotFoundText(text)) throw new BibleGrapheNotFoundError(text)
+    throw new Error(text)
+  }
   return text
 }
 

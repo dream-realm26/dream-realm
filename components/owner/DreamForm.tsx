@@ -8,6 +8,18 @@ import { VoiceCaptureButton } from './VoiceCapture'
 
 type Tier = 'free' | 'seeker' | 'disciple' | 'one-time'
 
+const GENERIC_MAPPING_ERROR = 'The mapping could not be completed just now. Please try again in a moment.'
+
+async function readInterpretResponse(res: Response): Promise<{ error?: string; redirect?: string; result?: unknown; dreamDate?: string }> {
+  const raw = await res.text()
+  if (!raw.trim()) return {}
+  try {
+    return JSON.parse(raw) as { error?: string; redirect?: string; result?: unknown; dreamDate?: string }
+  } catch {
+    return {}
+  }
+}
+
 export function DreamForm({
   tier,
   buttonLabel,
@@ -32,7 +44,10 @@ export function DreamForm({
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     const text = dream.trim()
-    if (!text) return
+    if (!text) {
+      setError('Please describe your dream first.')
+      return
+    }
     const chosenDate = dreamDate || localToday()
     const localMax = localToday()
     if (chosenDate > localMax) {
@@ -47,13 +62,17 @@ export function DreamForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ dream: text, tier, dreamDate: chosenDate }),
       })
-      const data = await res.json()
+      const data = await readInterpretResponse(res)
       if (!res.ok) {
-        setError(data.error || 'The mapping could not be completed just now. Please try again in a moment.')
+        setError(data.error || GENERIC_MAPPING_ERROR)
         return
       }
       if (data.redirect) {
         router.push(data.redirect)
+        return
+      }
+      if (!data.result) {
+        setError(GENERIC_MAPPING_ERROR)
         return
       }
       sessionStorage.setItem(
@@ -67,7 +86,7 @@ export function DreamForm({
       )
       router.push(tier === 'free' ? '/free/result' : '/one-time/result')
     } catch {
-      setError('The mapping could not be completed just now. Please try again in a moment.')
+      setError(GENERIC_MAPPING_ERROR)
     } finally {
       setLoading(false)
     }
@@ -75,7 +94,7 @@ export function DreamForm({
 
   return (
     <>
-      <form id="dream-form" className={`dream-form ${formClass ?? ''}`} onSubmit={onSubmit}>
+      <form id="dream-form" className={`dream-form ${formClass ?? ''}`} onSubmit={onSubmit} aria-busy={loading}>
         <div className="dream-date-field">
           <label htmlFor="dream-date">Date of dream</label>
           <p className="dream-date-hint" id="dream-date-hint">
@@ -118,8 +137,17 @@ export function DreamForm({
         <button type="submit" id="submit-btn" className="gold-btn" disabled={loading}>
           {loading ? 'Mapping...' : buttonLabel}
         </button>
+        {loading ? (
+          <p className="form-status" role="status" aria-live="polite">
+            Mapping your dream. This can take a minute.
+          </p>
+        ) : null}
+        {error ? (
+          <p className="form-error" role="alert" aria-live="assertive">
+            {error}
+          </p>
+        ) : null}
       </form>
-      {error ? <p className="form-error">{error}</p> : null}
     </>
   )
 }

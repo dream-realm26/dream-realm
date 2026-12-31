@@ -104,8 +104,17 @@ export function findBook(name: string): BibleBook | null {
   return BOOK_BY_KEY.get(normalizeBookKey(name)) ?? null
 }
 
+function stripReferenceNoise(input: string): string {
+  return input
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/^(?:cf\.?|see|compare)\s+/i, '')
+    .replace(/\s*\((?:kjv|king james(?: version)?)\)\s*$/i, '')
+    .trim()
+}
+
 export function parseReference(input: string): ParsedReference | null {
-  const raw = input.trim().replace(/\s+/g, ' ')
+  const raw = stripReferenceNoise(input)
   if (!raw || raw.length > 80) return null
 
   const match = raw.match(
@@ -134,6 +143,60 @@ export function parseReference(input: string): ParsedReference | null {
     endVerse,
     display: formatReference({ book, startChapter, startVerse, endChapter, endVerse }),
   }
+}
+
+/** Pull the first usable Bible reference out of messy AI wording. */
+export function extractReference(input: string): ParsedReference | null {
+  const cleaned = stripReferenceNoise(input)
+  const direct = parseReference(cleaned)
+  if (direct) return direct
+  if (!cleaned) return null
+
+  const lower = cleaned.toLowerCase()
+  let best: { index: number; length: number; parsed: ParsedReference } | null = null
+
+  for (const book of BIBLE_BOOKS) {
+    const names = [book.name, book.osis, book.slug.replace(/-/g, ' '), ...book.aliases]
+    for (const name of names) {
+      const needle = name.toLowerCase()
+      if (needle.length < 2) continue
+      let from = 0
+      while (from < lower.length) {
+        const idx = lower.indexOf(needle, from)
+        if (idx < 0) break
+        const before = idx === 0 ? '' : lower[idx - 1] ?? ''
+        const after = lower[idx + needle.length] ?? ''
+        const boundaryBefore = !before || /[^a-z0-9]/.test(before)
+        const boundaryAfter = !after || /[^a-z0-9]/.test(after)
+        if (boundaryBefore && boundaryAfter) {
+          const slice = cleaned.slice(idx)
+          const piece = (slice.split(/[;,]/)[0] ?? '').trim()
+          const parsed = parseReference(piece)
+          if (parsed && (!best || idx < best.index || (idx === best.index && needle.length > best.length))) {
+            best = { index: idx, length: needle.length, parsed }
+          }
+        }
+        from = idx + needle.length
+      }
+    }
+  }
+
+  return best?.parsed ?? null
+}
+
+export function verseReferenceForLookup(input: string): string | null {
+  const parsed = extractReference(input)
+  if (!parsed) return null
+  if (parsed.startVerse == null) {
+    return formatReference({
+      book: parsed.book,
+      startChapter: parsed.startChapter,
+      startVerse: 1,
+      endChapter: parsed.startChapter,
+      endVerse: 1,
+    })
+  }
+  return parsed.display
 }
 
 export function formatReference(ref: {
