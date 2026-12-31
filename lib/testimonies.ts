@@ -1,3 +1,4 @@
+import { storyPlainText } from './story-mapping'
 import type { DiscipleResult, DreamRecord, SeekerResult } from './types'
 
 export type TestimonyStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn' | 'unpublished'
@@ -77,9 +78,9 @@ export function shortenExcerpt(text: string, max = INTERPRETATION_EXCERPT_MAX): 
 
 export function interpretationExcerpt(dream: DreamRecord): string {
   if (dream.tier === 'seeker') {
-    return shortenExcerpt((dream.result as SeekerResult).overview ?? '')
+    return shortenExcerpt(storyPlainText(dream.result as SeekerResult))
   }
-  return shortenExcerpt((dream.result as DiscipleResult).interpretation ?? '')
+  return shortenExcerpt(storyPlainText(dream.result as DiscipleResult))
 }
 
 export function toPublicTestimony(record: TestimonyRecord): PublicTestimony {

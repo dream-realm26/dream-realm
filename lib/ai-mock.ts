@@ -32,12 +32,21 @@ export async function mockInterpretSeeker(): Promise<SeekerResult> {
     tier: 'seeker',
     title: 'Mock Seeker Mapping',
     overview: 'A mocked Seeker overview for local limit tests.',
+    storyParagraphs: [
+      'Your dream opens with water. This may suggest cleansing.',
+      'Then the scene changes, and light appears. This could suggest possible guidance.',
+      'These are only possibilities for prayerful reflection. Please bring them to the Lord and to trusted biblical counsel.',
+    ],
+    storyHighlights: [
+      { word: 'water', originalWord: 'מַיִם' },
+      { word: 'light', originalWord: 'φῶς' },
+    ],
     highlightWords: ['water'],
     symbols: [
       {
         name: 'Water',
         language: 'Hebrew',
-        originalWord: 'mayim',
+        originalWord: 'מַיִם',
         transliteration: 'mayim',
         strongs: 'H4325',
         meaning: 'Water',
@@ -47,7 +56,7 @@ export async function mockInterpretSeeker(): Promise<SeekerResult> {
       {
         name: 'Light',
         language: 'Greek',
-        originalWord: 'phos',
+        originalWord: 'φῶς',
         transliteration: 'phos',
         strongs: 'G5457',
         meaning: 'Light',
@@ -77,12 +86,21 @@ export async function mockInterpretDisciple(tier: 'disciple' | 'one-time'): Prom
     title: 'Mock Disciple Mapping',
     scriptureAnchor: 'Proverbs 25:2',
     interpretation: 'A mocked Disciple mapping for local limit tests.',
+    storyParagraphs: [
+      'Your dream opens with water. This may suggest cleansing.',
+      'Then the scene changes, and light appears. This could suggest possible guidance.',
+      'These are only possibilities for prayerful reflection. Please bring them to the Lord and to trusted biblical counsel.',
+    ],
+    storyHighlights: [
+      { word: 'water', originalWord: 'מַיִם' },
+      { word: 'light', originalWord: 'φῶς' },
+    ],
     highlightWords: ['water'],
     symbols: [
       {
         name: 'Water',
         language: 'Hebrew',
-        originalWord: 'mayim',
+        originalWord: 'מַיִם',
         transliteration: 'mayim',
         strongs: 'H4325',
         meaning: 'Water',
@@ -94,7 +112,7 @@ export async function mockInterpretDisciple(tier: 'disciple' | 'one-time'): Prom
       {
         name: 'Light',
         language: 'Greek',
-        originalWord: 'phos',
+        originalWord: 'φῶς',
         transliteration: 'phos',
         strongs: 'G5457',
         meaning: 'Light',

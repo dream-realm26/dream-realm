@@ -252,6 +252,15 @@ const seeker: SeekerResult = {
   tier: 'seeker',
   title: 'River and lamp',
   overview: 'The water may suggest cleansing.',
+  storyParagraphs: [
+    'Your dream opens with water. This may suggest cleansing. Psalm 23:2 says, "AI quote that should be replaced because it is long enough."',
+    'Then the scene changes, and light appears. This could suggest possible guidance.',
+    'These are only possibilities for prayerful reflection. Please bring them to the Lord and to trusted biblical counsel.',
+  ],
+  storyHighlights: [
+    { word: 'water', originalWord: 'mayim' },
+    { word: 'light', originalWord: 'phos' },
+  ],
   highlightWords: ['river'],
   symbols: [
     {
@@ -293,6 +302,18 @@ assert(
 assert(
   verifiedSeeker.similarDreams?.[0]?.quote !== 'AI quote that should be replaced',
   'AI-generated quotes must not remain in the mapping',
+)
+assert(
+  verifiedSeeker.storyHighlights?.find((item) => item.word === 'water')?.originalWord === 'מַי',
+  'Story highlights must use the verified Hebrew lemma from the symbol card',
+)
+assert(
+  verifiedSeeker.storyParagraphs?.[0]?.includes('still waters'),
+  'Story Scripture quotes must be replaced with verified KJV text',
+)
+assert(
+  !verifiedSeeker.storyParagraphs?.[0]?.includes('AI quote that should be replaced'),
+  'Unverified story quotes must not remain after KJV lookup',
 )
 
 const disciple: DiscipleResult = {

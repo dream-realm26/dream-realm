@@ -8,18 +8,30 @@ import {
   BANNED_DIRECTIVE_PHRASES,
   BANNED_PHRASE_VARIANTS,
   AVOIDED_FORTUNE_WORDS,
+  AVOIDED_INTERPRETATION_WORDS,
   INTERPRETATION_FIELD_DESCRIPTIONS,
   OVERLY_CERTAIN_PHRASES,
   PRAYER_AND_COUNSEL_ENCOURAGEMENT,
   PREFERRED_TENTATIVE_PHRASES,
+  STORY_CLOSING,
+  STORY_SECTION_TITLE,
   interpretationStyleRules,
+  storyFormatRules,
 } from '../lib/interpretation-style.ts'
 
 const sample = {
   title: 'Still Waters and a Lamp',
   scriptureAnchor: 'Proverbs 25:2',
-  interpretation:
-    'The water in this dream may suggest cleansing and rest. The lamp could point to possible guidance. Some may see both images as invitations to pray and seek biblical counsel.',
+  storyParagraphs: [
+    'Your dream opens with water. This may suggest cleansing and rest.',
+    'Then the scene changes, and a lamp appears. This could suggest possible guidance.',
+    'Finally, a path comes into view. Some may see both images as invitations to pray and seek biblical counsel. These are only possibilities for prayerful reflection. Please bring them to the Lord and to trusted biblical counsel.',
+  ],
+  storyHighlights: [
+    { word: 'water', originalWord: 'מַיִם' },
+    { word: 'lamp', originalWord: 'λύχνος' },
+    { word: 'path', originalWord: 'אֹרַח' },
+  ],
   highlightWords: ['water', 'lamp', 'path'],
   symbols: [
     {
@@ -117,6 +129,7 @@ for (const phrase of [
   ...BANNED_PHRASE_VARIANTS,
   ...OVERLY_CERTAIN_PHRASES,
   ...AVOIDED_FORTUNE_WORDS,
+  ...AVOIDED_INTERPRETATION_WORDS,
 ]) {
   if (!styleRules.includes(phrase)) {
     throw new Error(`Style rules are missing phrase: ${phrase}`)
@@ -134,8 +147,18 @@ if (!styleRules.includes('meta-instructions')) {
 if (!styleRules.includes(PRAYER_AND_COUNSEL_ENCOURAGEMENT)) {
   throw new Error('Style rules are missing the prayer and counsel encouragement')
 }
-if (!INTERPRETATION_FIELD_DESCRIPTIONS.interpretation.includes('Reflections and prayer prompts')) {
+if (!INTERPRETATION_FIELD_DESCRIPTIONS.interpretation.includes('Reflections only')) {
   throw new Error('Interpretation field description should stay tentative reflection')
+}
+if (!INTERPRETATION_FIELD_DESCRIPTIONS.storyParagraphs.includes('Three to five short paragraphs')) {
+  throw new Error('Story field description should require scene-by-scene paragraphs')
+}
+const storyRules = storyFormatRules()
+if (!storyRules.includes(STORY_SECTION_TITLE) || !storyRules.includes(STORY_CLOSING)) {
+  throw new Error('Story format rules must keep the approved title and closing')
+}
+if (!storyRules.includes('Prefer Hebrew over Greek')) {
+  throw new Error('Story format rules must prefer Hebrew over Greek')
 }
 
 function assertStrictRequired(schema: unknown, path: string) {
