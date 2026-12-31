@@ -21,16 +21,11 @@ export default async function DisciplePage({
     <div className="owner-page">
       <OwnerHeader />
       <div className="owner-container wide">
-        <h1 className="page-title">Disciple Account</h1>
+        <h1 className="visually-hidden">Dream Mapping</h1>
         <p className="reading-back-links">
           <Link href="/dashboard" className="list-link">Dashboard</Link>
           {' · '}
           <Link href="/readings" className="list-link">Dream Mapping</Link>
-        </p>
-        <p className="legal-agree">
-          Paid access is subject to the{' '}
-          <Link href="/terms" className="list-link">Terms of Service</Link> and{' '}
-          <Link href="/privacy" className="list-link">Privacy Policy</Link>.
         </p>
         <DreamForm
           tier="disciple"
