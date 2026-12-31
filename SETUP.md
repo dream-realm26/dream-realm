@@ -125,7 +125,7 @@ The site already applies these defaults. Change a value in Vercel only if you wa
 The site can store whether a member asked for occasional offers. It does not send those emails yet.
 
 1. In Vercel, add `OWNER_EMAILS`.
-2. Set it to the owner account email: `dennisweveland@msn.com`.
+2. Set `OWNER_EMAILS` to the owner account email(s) in Vercel (kept private; never commit it). Example: `owner@example.com`.
 3. If more than one owner should download the list, separate the emails with commas.
 
 The owner can then open `/owner/marketing-export` while signed in and download a CSV of opted-in accounts. Anyone else is denied.
@@ -167,7 +167,7 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `LIMIT_IMAGE_MONTHLY` | Optional. Default `10` Dream Images per Disciple per UTC month |
 | `RATE_LIMIT_INTERPRET_PER_MINUTE` | Optional. Default `5` |
 | `RATE_LIMIT_IMAGE_PER_MINUTE` | Optional. Default `3` |
-| `OWNER_EMAILS` | Comma-separated owner emails allowed to download the marketing opt-in CSV. Set this to `dennisweveland@msn.com`. |
+| `OWNER_EMAILS` | Comma-separated owner emails allowed to download the marketing opt-in CSV. Set this in Vercel and keep it private; never commit it. Example: `owner@example.com`. |
 
 `OPENAI_API_KEY` is not used.
 
