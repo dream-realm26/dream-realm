@@ -131,7 +131,14 @@ export function AccountClient({
         {editing ? (
           <>
             <input value={profileName} onChange={(e) => setProfileName(e.target.value)} />
-            <button type="button" className="outline-btn" onClick={() => post({ action: 'profile', name: profileName })}>
+            <button
+              type="button"
+              className="outline-btn"
+              onClick={async () => {
+                const ok = await post({ action: 'profile', name: profileName })
+                if (ok) setEditing(false)
+              }}
+            >
               Save Profile
             </button>
           </>
@@ -184,7 +191,14 @@ export function AccountClient({
             <button
               type="button"
               className="outline-btn"
-              onClick={() => post({ action: 'password', currentPassword, newPassword })}
+              onClick={async () => {
+                const ok = await post({ action: 'password', currentPassword, newPassword })
+                if (ok) {
+                  setChangingPassword(false)
+                  setCurrentPassword('')
+                  setNewPassword('')
+                }
+              }}
             >
               Save Password
             </button>
@@ -206,13 +220,13 @@ export function AccountClient({
 
       <div className="account-section">
         <h3>Account Actions</h3>
+        <div className="account-action-row">
         <button type="button" className="outline-btn danger" onClick={() => signOut({ callbackUrl: '/' })}>
           Sign Out
         </button>
         <button
           type="button"
           className="outline-btn danger"
-          style={{ marginLeft: '0.5rem' }}
           onClick={async () => {
             if (!confirm('Delete this account and its saved dreams?')) return
             const ok = await post({ action: 'delete' })
@@ -221,6 +235,7 @@ export function AccountClient({
         >
           Delete Account
         </button>
+        </div>
       </div>
     </div>
   )

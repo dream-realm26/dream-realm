@@ -138,7 +138,7 @@ export function UnfoldNote({
       <button type="button" className="gold-btn" onClick={() => void save()} disabled={busy}>
         Save
       </button>
-      {message ? <p className="form-error">{message}</p> : null}
+      {message ? <p className={message === 'Saved.' ? 'calm-notice' : 'form-error'}>{message}</p> : null}
       <button
         type="button"
         className="unfold-journal"
@@ -236,7 +236,9 @@ export function ReadingActions({
       ) : audience !== 'free' && audience !== 'one-time' ? (
         <span className="feature-upsell">Download PDF · {featureUpsell('downloadPdf')}</span>
       ) : null}
-      {message ? <p className="form-error">{message}</p> : null}
+      {message ? (
+        <p className={message.startsWith('Share link') ? 'calm-notice' : 'form-error'}>{message}</p>
+      ) : null}
     </div>
   )
 }

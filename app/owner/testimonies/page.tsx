@@ -30,7 +30,7 @@ export default async function OwnerTestimoniesPage() {
     <div className="owner-page">
       <OwnerHeader back={false} />
       <div className="owner-container">
-        <h1 className="page-title">Testimonies</h1>
+        <h1 className="page-title">Stories</h1>
         {allowed ? (
           <>
             <p className="lead">Review stories members offered to share. Only approved stories appear on the public page.</p>

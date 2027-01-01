@@ -90,7 +90,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Can I share a mapping with my pastor or a friend?',
         answer:
-          'Disciple members can create a private share link for one mapping. After “What came of this dream?” is saved, Disciple members can also use Share this story, which opens the member’s own email app with that private link, or copy the link. The shared page shows the mapping and, when present, what actually happened. The link is marked noindex and can be revoked from the mapping page. A revoked link no longer opens the mapping. Seeker and Disciple members can offer a public testimony after that follow-up note is saved. The member reviews the dream, a short excerpt of the mapping, what happened, and the dates, chooses a display name, and must give consent. The story stays pending until it is reviewed. It can be withdrawn from the mapping page at any time, which removes it from public view.',
+          'Disciple members can create a private share link for one mapping. After “What came of this dream?” is saved, Disciple members can also use Share this story, which opens the member’s own email app with that private link, or copy the link. The shared page shows the mapping and, when present, what actually happened. The link is marked noindex and can be revoked from the mapping page. A revoked link no longer opens the mapping. Seeker and Disciple members can offer a public story after that follow-up note is saved. The member reviews the dream, a short excerpt of the mapping, what happened, and the dates, chooses a display name, and must give consent. The story stays pending until it is reviewed. It can be withdrawn from the mapping page at any time, which removes it from public view.',
       },
       {
         question: 'Can I download or print my mappings?',
@@ -110,7 +110,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Who can see my dreams?',
         answer:
-          'Saved Seeker and Disciple mappings stay on the signed-in account. A Disciple share link shows one mapping to anyone who has that link, until the link is revoked. A public testimony appears only after the member consents and the story is approved. The public page shows the chosen display name, which may be a first name, initials, or Anonymous. It does not show an email address. Withdrawing the testimony removes it from public view. Dream text is also sent to the AI provider so the requested mapping can be generated. The Privacy Policy lists the service providers involved.',
+          'Saved Seeker and Disciple mappings stay on the signed-in account. A Disciple share link shows one mapping to anyone who has that link, until the link is revoked. A public story appears only after the member consents and the story is approved. The public page shows the chosen display name, which may be a first name, initials, or Anonymous. It does not show an email address. Withdrawing the story removes it from public view. Dream text is also sent to the AI provider so the requested mapping can be generated. The Privacy Policy lists the service providers involved.',
       },
       {
         question: 'Are free mappings saved?',

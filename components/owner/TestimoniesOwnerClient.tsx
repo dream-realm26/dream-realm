@@ -47,7 +47,7 @@ export function TestimoniesOwnerClient({ initial }: { initial: OwnerTestimony[] 
     })
     const data = await res.json()
     if (!res.ok) {
-      setMessage(data.error || 'That testimony could not be updated.')
+      setMessage(data.error || 'That story could not be updated.')
       return
     }
     await refresh()
@@ -68,7 +68,7 @@ export function TestimoniesOwnerClient({ initial }: { initial: OwnerTestimony[] 
         ))}
       </div>
       {message ? <p className="setup-note">{message}</p> : null}
-      {visible.length === 0 ? <p className="lead">No testimonies in this list.</p> : null}
+      {visible.length === 0 ? <p className="lead">No stories in this list.</p> : null}
       {visible.map((item) => (
         <article className="account-section" key={item.id}>
           <h3>

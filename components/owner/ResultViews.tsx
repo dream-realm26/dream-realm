@@ -417,13 +417,10 @@ export function DiscipleResultView({
         </div>
       ) : null}
       {oneTime ? (
-        <>
-          {!shared ? <OneTimeKeepNotice /> : null}
-          <p className="footer-note">
-            This Dream Mapping is not saved on the site. Email it or download the PDF if you want to keep it. If you want to save reports on this website,{' '}
-            <Link href="/sign-up" className="list-link">sign up for the Disciple Account</Link>.
-          </p>
-        </>
+        <p className="footer-note">
+          This Dream Mapping is not saved on the site. Email it or download the PDF if you want to keep it. If you want to save reports on this website,{' '}
+          <Link href="/sign-up" className="list-link">sign up for the Disciple Account</Link>.
+        </p>
       ) : (
         <p className="footer-note">
           Strong’s numbers from the Hebrew and Greek originals. Mappings are spiritual and symbolic, not exhaustive.
