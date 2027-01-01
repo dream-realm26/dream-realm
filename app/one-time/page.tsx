@@ -4,11 +4,14 @@ import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { getOneTimePassBySession } from '@/lib/store'
 import { hasStripe } from '@/lib/stripe'
+import { pageMetadata } from '@/lib/page-metadata'
+
+export const metadata = pageMetadata('One-time Dream Mapping', 'A one-time Disciple Dream Mapping.')
 
 export const dynamic = 'force-dynamic'
 
 export default async function OneTimePage() {
-  const sessionId = cookies().get('dream_realm_onetime')?.value
+  const sessionId = (await cookies()).get('dream_realm_onetime')?.value
   const pass = sessionId ? await getOneTimePassBySession(sessionId) : null
   const paid = Boolean(pass && !pass.used)
 

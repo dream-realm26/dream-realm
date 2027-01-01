@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Invalid request body.' }, { status: 400 })
   }
 
-  const sessionId = cookies().get('dream_realm_onetime')?.value
+  const sessionId = (await cookies()).get('dream_realm_onetime')?.value
   if (!sessionId) return Response.json({ error: 'Please complete the $20 payment first.' }, { status: 402 })
   const pass = await getOneTimePassBySession(sessionId)
   if (!pass) return Response.json({ error: 'Please complete the $20 payment first.' }, { status: 402 })

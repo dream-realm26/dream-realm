@@ -9,11 +9,21 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
-  title: 'Shared mapping — Dream Realm',
+  title: 'Shared Dream Mapping — Dream Realm',
+  description: 'A privately shared Dream Mapping.',
+  openGraph: {
+    title: 'Shared Dream Mapping — Dream Realm',
+    description: 'A privately shared Dream Mapping.',
+  },
+  twitter: {
+    title: 'Shared Dream Mapping — Dream Realm',
+    description: 'A privately shared Dream Mapping.',
+  },
 }
 
-export default async function SharedReadingPage({ params }: { params: { token: string } }) {
-  const dream = await getSharedDream(params.token)
+export default async function SharedReadingPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params
+  const dream = await getSharedDream(token)
 
   return (
     <div className="owner-page">
@@ -25,8 +35,13 @@ export default async function SharedReadingPage({ params }: { params: { token: s
             <p className="lead">The link may have been revoked, or it may be incomplete.</p>
           </>
         ) : dream.tier === 'seeker' ? (
-          <SeekerResultView dream={dream} shared />
+          <>
+            <h1 className="page-title">Shared Dream Mapping</h1>
+            <SeekerResultView dream={dream} shared />
+          </>
         ) : (
+          <>
+            <h1 className="page-title">Shared Dream Mapping</h1>
           <DiscipleResultView
             dreamText={dream.dreamText}
             result={dream.result as DiscipleResult}
@@ -35,6 +50,7 @@ export default async function SharedReadingPage({ params }: { params: { token: s
             unfoldNote={dream.unfoldNote ?? ''}
             shared
           />
+          </>
         )}
       </div>
       <OwnerFooter />

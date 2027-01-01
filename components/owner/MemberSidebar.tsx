@@ -29,7 +29,7 @@ function LogoLink({ onNavigate }: { onNavigate: (href: string) => void }) {
   return (
     <Link href="/" className="logo-area" onClick={() => onNavigate('/')}>
       <div className="crescent">☽</div>
-      <h1>DREAM REALM</h1>
+      <p className="logo-name">DREAM REALM</p>
       <span>BIBLICAL DREAM MAPPING</span>
     </Link>
   )

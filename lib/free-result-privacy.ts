@@ -1,8 +1,8 @@
 import type { FreeResult, FreeSymbol } from './types'
 
 export const FREE_LOCKED_SYMBOL_PLACEHOLDER: FreeSymbol = {
-  name: 'Lorem ipsum',
-  meaning: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.',
+  name: 'Available on Seeker',
+  meaning: 'This symbol is included with Seeker and Disciple.',
 }
 
 /** Keep the first free symbol card intact and replace every later card with placeholder text. */

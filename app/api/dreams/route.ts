@@ -1,7 +1,7 @@
 import { parseStoredDay } from '@/lib/dates'
 import { audienceFromPlan, canUseFeature } from '@/lib/features'
 import { getCurrentUser } from '@/lib/session'
-import { getDream, updateDreamDate, updateDreamUnfoldNote } from '@/lib/store'
+import { deleteDream, getDream, updateDreamDate, updateDreamUnfoldNote } from '@/lib/store'
 
 const UNFOLD_MAX = 4000
 
@@ -50,4 +50,26 @@ export async function PATCH(req: Request) {
   const dream = await updateDreamDate(user.id, id, parsed.date)
   if (!dream) return Response.json({ error: 'That dream could not be found.' }, { status: 404 })
   return Response.json({ dream })
+}
+
+export async function DELETE(req: Request) {
+  const user = await getCurrentUser()
+  if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
+  if (user.effectivePlan !== 'seeker' && user.effectivePlan !== 'disciple') {
+    return Response.json({ error: 'A Seeker or Disciple subscription is required.' }, { status: 403 })
+  }
+
+  let body: { id?: unknown }
+  try {
+    body = await req.json()
+  } catch {
+    return Response.json({ error: 'Invalid request.' }, { status: 400 })
+  }
+
+  const id = typeof body.id === 'string' ? body.id.trim() : ''
+  if (!id) return Response.json({ error: 'Invalid request.' }, { status: 400 })
+
+  const deleted = await deleteDream(user.id, id)
+  if (!deleted) return Response.json({ error: 'That dream could not be found.' }, { status: 404 })
+  return Response.json({ ok: true })
 }

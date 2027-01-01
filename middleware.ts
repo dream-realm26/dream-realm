@@ -8,6 +8,11 @@ export function middleware(request: NextRequest) {
     url.pathname = '/dream-mapping'
     return NextResponse.redirect(url, 301)
   }
+  if (pathname === '/testimonies') {
+    const url = request.nextUrl.clone()
+    url.pathname = '/shared-dreams'
+    return NextResponse.redirect(url, 301)
+  }
   const detail = pathname.match(/^\/interpretations\/([^/]+)$/)
   if (detail?.[1]) {
     const url = request.nextUrl.clone()
@@ -18,5 +23,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dreams', '/interpretations', '/interpretations/:id', '/readings', '/dream-interpretations'],
+  matcher: ['/dreams', '/interpretations', '/interpretations/:id', '/readings', '/dream-interpretations', '/testimonies'],
 }

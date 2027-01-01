@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { MemberShell } from '@/components/owner/MemberShell'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { SharedDreamsSubmit } from '@/components/owner/SharedDreamsSubmit'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
@@ -14,6 +15,14 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Shared Dreams — Dream Realm',
   description: 'Personal dreams shared by Dream Realm members, after review.',
+  openGraph: {
+    title: 'Shared Dreams — Dream Realm',
+    description: 'Personal dreams shared by Dream Realm members, after review.',
+  },
+  twitter: {
+    title: 'Shared Dreams — Dream Realm',
+    description: 'Personal dreams shared by Dream Realm members, after review.',
+  },
 }
 
 export default async function SharedDreamsPage() {
@@ -23,9 +32,8 @@ export default async function SharedDreamsPage() {
     ? (await listDreams(user.id)).map((dream) => ({ id: dream.id, title: dream.title, dreamDate: dream.dreamDate }))
     : []
 
-  return (
-    <div className="owner-page">
-      <OwnerHeader logoHref="/" />
+  const member = user?.effectivePlan === 'seeker' || user?.effectivePlan === 'disciple'
+  const content = (
       <div className="owner-container wide">
         <h1 className="page-title">Shared Dreams</h1>
         <p className="lead">{TESTIMONY_PUBLIC_NOTE}</p>
@@ -59,6 +67,16 @@ export default async function SharedDreamsPage() {
           ))
         )}
       </div>
+  )
+
+  if (member) {
+    return <MemberShell active="/shared-dreams">{content}</MemberShell>
+  }
+
+  return (
+    <div className="owner-page">
+      <OwnerHeader logoHref="/" />
+      {content}
       <OwnerFooter />
     </div>
   )

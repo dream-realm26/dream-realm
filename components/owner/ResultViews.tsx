@@ -212,7 +212,7 @@ export function SeekerResultView({
   return (
     <div className="print-reading">
       <div className="result-header">✦ SEEKER MAPPING ✦</div>
-      <h2 className="result-title">Mapping: {dream.title}</h2>
+      {shared ? <h2 className="result-title">Mapping: {dream.title}</h2> : <h1 className="result-title">Mapping: {dream.title}</h1>}
       <p className="dreamed-chip">{formatDay(dream.dreamDate)}</p>
       {!shared ? <ReadingActions audience={audience} dreamId={dream.id} /> : null}
       <div className="meta">
@@ -332,7 +332,7 @@ export function DiscipleResultView({
   return (
     <div className="print-reading">
       <div className="result-header">✦ DREAM MAPPING RESULT ✦</div>
-      <h2 className="result-title">Mapping: {result.title}</h2>
+      {shared ? <h2 className="result-title">Mapping: {result.title}</h2> : <h1 className="result-title">Mapping: {result.title}</h1>}
       {dreamDate ? <p className="dreamed-chip">{formatDay(dreamDate)}</p> : null}
       {oneTime && !shared ? <OneTimeKeepNotice /> : null}
       {oneTime && !shared ? (

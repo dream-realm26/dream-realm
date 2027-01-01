@@ -139,7 +139,7 @@ export async function POST(req: Request) {
     }
 
     if (tier === 'one-time') {
-      const sessionId = cookies().get('dream_realm_onetime')?.value
+      const sessionId = (await cookies()).get('dream_realm_onetime')?.value
       if (!sessionId) return jsonError('Please complete the $20 payment first.', 402)
       const pass = await getOneTimePassBySession(sessionId)
       if (!pass) return jsonError('Please complete the $20 payment first.', 402)

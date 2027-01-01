@@ -60,7 +60,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'What\'s the difference between Free, Seeker, Disciple and the one-time report?',
         answer:
-          'Free is a short symbol mapping and is not saved. Seeker is $16 per month or $160 per year and adds Strong’s numbers, saved mappings, a journal, similar Scripture passages, a prayer prompt, and a private follow-up note. Disciple is $29 per month or $290 per year and adds fuller original-language notes, Your Patterns, private share links, printable mappings, and up to 10 AI-generated dream images a month. Allow your words to be transformed into an image. The goal is to start letting your creativity flow freely and see what God does with it. (Note: the image may not be exact.) The one-time report is $20 for one Disciple-level mapping. It is not saved to an account, and it includes similar passages, a prayer prompt, and printing.',
+          'Free is a short symbol mapping and is not saved. Seeker is $16 per month or $160 per year and adds Strong’s numbers, saved mappings, a journal, similar Scripture passages, a prayer prompt, and a private follow-up note. Disciple is $29 per month or $290 per year and adds fuller original-language notes, Your Patterns, private share links, and printable mappings. Dream Images are coming soon for Disciple members. The one-time report is $20 for one Disciple-level mapping. It is not saved to an account, and it includes similar passages, a prayer prompt, and printing.',
       },
       {
         question: 'How do I reset my password?',
@@ -125,7 +125,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Can I delete my dreams or my account?',
         answer:
-          'Journal entries can be deleted from the Journal. Saved dream mappings have no separate delete control. Deleting the account from the Account page removes the account and, by database cascade, its saved dreams, journal entries, and Dream Images. Copies may remain for a time in backups, as the Privacy Policy describes. Deleting an account leaves any subscription in place until it is canceled in the billing portal.',
+          'Journal entries can be deleted from the Journal. A saved Dream Mapping can be deleted from the mapping page or the Dream Mapping list, after a confirmation. Deleting the account from the Account page removes the account and, by database cascade, its saved dreams, journal entries, and Dream Images. Copies may remain for a time in backups, as the Privacy Policy describes. Deleting an account leaves any subscription in place until it is canceled in the billing portal.',
       },
       {
         question: 'Will you email me?',

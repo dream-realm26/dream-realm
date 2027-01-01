@@ -558,6 +558,25 @@ export async function listDreams(userId: string): Promise<DreamRecord[]> {
   return rows.map((row) => mapDream(row as Record<string, unknown>))
 }
 
+export async function deleteDream(userId: string, id: string): Promise<boolean> {
+  const current = await getDream(userId, id)
+  if (!current) return false
+  if (!hasDatabase()) {
+    memory().dreams = memory().dreams.filter((dream) => !(dream.userId === userId && dream.id === id))
+    memory().images = memory().images.filter((image) => !(image.userId === userId && image.dreamId === id))
+    memory().journal = memory().journal.map((entry) =>
+      entry.userId === userId && entry.dreamId === id ? { ...entry, dreamId: null } : entry,
+    )
+    memory().testimonies = memory().testimonies.filter((item) => !(item.userId === userId && item.dreamId === id))
+    return true
+  }
+  await ensureSchema()
+  await sql()`UPDATE journal_entries SET dream_id = NULL WHERE user_id = ${userId} AND dream_id = ${id}`
+  await sql()`DELETE FROM dream_images WHERE user_id = ${userId} AND dream_id = ${id}`
+  const rows = await sql()`DELETE FROM dreams WHERE user_id = ${userId} AND id = ${id} RETURNING id`
+  return rows.length > 0
+}
+
 export async function getDream(userId: string, id: string): Promise<DreamRecord | null> {
   if (!hasDatabase()) {
     const found = memory().dreams.find((d) => d.userId === userId && d.id === id)

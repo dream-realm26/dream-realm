@@ -7,6 +7,14 @@ import { FAQ_GROUPS, faqJsonLd } from '@/lib/faq'
 export const metadata: Metadata = {
   title: 'About Dream Realm',
   description: 'Why Dream Realm exists: a private place to record dreams, study Scripture, and notice returning patterns.',
+  openGraph: {
+    title: 'About Dream Realm',
+    description: 'Why Dream Realm exists: a private place to record dreams, study Scripture, and notice returning patterns.',
+  },
+  twitter: {
+    title: 'About Dream Realm',
+    description: 'Why Dream Realm exists: a private place to record dreams, study Scripture, and notice returning patterns.',
+  },
 }
 
 export default function AboutPage() {

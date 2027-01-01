@@ -1,9 +1,12 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { DeleteMappingButton } from '@/components/owner/DeleteMappingButton'
 import { DiscipleResultView, SeekerResultView } from '@/components/owner/ResultViews'
 import { MemberShell } from '@/components/owner/MemberShell'
 import { requireMember } from '@/lib/require-member'
 import { getAiLimits } from '@/lib/limits'
+import { pageMetadata } from '@/lib/page-metadata'
+import type { RouteParams, SearchParamsInput } from '@/lib/page-props'
 import { pathWithQuery } from '@/lib/safe-next'
 import { DREAM_MAPPING_LIST_PATH, dreamMappingPath } from '@/lib/site-copy'
 import { isDreamImagesEnabled } from '@/lib/dream-images'
@@ -11,17 +14,20 @@ import { countDreamImagesThisMonth, getDream, listDreamImages } from '@/lib/stor
 import { audienceFromPlan } from '@/lib/features'
 import type { DiscipleResult } from '@/lib/types'
 
+export const metadata = pageMetadata('Dream Mapping', 'A saved Dream Mapping.')
+
 export const dynamic = 'force-dynamic'
 
 export default async function DreamMappingDetailPage({
   params,
   searchParams,
 }: {
-  params: { id: string }
-  searchParams?: Record<string, string | string[] | undefined>
+  params: RouteParams<{ id: string }>
+  searchParams?: SearchParamsInput
 }) {
-  const user = await requireMember(pathWithQuery(dreamMappingPath(params.id), searchParams))
-  const dream = await getDream(user.id, params.id)
+  const { id } = await params
+  const user = await requireMember(pathWithQuery(dreamMappingPath(id), await searchParams))
+  const dream = await getDream(user.id, id)
   if (!dream) notFound()
 
   const images = dream.tier === 'disciple' ? await listDreamImages(user.id, dream.id) : []
@@ -51,6 +57,9 @@ export default async function DreamMappingDetailPage({
           accountName={user.name}
         />
       )}
+      <p className="result-empty-actions">
+        <DeleteMappingButton dreamId={dream.id} redirectTo={DREAM_MAPPING_LIST_PATH} />
+      </p>
     </MemberShell>
   )
 }

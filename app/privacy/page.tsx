@@ -4,6 +4,14 @@ import { LegalPage, LegalPlaceholder } from '@/components/owner/LegalPage'
 export const metadata: Metadata = {
   title: 'Privacy Policy — Dream Realm',
   description: 'How Dream Realm collects, uses, stores, and shares personal information.',
+  openGraph: {
+    title: 'Privacy Policy — Dream Realm',
+    description: 'How Dream Realm collects, uses, stores, and shares personal information.',
+  },
+  twitter: {
+    title: 'Privacy Policy — Dream Realm',
+    description: 'How Dream Realm collects, uses, stores, and shares personal information.',
+  },
 }
 
 export default function PrivacyPage() {
@@ -100,9 +108,11 @@ export default function PrivacyPage() {
 
       <h3>Dream Images</h3>
       <p>
-        Disciple members may request up to 10 Dream Images per calendar month. To create an image,
-        we send up to the first 800 characters of the saved dream text to the AI image model. We
-        store the generated image with your account as image data.
+        Dream Images are coming soon for Disciple members. While that notice is showing, the site
+        does not create a Dream Image and does not send dream text to an image model. If Dream
+        Images are turned on later, a Disciple member may request up to 10 per calendar month. To
+        create an image, up to the first 800 characters of the saved dream text would be sent to
+        the AI image model, and the generated image would be stored with the account as image data.
       </p>
 
       <h3>Payment information</h3>
@@ -122,8 +132,8 @@ export default function PrivacyPage() {
         code does not include a separate analytics product, advertising pixel, or tracking tag.
       </p>
       <p>
-        The plans page loads a background photograph from Unsplash. Your browser contacts Unsplash
-        to fetch that image, and Unsplash may receive your IP address and browser information.
+        The plans page uses a decorative black and gold background drawn by the site itself. It
+        does not load a photograph from another website.
       </p>
 
       <h2>3. How we use information</h2>
@@ -190,9 +200,6 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Resend</strong> — delivery of password-reset emails and one-time mapping emails
-        </li>
-        <li>
-          <strong>Unsplash</strong> — delivery of the decorative background image on the plans page
         </li>
       </ul>
       <p>
