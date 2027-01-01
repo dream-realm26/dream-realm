@@ -5,11 +5,19 @@ import { useMemo, useState } from 'react'
 import { formatDay } from '@/lib/format'
 import { useLocalToday } from '@/lib/use-local-today'
 import { canUseFeature, featureUpsell } from '@/lib/features'
-import { buildSymbolPatterns, normalizeSymbolName } from '@/lib/patterns'
+import { mappingSearchEmptyMessage, searchDreamMappings } from '@/lib/mapping-search'
+import { buildPatternInsights, dreamHasSymbol, symbolCategory, trendLabel, type SymbolCategory } from '@/lib/patterns'
 import { interpretationPath } from '@/lib/tester'
 import type { DreamRecord } from '@/lib/types'
 
 type Tab = 'readings' | 'patterns'
+
+function monthLabel(month: string): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(month)
+  if (!match) return month
+  const parsed = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1))
+  return parsed.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
 
 export function ReadingsClient({
   plan,
@@ -26,29 +34,37 @@ export function ReadingsClient({
   const [symbolFilter, setSymbolFilter] = useState('')
   const [error, setError] = useState('')
 
-  const filteredDreams = useMemo(() => {
-    const q = appliedQuery.trim().toLowerCase()
+  const searchMatches = useMemo(() => {
     const sorted = [...dreams].sort((a, b) => {
       if (a.dreamDate !== b.dreamDate) return a.dreamDate < b.dreamDate ? 1 : -1
       return a.createdAt < b.createdAt ? 1 : -1
     })
-    const searched = !q
-      ? sorted
-      : sorted.filter(
-          (dream) =>
-            dream.dreamText.toLowerCase().includes(q) ||
-            dream.title.toLowerCase().includes(q) ||
-            dream.dreamDate.includes(q) ||
-            JSON.stringify(dream.result).toLowerCase().includes(q),
-        )
+    const searched = searchDreamMappings(sorted, appliedQuery)
     if (!symbolFilter) return searched
-    return searched.filter((dream) =>
-      (dream.result.symbols ?? []).some((symbol) => normalizeSymbolName(symbol.name) === symbolFilter),
-    )
+    return searched.filter((match) => dreamHasSymbol(match.dream, symbolFilter, dreams))
   }, [appliedQuery, dreams, symbolFilter])
 
-  const symbolPatterns = useMemo(() => buildSymbolPatterns(dreams), [dreams])
+  const insights = useMemo(() => buildPatternInsights(dreams), [dreams])
   const patternsAllowed = canUseFeature(plan, 'patterns')
+  const recurringSymbols = insights.symbols.filter((pattern) => pattern.count >= 2)
+  const otherSymbols = insights.symbols.filter((pattern) => pattern.count < 2)
+  const otherByCategory = useMemo(() => {
+    const groups = new Map<SymbolCategory, typeof otherSymbols>()
+    for (const pattern of otherSymbols) {
+      const category = symbolCategory(pattern.name)
+      const list = groups.get(category) ?? []
+      list.push(pattern)
+      groups.set(category, list)
+    }
+    return (['People', 'Colors', 'Actions', 'Objects', 'Other'] as SymbolCategory[])
+      .map((category) => ({ category, items: groups.get(category) ?? [] }))
+      .filter((group) => group.items.length)
+  }, [otherSymbols])
+
+  function viewSymbolDreams(key: string) {
+    setSymbolFilter(key)
+    setTab('readings')
+  }
 
   async function saveDreamDate(id: string, dreamDate: string) {
     setError('')
@@ -88,9 +104,13 @@ export function ReadingsClient({
         >
           <input
             type="search"
-            placeholder="Search symbols, words, or themes (e.g. door, water, house)..."
+            placeholder="Search symbols, words, dates, or themes (e.g. door, January 15, water)..."
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setAppliedQuery(e.target.value)
+              setTab('readings')
+            }}
             aria-label="Search dream mappings"
           />
           <button type="submit">Search</button>
@@ -130,17 +150,24 @@ export function ReadingsClient({
 
       {tab === 'readings' ? (
         <section className="journal-panel" aria-label="All Mappings">
-          {filteredDreams.length === 0 ? (
-            <p className="sub">{appliedQuery.trim() || symbolFilter ? 'No dream mappings match that search.' : 'No saved dream mappings yet.'}</p>
+          {searchMatches.length === 0 ? (
+            <p className="sub">
+              {appliedQuery.trim() || symbolFilter
+                ? mappingSearchEmptyMessage(appliedQuery || 'this symbol')
+                : 'No saved dream mappings yet.'}
+            </p>
           ) : (
-            filteredDreams.map((dream) => (
+            searchMatches.map(({ dream, reasons }) => (
               <article className="entry" key={dream.id}>
                 <div className="entry-date">{formatDay(dream.dreamDate)}</div>
                 <div className="entry-title">{dream.title}</div>
                 <div className="plan-badge">{dream.tier === 'disciple' ? 'Disciple' : 'Seeker'}</div>
                 <p className="entry-preview">{dream.dreamText.slice(0, 180)}</p>
+                {appliedQuery.trim() && reasons.length ? (
+                  <p className="search-match-note">Matched {reasons.join(', ')}</p>
+                ) : null}
                 <div className="entry-actions">
-                  <Link href={`/interpretations/${dream.id}`} className="entry-link">
+                  <Link href={`/dream-mapping/${dream.id}`} className="entry-link">
                     View mapping →
                   </Link>
                   <label className="inline-date">
@@ -165,55 +192,128 @@ export function ReadingsClient({
         <section className="journal-panel" aria-label="Your Patterns">
           {!patternsAllowed ? (
             <p className="feature-upsell">{featureUpsell('patterns')}</p>
+          ) : insights.mappingCount === 0 ? (
+            <p className="sub">Save a few mappings to see recurring symbols here.</p>
           ) : (
             <>
+              <div className="pattern-summary">
+                <article>
+                  <strong>{insights.mappingCount}</strong>
+                  <span>Saved mappings</span>
+                </article>
+                <article>
+                  <strong>{insights.recurringSymbolCount}</strong>
+                  <span>Symbols seen more than once</span>
+                </article>
+                <article>
+                  <strong>{insights.uniqueSymbolCount}</strong>
+                  <span>Distinct symbols after grouping</span>
+                </article>
+                <article>
+                  <strong>{insights.firstDate && insights.lastDate ? `${formatDay(insights.firstDate)} – ${formatDay(insights.lastDate)}` : '—'}</strong>
+                  <span>Dream dates covered</span>
+                </article>
+              </div>
+
               <h3 className="journal-panel-title">Recurring symbols</h3>
-              {symbolPatterns.length === 0 ? (
+              <p className="sub">Each symbol with the same meaning appears once. Choose a symbol to open those dreams.</p>
+              {insights.symbols.length === 0 ? (
                 <p className="sub">Save a few mappings to see recurring symbols here.</p>
               ) : (
-                <div className="pattern-bars">
-                  {symbolPatterns.map((pattern) => (
-                    <div className="pattern-row" key={pattern.key}>
-                      <div className="pattern-label">
-                        <strong>{pattern.name}</strong>
-                        <span>{pattern.count}</span>
-                      </div>
-                      <div className="pattern-bar" aria-hidden="true">
-                        <span style={{ width: `${Math.max(12, (pattern.count / symbolPatterns[0].count) * 100)}%` }} />
-                      </div>
-                      <button
-                        type="button"
-                        className="entry-link"
-                        onClick={() => {
-                          setSymbolFilter(pattern.key)
-                          setTab('readings')
-                        }}
-                      >
-                        View dreams
-                      </button>
+                <>
+                  {recurringSymbols.length ? (
+                    <div className="pattern-highlights">
+                      {recurringSymbols.slice(0, 6).map((pattern) => (
+                        <button
+                          type="button"
+                          className="pattern-highlight"
+                          key={pattern.key}
+                          onClick={() => viewSymbolDreams(pattern.key)}
+                        >
+                          <span className="pattern-highlight-top">
+                            <strong>{pattern.name}</strong>
+                            <span className="pattern-count">{pattern.count}</span>
+                          </span>
+                          <span className="pattern-meta">First seen {formatDay(pattern.firstSeen)} · Last seen {formatDay(pattern.lastSeen)}</span>
+                          <span className="pattern-meta">{trendLabel(pattern.trend)}</span>
+                          {pattern.verses.length ? (
+                            <span className="verse-chips">
+                              {pattern.verses.slice(0, 3).map((verse) => (
+                                <span className="verse-chip" key={verse.reference}>{verse.reference}</span>
+                              ))}
+                            </span>
+                          ) : null}
+                        </button>
+                      ))}
                     </div>
+                  ) : (
+                    <p className="sub">No symbol has appeared more than once yet.</p>
+                  )}
+
+                  {otherByCategory.length ? (
+                    <>
+                      <h3 className="journal-panel-title">Other symbols</h3>
+                      {otherByCategory.map((group) => (
+                        <div className="pattern-chip-group" key={group.category}>
+                          <p className="pattern-chip-label">{group.category}</p>
+                          <div className="pattern-chips">
+                            {group.items.map((pattern) => (
+                              <button
+                                type="button"
+                                className="pattern-chip"
+                                key={pattern.key}
+                                onClick={() => viewSymbolDreams(pattern.key)}
+                              >
+                                {pattern.name}
+                                <span className="pattern-count">{pattern.count}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </>
+                  ) : null}
+                </>
+              )}
+
+              <h3 className="journal-panel-title">Verses across mappings</h3>
+              {insights.verses.length === 0 ? (
+                <p className="sub">Scripture references will appear here as mappings are saved.</p>
+              ) : (
+                <div className="pattern-cards">
+                  {insights.verses.slice(0, 8).map((verse) => (
+                    <article className="pattern-card" key={verse.reference}>
+                      <div className="pattern-card-head">
+                        <h4>{verse.reference}</h4>
+                        <span>{verse.count}</span>
+                      </div>
+                      {verse.quote ? <p className="entry-preview">{verse.quote}</p> : null}
+                      <p className="pattern-meta">First seen {formatDay(verse.firstSeen)} · Last seen {formatDay(verse.lastSeen)}</p>
+                    </article>
                   ))}
                 </div>
               )}
-              <h3 className="journal-panel-title">Your Symbol Dictionary</h3>
-              <div className="notes-grid">
-                {symbolPatterns.filter((pattern) => pattern.count >= 2).map((pattern) => (
-                  <article className="note-card" key={`dict-${pattern.key}`}>
-                    <h4>{pattern.name.toUpperCase()}</h4>
-                    <p className="meaning">
-                      {pattern.meanings[0]
-                        ? `Some may see this as possibly connected with this stored meaning: ${pattern.meanings[0]}`
-                        : 'Some may see this as possibly carrying more than one biblical meaning.'}
-                    </p>
-                    <p className="possibilities">Appeared in {pattern.count} dreams</p>
-                    <div className="verse-chips">
-                      {pattern.verses.slice(0, 4).map((verse) => (
-                        <span className="verse-chip" key={verse.reference}>{verse.reference}</span>
-                      ))}
-                    </div>
-                  </article>
-                ))}
-              </div>
+
+              <h3 className="journal-panel-title">Over time</h3>
+              {insights.months.length === 0 ? (
+                <p className="sub">Monthly notes will appear after mappings are saved.</p>
+              ) : (
+                <div className="pattern-months">
+                  {insights.months.map((bucket) => (
+                    <article className="pattern-card" key={bucket.month}>
+                      <div className="pattern-card-head">
+                        <h4>{monthLabel(bucket.month)}</h4>
+                        <span>{bucket.mappingCount} {bucket.mappingCount === 1 ? 'mapping' : 'mappings'}</span>
+                      </div>
+                      <p className="pattern-meta">
+                        {bucket.topSymbols.length
+                          ? bucket.topSymbols.map((item) => `${item.name} (${item.count})`).join(' · ')
+                          : 'No symbols recorded'}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
             </>
           )}
         </section>

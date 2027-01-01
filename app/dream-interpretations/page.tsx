@@ -1,1 +1,5 @@
-export { default, dynamic } from '../readings/page'
+import { permanentRedirect } from 'next/navigation'
+
+export default function DreamInterpretationsRedirect() {
+  permanentRedirect('/dream-mapping')
+}

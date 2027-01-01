@@ -128,7 +128,7 @@ export const AVOIDED_FORTUNE_WORDS = ['reading', 'readings']
 
 /**
  * Dream-result wording the mapper must never use.
- * The mapping is a study aid, not an interpretation.
+ * The result is a Dream Mapping. Never call it an interpretation or a reading.
  * Scripture quotations may still keep the Bible's own words.
  */
 export const AVOIDED_INTERPRETATION_WORDS = [
@@ -213,8 +213,8 @@ Do not use counseling or therapy language such as: ${quotedList(BANNED_COUNSELIN
 Banned variants are also forbidden, including: ${quotedList(BANNED_PHRASE_VARIANTS)}.
 Do not output meta-instructions or labels such as "Emphasize this" or "emphasize this".
 Keep Scripture references and symbolic meanings, but frame every meaning as a possible mapping of biblical symbols.
-Call the dream result a mapping or mappings. Never call it a ${quotedList(AVOIDED_FORTUNE_WORDS)}. Those words can sound like fortune-telling. Ordinary uses such as reading Scripture are allowed when the sentence is about reading the Bible, not about the dream result.
-Never use ${quotedList(AVOIDED_INTERPRETATION_WORDS)} for the dream result. Do not say a dream is "open to multiple interpretations".
+Call the dream result a Dream Mapping or Dream Mappings. Never call it a ${quotedList(AVOIDED_FORTUNE_WORDS)}. Those words can sound like fortune-telling. Ordinary uses such as reading Scripture are allowed when the sentence is about reading the Bible, not about the dream result.
+Never use ${quotedList(AVOIDED_INTERPRETATION_WORDS)} for the dream result. Do not say a dream is "open to multiple interpretations". Never call the result a reading.
 Where guidance would naturally appear, do not give it. Instead: ${PRAYER_AND_COUNSEL_ENCOURAGEMENT}
 This prayer and biblical-counsel encouragement is allowed.
 Before finalizing, rewrite any sentence that reads as a directive, recommendation, counseling, unhedged certainty, or meta-instruction into tentative possibility language.`
@@ -235,5 +235,5 @@ Do not put Hebrew or Greek script, Strong's numbers, or transliterations in the 
 In storyHighlights, list the key English symbol words as they appear in the story. For each one, give only the matching Hebrew or Greek word in original script. Prefer Hebrew over Greek. Prefer the same original-language word that belongs on the symbol card.
 End the last paragraph with: "${STORY_CLOSING}"
 Never sound like advice or counseling. Never use New Age language.
-Never use ${quotedList(AVOIDED_INTERPRETATION_WORDS)} or ${quotedList(AVOIDED_FORTUNE_WORDS)} for the dream result.`
+Never use ${quotedList(AVOIDED_INTERPRETATION_WORDS)} or ${quotedList(AVOIDED_FORTUNE_WORDS)} for the dream result. Call the result a Dream Mapping.`
 }

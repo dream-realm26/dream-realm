@@ -25,7 +25,7 @@ export default async function DisciplePage({
         <p className="reading-back-links">
           <Link href="/dashboard" className="list-link">Dashboard</Link>
           {' · '}
-          <Link href="/readings" className="list-link">Dream Mapping</Link>
+          <Link href="/dream-mapping" className="list-link">Dream Mapping</Link>
         </p>
         <DreamForm
           tier="disciple"

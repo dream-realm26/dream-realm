@@ -52,16 +52,17 @@ async function sendEmail(message: { to: string; subject: string; text: string; h
 const invalid = await requestOneTimeMappingEmail({
   email: 'bad',
   payload,
-  sessionId: 'sess_test',
+  sessionId: `sess_test_${Date.now()}`,
   ip: '127.0.0.1',
   sendEmail,
 })
 assert(!invalid.ok && invalid.status === 400, 'Invalid email must be rejected before sending')
 
+const emailSession = `sess_test_${Date.now()}`
 const first = await requestOneTimeMappingEmail({
   email: 'Guest@Example.com',
   payload,
-  sessionId: 'sess_test',
+  sessionId: emailSession,
   ip: '127.0.0.1',
   sendEmail,
 })
@@ -73,7 +74,7 @@ for (let i = 0; i < 2; i += 1) {
   const again = await requestOneTimeMappingEmail({
     email: 'guest@example.com',
     payload,
-    sessionId: 'sess_test',
+    sessionId: emailSession,
     ip: '127.0.0.1',
     sendEmail,
   })
@@ -130,3 +131,4 @@ const discipleView = resultViews.slice(resultViews.indexOf('export function Disc
 assert((discipleView.match(/<OneTimeKeepNotice/g) || []).length === 1, 'The one-time result must show the not-saved notice once')
 
 console.log('One-time email, PDF filename, rate limit, and mapping progress checks passed')
+process.exit(0)

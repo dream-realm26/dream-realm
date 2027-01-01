@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { MemberShell } from '@/components/owner/MemberShell'
+import { formatDay } from '@/lib/format'
 import { requireMember } from '@/lib/require-member'
 import { pathWithQuery } from '@/lib/safe-next'
-import { listDreams } from '@/lib/store'
-import type { DiscipleResult } from '@/lib/types'
-
+import { appearanceCountLabel, buildScriptureIndex } from '@/lib/scripture-history'
+import { listDreams, listJournal } from '@/lib/store'
 
 export const dynamic = 'force-dynamic'
 export default async function ScripturePage({
@@ -13,43 +13,27 @@ export default async function ScripturePage({
   searchParams?: Record<string, string | string[] | undefined>
 }) {
   const user = await requireMember(pathWithQuery('/scripture', searchParams))
-  const dreams = await listDreams(user.id)
-  const items: { reference: string; quote: string; dreamId: string; title: string }[] = []
-
-  for (const dream of dreams) {
-    if (dream.tier !== 'disciple') continue
-    const result = dream.result as DiscipleResult
-    if (result.scriptureAnchor) {
-      items.push({
-        reference: result.scriptureAnchor,
-        quote: result.scriptureAnchorQuote || 'Scripture anchor for this mapping.',
-        dreamId: dream.id,
-        title: dream.title,
-      })
-    }
-    for (const symbol of result.symbols) {
-      for (const scripture of symbol.scriptures) {
-        items.push({
-          reference: scripture.reference,
-          quote: scripture.quote,
-          dreamId: dream.id,
-          title: dream.title,
-        })
-      }
-    }
-  }
+  const [dreams, journal] = await Promise.all([listDreams(user.id), listJournal(user.id)])
+  const items = buildScriptureIndex(dreams, journal)
 
   return (
     <MemberShell active="/scripture">
         <h2 className="page-heading">Scripture Index</h2>
-        <p className="sub">Scriptures referenced across your saved mappings.</p>
-        {items.map((item, i) => (
-          <div className="entry" key={`${item.reference}-${i}`}>
+        <p className="sub">Scriptures referenced across your saved mappings and journal entries.</p>
+        {items.map((item) => (
+          <div className="entry" key={item.key}>
             <div className="entry-title">{item.reference}</div>
             <p className="entry-preview">{item.quote}</p>
-            <Link href={`/interpretations/${item.dreamId}`} className="entry-link">
-              From {item.title} →
-            </Link>
+            <p className="scripture-count">{appearanceCountLabel(item.appearances.length)}</p>
+            <ul className="scripture-appearances">
+              {item.appearances.map((appearance) => (
+                <li key={`${appearance.kind}-${appearance.id}`}>
+                  <Link href={appearance.href} className="entry-link">
+                    {appearance.kind === 'journal' ? 'Journal' : 'Mapping'}: {appearance.title} · {formatDay(appearance.date)} →
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
         {items.length === 0 ? <p className="sub">No scripture references saved yet.</p> : null}

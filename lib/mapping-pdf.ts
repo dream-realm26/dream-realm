@@ -20,8 +20,8 @@ const PAGE_WIDTH = 612
 const PAGE_HEIGHT = 792
 const MARGIN = 54
 const TEXT = rgb(0.12, 0.12, 0.12)
-const GOLD = rgb(0.45, 0.38, 0.24)
-const RULE = rgb(0.79, 0.72, 0.59)
+const GOLD = rgb(0.29, 0.22, 0.08)
+const RULE = rgb(0.42, 0.32, 0.12)
 
 export async function buildOneTimeMappingPdf(
   payload: OneTimeMappingPayload,

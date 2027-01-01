@@ -400,6 +400,143 @@
   cursor: pointer;
 }
 .unfold-journal:disabled { color: #777; cursor: not-allowed; }
+.pattern-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.4rem;
+}
+.pattern-summary article {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 0.8rem;
+}
+.pattern-summary strong {
+  display: block;
+  color: var(--gold);
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+.pattern-summary span,
+.pattern-meta,
+.pattern-variants,
+.search-match-note,
+.scripture-count {
+  display: block;
+  font-size: 0.82rem;
+  opacity: 0.8;
+  margin: 0.25rem 0;
+}
+.pattern-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+.pattern-highlight {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #111111;
+  border: 1px solid #c9b896;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.pattern-highlight-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  color: #c9b896;
+  margin-bottom: 0.35rem;
+}
+.pattern-highlight strong { font-weight: 500; }
+.pattern-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #c9b896;
+  color: #070707;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.pattern-chip-group { margin-bottom: 0.9rem; }
+.pattern-chip-label {
+  color: #c9b896;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+.pattern-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.pattern-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #111111;
+  border: 1px solid #c9b896;
+  border-radius: 999px;
+  padding: 0.28rem 0.4rem 0.28rem 0.7rem;
+  color: #c9b896;
+  font-family: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.pattern-cards,
+.pattern-months {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.4rem;
+}
+.pattern-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.pattern-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+.pattern-card-head h4 {
+  margin: 0;
+  font-weight: 500;
+}
+.scripture-appearances {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+}
+.shared-dreams-submit label,
+.shared-dreams-submit select {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0 0.7rem;
+}
+.shared-dreams-submit select {
+  padding: 0.6rem 0.7rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font-family: inherit;
+}
 .pattern-bars { margin-bottom: 1.5rem; }
 .pattern-row { margin-bottom: 0.9rem; }
 .pattern-label { display: flex; justify-content: space-between; color: var(--gold); margin-bottom: 0.3rem; }
@@ -1764,6 +1901,8 @@
   .inline-date { width: 100%; }
   .similar-grid { grid-template-columns: 1fr; }
   .notes-grid { grid-template-columns: 1fr; }
+  .pattern-highlights { grid-template-columns: 1fr; }
+  .pattern-summary { grid-template-columns: 1fr 1fr; }
   .possible-meanings-box { padding: 1.05rem 0.95rem 0.3rem; }
   .possible-meanings-callout { font-size: 1.02rem; padding: 0.9rem 0.95rem; }
   .about-how-grid { grid-template-columns: 1fr; }
@@ -1781,11 +1920,11 @@
   }
   .note-card, .prayer-box, .dreamed-chip, .possible-meanings-box, .possible-meanings-callout {
     background: #fff !important;
-    border-color: #c9b896 !important;
-    color: #222 !important;
+    border-color: #6b5218 !important;
+    color: #1a1a1a !important;
   }
   .result-title, .section-title, .note-card h4, .dreamed-chip {
-    color: #6f6248 !important;
+    color: #4a3810 !important;
   }
 }
 

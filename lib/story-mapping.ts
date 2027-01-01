@@ -59,15 +59,15 @@ function replaceOutsideQuotes(text: string, replace: (chunk: string) => string):
 export function sanitizeMappingOutput(text: string): string {
   return replaceOutsideQuotes(text, (chunk) =>
     chunk
-      .replace(/\bopen to multiple interpretations\b/gi, 'open to more than one possible mapping')
-      .replace(/\binterpretations\b/gi, 'mappings')
-      .replace(/\binterpretation\b/gi, 'mapping')
-      .replace(/\binterpreting\b/gi, 'mapping')
+      .replace(/\bopen to multiple interpretations\b/gi, 'open to more than one possible Dream Mapping')
+      .replace(/\binterpretations\b/gi, 'Dream Mappings')
+      .replace(/\binterpretation\b/gi, 'Dream Mapping')
+      .replace(/\binterpreting\b/gi, 'Dream Mapping')
       .replace(/\binterprets\b/gi, 'maps')
       .replace(/\binterpreted\b/gi, 'mapped')
       .replace(/\binterpret\b/gi, 'map')
-      .replace(/\bdream readings?\b/gi, 'dream mapping')
-      .replace(/\bthis reading\b/gi, 'this mapping'),
+      .replace(/\bdream readings?\b/gi, 'Dream Mapping')
+      .replace(/\bthis reading\b/gi, 'this Dream Mapping'),
   )
 }
 

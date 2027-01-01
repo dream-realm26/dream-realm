@@ -1,3 +1,7 @@
+import { canonicalSymbolKey, clusterSymbolNames, symbolHead } from './patterns'
+
+export { localVerseForDay as verseOfTheDay } from './verse-of-the-day'
+
 export function formatDate(iso: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return formatDay(iso)
   return new Date(iso).toLocaleDateString('en-US', {
@@ -39,32 +43,22 @@ export function highlightDream(text: string, words: string[]): Array<{ text: str
   return parts
 }
 
-const VERSES = [
-  { text: '“Your word is a lamp to my feet and a light to my path.”', ref: 'Psalm 119:105' },
-  { text: '“For God speaks in one way, and in two, though man does not perceive it.”', ref: 'Job 33:14' },
-  { text: '“Do not interpretations belong to God?”', ref: 'Genesis 40:8' },
-  { text: '“If any of you lacks wisdom, let him ask God.”', ref: 'James 1:5' },
-  { text: '“Trust in the Lord with all your heart.”', ref: 'Proverbs 3:5' },
-  { text: '“The Lord is my shepherd; I shall not want.”', ref: 'Psalm 23:1' },
-  { text: '“Come to me, all who labor and are heavy laden, and I will give you rest.”', ref: 'Matthew 11:28' },
-]
-
-export function verseOfTheDay() {
-  const start = Date.UTC(new Date().getUTCFullYear(), 0, 0)
-  const day = Math.floor((Date.now() - start) / 86400000)
-  return VERSES[day % VERSES.length]
-}
-
 export function recurringPatterns(
   dreams: { createdAt: string; result: { symbols?: { name: string }[] } }[],
   journal: { body: string; createdAt: string }[],
 ) {
-  const counts = new Map<string, { count: number; dates: string[] }>()
+  const counts = new Map<string, { count: number; dates: string[]; name: string }>()
+  const names = dreams.flatMap((dream) => (dream.result.symbols ?? []).map((symbol) => symbol.name))
+  const clustered = clusterSymbolNames(names)
   for (const dream of dreams) {
+    const seen = new Set<string>()
     for (const symbol of dream.result.symbols ?? []) {
-      const key = symbol.name.trim()
-      if (!key) continue
-      const current = counts.get(key) ?? { count: 0, dates: [] }
+      const raw = symbol.name.trim()
+      if (!raw) continue
+      const key = clustered.get(raw) || canonicalSymbolKey(raw)
+      if (!key || seen.has(key)) continue
+      seen.add(key)
+      const current = counts.get(key) ?? { count: 0, dates: [], name: symbolHead(raw) || raw }
       current.count += 1
       current.dates.push(formatDate(dream.createdAt))
       counts.set(key, current)
@@ -82,8 +76,8 @@ export function recurringPatterns(
     .filter(([, value]) => value.count >= 2)
     .sort((a, b) => b[1].count - a[1].count)
     .slice(0, 8)
-    .map(([name, value]) => ({
-      name,
+    .map(([, value]) => ({
+      name: value.name,
       detail: `appeared in ${value.count} saved notes (${Array.from(new Set(value.dates)).slice(0, 4).join(', ')})`,
     }))
 }

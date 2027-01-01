@@ -57,7 +57,7 @@ export default function AboutPage() {
         </blockquote>
 
         <p className="about-stories">
-          <Link href="/testimonies">Stories that unfolded</Link>
+          <Link href="/shared-dreams">Shared Dreams</Link>
         </p>
 
         <section className="about-how" id="how-it-works" aria-labelledby="how-it-works-heading">
@@ -94,7 +94,7 @@ export default function AboutPage() {
           <ol className="about-believe-grid">
             <li>
               <span className="about-how-num">1</span>
-              <p>The Bible is God&apos;s Word and the final authority. Every dream and every interpretation is weighed against Scripture, never placed above it.</p>
+              <p>The Bible is God&apos;s Word and the final authority. Every dream and every Dream Mapping is weighed against Scripture, never placed above it.</p>
               <p className="about-believe-verse">
                 <em>&quot;All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness.&quot;</em> 2 Timothy 3:16
               </p>
@@ -125,14 +125,14 @@ export default function AboutPage() {
             </li>
             <li>
               <span className="about-how-num">5</span>
-              <p>Interpretation belongs to God. Dream Realm offers possible meanings for study, not final answers or predictions.</p>
+              <p>Dream Mapping belongs to God. Dream Realm offers possible meanings for study, not final answers or predictions.</p>
               <p className="about-believe-verse">
                 <em>&quot;Do not interpretations belong to God?&quot;</em> Genesis 40:8
               </p>
             </li>
             <li>
               <span className="about-how-num">6</span>
-              <p>Everything should be tested. Interpretations are meant to be weighed prayerfully against the Word.</p>
+              <p>Everything should be tested. Dream Mappings are meant to be weighed prayerfully against the Word.</p>
               <p className="about-believe-verse">
                 <em>&quot;Prove all things; hold fast that which is good.&quot;</em> 1 Thessalonians 5:21
               </p>

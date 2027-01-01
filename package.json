@@ -22,7 +22,10 @@
     "import:bible": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/import-bible-data.ts",
     "test:reset": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-password-reset.ts",
     "test:one-time-keep": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-one-time-keep.ts",
-    "test:testimonies": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-testimonies.ts"
+    "test:testimonies": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-testimonies.ts",
+    "test:features": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-member-features.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.217",

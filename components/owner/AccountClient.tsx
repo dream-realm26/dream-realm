@@ -61,14 +61,24 @@ export function AccountClient({
     else setMessage(data.error || 'The billing portal could not be opened just now. Please try again in a moment.')
   }
 
-  async function exportData() {
-    const res = await fetch('/api/account')
-    const data = await res.json()
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  async function exportData(format: 'docx' | 'json') {
+    const res = await fetch(`/api/account?format=${format}`)
+    if (format === 'json') {
+      const data = await res.json()
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'dream-realm-data.json'
+      a.click()
+      URL.revokeObjectURL(url)
+      return
+    }
+    const blob = await res.blob()
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'dream-realm-data.json'
+    a.download = 'dream-realm-data.docx'
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -213,8 +223,11 @@ export function AccountClient({
       <div className="account-section">
         <h3>Data</h3>
         <p>Download a copy of your saved dreams and journal entries.</p>
-        <button type="button" className="outline-btn" onClick={exportData}>
+        <button type="button" className="outline-btn" onClick={() => void exportData('docx')}>
           Export My Data
+        </button>
+        <button type="button" className="entry-link" style={{ background: 'none', border: 'none', padding: 0, marginLeft: '0.8rem' }} onClick={() => void exportData('json')}>
+          Download JSON instead
         </button>
       </div>
 
