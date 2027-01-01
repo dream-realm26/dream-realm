@@ -1511,6 +1511,7 @@
   border-radius: 10px;
   margin-bottom: 0.55rem;
   padding: 0.15rem 0.9rem;
+  scroll-margin-top: 1.2rem;
 }
 .faq-item summary {
   cursor: pointer;
@@ -1529,16 +1530,12 @@
   font-size: 1.02rem;
   line-height: 1.7;
 }
-
-.about-stories {
-  text-align: center;
-  margin: 1.4rem 0 0;
-}
-.about-stories a {
+.faq-item p a {
   color: var(--gold);
-  text-decoration: none;
 }
-.about-stories a:hover { text-decoration: underline; }
+#humble-by-design {
+  scroll-margin-top: 1.2rem;
+}
 .about-inpage {
   display: flex;
   flex-wrap: wrap;
@@ -1802,18 +1799,6 @@
 }
 .outline-btn.active-filter {
   background: var(--gold-wash);
-}
-
-.about-quote {
-  margin: 2rem 0 0;
-  padding: 1.2rem 1.3rem;
-  border-left: 2px solid var(--gold);
-  background: var(--surface);
-  color: var(--gold);
-  font-size: 1.2rem;
-  font-style: italic;
-  line-height: 1.7;
-  text-align: center;
 }
 
 .legal-doc {

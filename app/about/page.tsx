@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { FaqHashOpen } from '@/components/owner/FaqHashOpen'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { FAQ_GROUPS, faqJsonLd } from '@/lib/faq'
 
@@ -15,6 +16,41 @@ export const metadata: Metadata = {
     title: 'About Dream Realm',
     description: 'Why Dream Realm exists: a private place to record dreams, study Scripture, and notice returning patterns.',
   },
+}
+
+const FAQ_LINK = /\[([^\]]+)\]\(([^)]+)\)/g
+
+function FaqAnswer({ text }: { text: string }) {
+  const parts: Array<string | { label: string; href: string }> = []
+  let lastIndex = 0
+  const matcher = new RegExp(FAQ_LINK.source, 'g')
+  let match = matcher.exec(text)
+  while (match) {
+    const index = match.index
+    if (index > lastIndex) parts.push(text.slice(lastIndex, index))
+    parts.push({ label: match[1], href: match[2] })
+    lastIndex = index + match[0].length
+    match = matcher.exec(text)
+  }
+  if (lastIndex < text.length) parts.push(text.slice(lastIndex))
+
+  return (
+    <p>
+      {parts.map((part, index) =>
+        typeof part === 'string' ? (
+          part
+        ) : part.href.startsWith('#') ? (
+          <a key={`${part.href}-${index}`} href={part.href}>
+            {part.label}
+          </a>
+        ) : (
+          <Link key={`${part.href}-${index}`} href={part.href}>
+            {part.label}
+          </Link>
+        ),
+      )}
+    </p>
+  )
 }
 
 export default function AboutPage() {
@@ -41,7 +77,7 @@ export default function AboutPage() {
 
         <h2>Why Dream Realm</h2>
         <p>
-          <strong>Scripture is full of dreams.</strong> God spoke through dreams to Joseph, Jacob, Daniel, Solomon, Joseph the husband of Mary and the wise men. Joel 2:28 says &quot;your old men shall dream dreams.&quot; Dream Realm keeps the conversation about your dreams rooted in the Bible, not in secular dream dictionaries.
+          <strong>Scripture is full of dreams.</strong> God spoke through dreams to Joseph, Jacob, Daniel, Solomon, Joseph the husband of Mary and the wise men. Dream Realm keeps the conversation about your dreams rooted in the Bible, not in secular dream dictionaries.
         </p>
         <p>
           <strong>Study that used to take hours.</strong> Finding the Hebrew or Greek behind a symbol, its Strong&apos;s number and the related verses once took a concordance and an afternoon. Dream Realm gathers them for you in a moment.
@@ -49,23 +85,11 @@ export default function AboutPage() {
         <p>
           <strong>See the patterns.</strong> Most dreams are forgotten or buried in a notebook. Dream Realm helps you see what keeps returning over weeks and months.
         </p>
-        <p>
-          <strong>Humble by design.</strong> Dream Realm never says &quot;God is telling you…&quot; Every mapping is offered as a possibility for your own study and reflection, and it points you back to prayer, Scripture and trusted biblical counsel. &quot;Prove all things; hold fast that which is good.&quot; (1 Thessalonians 5:21)
+        <p id="humble-by-design">
+          <strong>Humble by design.</strong> Dream Realm never says &quot;God is telling you…&quot; A Dream Mapping is only a possibility for study. It never speaks for God, and it points back to prayer, Scripture and trusted biblical counsel. Dream Realm uses AI the way you might use a concordance or a commentary: to help you study. It doesn&apos;t replace the Holy Spirit, your pastor, or your own time in the Word.
         </p>
         <p>
           <strong>Private and personal.</strong> Some dreams are too personal to share right away. Dream Realm gives you a quiet place to reflect before you bring them to God in prayer and to the people you trust.
-        </p>
-
-        <h2>A study tool, not a prophet</h2>
-        <p>
-          Dream Realm uses AI the way you might use a concordance or a commentary: to help you study. It doesn&apos;t replace the Holy Spirit, your pastor, or your own time in the Word. Every result should be weighed against Scripture.
-        </p>
-        <blockquote className="about-quote">
-          &quot;For God speaketh once, yea twice, yet man perceiveth it not. In a dream, in a vision of the night…&quot; (Job 33:14–15)
-        </blockquote>
-
-        <p className="about-stories">
-          <Link href="/shared-dreams">Shared Dreams</Link>
         </p>
 
         <section className="about-how" id="how-it-works" aria-labelledby="how-it-works-heading">
@@ -74,19 +98,19 @@ export default function AboutPage() {
             <li>
               <span className="about-how-num">1</span>
               <h3>Write or speak your dream</h3>
-              <p>Type the dream, or speak it where the browser supports voice capture. The date can be set to the day of the dream, including an earlier day.</p>
+              <p>Type the dream, or speak it where the browser supports voice capture. If speech recognition is unavailable, the form still accepts typed text. The date can be set to the day of the dream, including an earlier day. It cannot be a future date, and it cannot be earlier than 1900. A saved mapping&apos;s dream date can also be edited later from Dream Mapping.</p>
             </li>
             <li>
               <span className="about-how-num">2</span>
               <h3>Receive a mapping</h3>
               <p>The mapping offers possible symbolic meanings, Scripture references, and Hebrew and Greek word studies. The wording stays tentative, and a mapping is never advice.</p>
-              <p className="about-how-plan">Free mappings give a short symbol overview. Seeker and Disciple add Strong’s numbers and similar Scripture passages. Disciple adds fuller Hebrew and Greek notes. A prayer prompt is on Seeker, Disciple, and the one-time report.</p>
+              <p className="about-how-plan">Plan differences are listed in the FAQ.</p>
             </li>
             <li>
               <span className="about-how-num">3</span>
               <h3>Pray and reflect</h3>
               <p>Personal reflections can be kept in My Journal. A mapping may point back to prayer and to biblical and spiritual counsel for personal discernment.</p>
-              <p className="about-how-plan">My Journal is a Seeker and Disciple feature. The prayer prompt is on Seeker, Disciple, and the one-time report.</p>
+              <p className="about-how-plan">My Journal is a Seeker and Disciple feature. A prayer prompt is on Seeker, Disciple, and the one-time report.</p>
             </li>
             <li>
               <span className="about-how-num">4</span>
@@ -102,7 +126,7 @@ export default function AboutPage() {
           <ol className="about-believe-grid">
             <li>
               <span className="about-how-num">1</span>
-              <p>The Bible is God&apos;s Word and the final authority. Every dream and every Dream Mapping is weighed against Scripture, never placed above it.</p>
+              <p>The Bible is God&apos;s Word and the final authority.</p>
               <p className="about-believe-verse">
                 <em>&quot;All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness.&quot;</em> 2 Timothy 3:16
               </p>
@@ -133,21 +157,21 @@ export default function AboutPage() {
             </li>
             <li>
               <span className="about-how-num">5</span>
-              <p>Dream Mapping belongs to God. Dream Realm offers possible meanings for study, not final answers or predictions.</p>
+              <p>Dream Mapping belongs to God. A Dream Mapping is only a possibility for study. It never speaks for God, and it points back to prayer, Scripture and trusted biblical counsel.</p>
               <p className="about-believe-verse">
                 <em>&quot;Do not interpretations belong to God?&quot;</em> Genesis 40:8
               </p>
             </li>
             <li>
               <span className="about-how-num">6</span>
-              <p>Everything should be tested. Dream Mappings are meant to be weighed prayerfully against the Word.</p>
+              <p>Everything should be tested.</p>
               <p className="about-believe-verse">
                 <em>&quot;Prove all things; hold fast that which is good.&quot;</em> 1 Thessalonians 5:21
               </p>
             </li>
             <li>
               <span className="about-how-num">7</span>
-              <p>Wisdom comes through prayer and godly counsel. We believe in seeking the Lord and trusted spiritual counsel, not leaning on a website.</p>
+              <p>Wisdom comes through prayer and godly counsel.</p>
               <p className="about-believe-verse">
                 <em>&quot;If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.&quot;</em> James 1:5
               </p>
@@ -190,19 +214,19 @@ export default function AboutPage() {
           </div>
           <p>
             These sources were reformatted and adapted for display in Dream Realm mappings.
-            A mapping remains a humble study aid, to be weighed with prayer, Scripture, and trusted biblical counsel.
           </p>
         </section>
 
         <section className="about-faq" id="faq" aria-labelledby="faq-heading">
+          <FaqHashOpen />
           <h2 id="faq-heading">Frequently Asked Questions</h2>
           {FAQ_GROUPS.map((group) => (
             <div className="faq-group" key={group.heading}>
               <h3>{group.heading}</h3>
               {group.items.map((item) => (
-                <details className="faq-item" key={item.question}>
+                <details className="faq-item" id={item.id} key={item.question}>
                   <summary>{item.question}</summary>
-                  <p>{item.answer}</p>
+                  <FaqAnswer text={item.answer} />
                 </details>
               ))}
             </div>
