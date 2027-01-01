@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
+import { DeleteMappingButton } from './DeleteMappingButton'
 import { formatDay } from '@/lib/format'
 import { useLocalToday } from '@/lib/use-local-today'
 import { canUseFeature, featureUpsell } from '@/lib/features'
@@ -56,13 +57,15 @@ export function ReadingsClient({
   plan,
   dreams: initialDreams,
   biblicalLinks,
+  initialTab = 'readings',
 }: {
   plan: 'seeker' | 'disciple'
   dreams: DreamRecord[]
   biblicalLinks: Record<string, BiblicalLink>
+  initialTab?: Tab
 }) {
   const today = useLocalToday()
-  const [tab, setTab] = useState<Tab>('readings')
+  const [tab, setTab] = useState<Tab>(initialTab)
   const [dreams, setDreams] = useState(initialDreams)
   const [query, setQuery] = useState('')
   const [appliedQuery, setAppliedQuery] = useState('')
@@ -167,7 +170,7 @@ export function ReadingsClient({
 
   return (
     <>
-      <h2 className="page-heading">Dream Mapping</h2>
+      <h1 className="page-heading">Dream Mapping</h1>
       <p className="sub">Saved mappings for your dreams, with dates, search, and patterns.</p>
       {interpretationPath(plan) ? (
         <p className="new-reading-wrap">
@@ -254,6 +257,7 @@ export function ReadingsClient({
                   <Link href={`/dream-mapping/${dream.id}`} className="entry-link">
                     View mapping →
                   </Link>
+                  <DeleteMappingButton dreamId={dream.id} />
                   <label className="inline-date">
                     Dream date
                     <input

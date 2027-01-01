@@ -1,6 +1,9 @@
 import { DreamForm } from '@/components/owner/DreamForm'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
+import { pageMetadata } from '@/lib/page-metadata'
+
+export const metadata = pageMetadata('Free Dream Mapping', 'Start a free Dream Mapping.')
 
 export const dynamic = 'force-dynamic'
 

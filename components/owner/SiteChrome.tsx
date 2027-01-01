@@ -3,7 +3,7 @@ import Link from 'next/link'
 export function OwnerFooter() {
   return (
     <footer className="owner-footer">
-      © 2026 Dream Realm. All rights reserved. &nbsp;|&nbsp; Grounded in Scripture. Led by the Spirit.
+      © {new Date().getFullYear()} Dream Realm. All rights reserved. &nbsp;|&nbsp; Grounded in Scripture. Led by the Spirit.
       <div className="owner-footer-links">
         <Link href="/about">About</Link>
         &nbsp;·&nbsp;

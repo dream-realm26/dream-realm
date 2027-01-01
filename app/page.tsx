@@ -70,6 +70,7 @@ export default async function Home() {
         <Link href="/privacy">Privacy Policy</Link>
         {' · '}
         <Link href="/terms">Terms of Service</Link>
+        <p>© {new Date().getFullYear()} Dream Realm. All rights reserved.</p>
       </footer>
     </main>
   )

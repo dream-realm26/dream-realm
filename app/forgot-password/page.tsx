@@ -8,7 +8,16 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Forgot Password — Dream Realm',
+  description: 'Request a password reset link for your Dream Realm account.',
   robots: { index: false, follow: false },
+  openGraph: {
+    title: 'Forgot Password — Dream Realm',
+    description: 'Request a password reset link for your Dream Realm account.',
+  },
+  twitter: {
+    title: 'Forgot Password — Dream Realm',
+    description: 'Request a password reset link for your Dream Realm account.',
+  },
 }
 
 export default function ForgotPasswordPage() {

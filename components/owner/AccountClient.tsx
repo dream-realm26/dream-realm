@@ -11,6 +11,7 @@ export function AccountClient({
   effectivePlan,
   testerAccessEndsAt,
   marketingOptIn,
+  hasBillingAccount,
 }: {
   email: string
   name: string
@@ -18,6 +19,7 @@ export function AccountClient({
   effectivePlan: Plan
   testerAccessEndsAt: string | null
   marketingOptIn: boolean
+  hasBillingAccount: boolean
 }) {
   const [profileName, setProfileName] = useState(name)
   const [editing, setEditing] = useState(false)
@@ -35,7 +37,7 @@ export function AccountClient({
     effectivePlan === 'disciple' ? 'Disciple' : effectivePlan === 'seeker' ? 'Seeker' : 'No paid plan'
   const planCopy =
     effectivePlan === 'disciple'
-      ? 'Full access to all symbols, Hebrew & Greek notes, Strong’s numbers, reflection points, Journal research, and Dream Image (10/month).'
+      ? 'Full access to all symbols, Hebrew & Greek notes, Strong’s numbers, reflection points, Journal research, and Dream Images, which are coming soon.'
       : effectivePlan === 'seeker'
         ? 'Symbols, Strong’s numbers, saved history, and Journal research.'
         : 'Redeem a tester code or choose a plan to open saved mappings and the journal.'
@@ -85,7 +87,7 @@ export function AccountClient({
 
   return (
     <div className="account-main">
-      <h2 className="page-heading">Account</h2>
+      <h1 className="page-heading">Account</h1>
       {message ? <p className="setup-note">{message}</p> : null}
 
       <div className="account-section">
@@ -94,45 +96,53 @@ export function AccountClient({
         <p>{planCopy}</p>
         {plan !== 'none' && effectivePlan !== plan ? <p>Paid plan: {plan === 'seeker' ? 'Seeker' : 'Disciple'}</p> : null}
         {testerEndsLabel ? <p>Tester access, ends {testerEndsLabel}</p> : null}
-        <button type="button" className="outline-btn" onClick={manage}>
-          Manage Subscription
-        </button>
+        {hasBillingAccount ? (
+          <button type="button" className="outline-btn" onClick={manage}>
+            Manage Subscription
+          </button>
+        ) : null}
       </div>
 
       <div className="account-section">
         <h3>Have a tester code?</h3>
-        <label htmlFor="tester-code">Tester code</label>
-        <input
-          id="tester-code"
-          value={testerCode}
-          onChange={(e) => setTesterCode(e.target.value)}
-          placeholder="DREAM-XXXX-XXXX"
-          autoComplete="off"
-        />
-        <button
-          type="button"
-          className="outline-btn"
-          onClick={async () => {
-            setTesterNote('')
-            const res = await fetch('/api/tester-codes/redeem', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ code: testerCode }),
-            })
-            const data = await res.json()
-            if (!res.ok) {
-              setTesterNote(data.error || 'Could not redeem that code.')
-              return
-            }
-            setTesterEndsAt(data.expiresAt)
-            setTesterCode('')
-            setTesterNote('Tester access is on.')
-            window.location.reload()
-          }}
-        >
-          Redeem
-        </button>
-        {testerNote ? <p className="setup-note">{testerNote}</p> : null}
+        {testerEndsAt ? (
+          <p>Tester access is on{testerEndsLabel ? `, and ends ${testerEndsLabel}` : ''}.</p>
+        ) : (
+          <>
+            <label htmlFor="tester-code">Tester code</label>
+            <input
+              id="tester-code"
+              value={testerCode}
+              onChange={(e) => setTesterCode(e.target.value)}
+              placeholder="DREAM-XXXX-XXXX"
+              autoComplete="off"
+            />
+            <button
+              type="button"
+              className="outline-btn"
+              onClick={async () => {
+                setTesterNote('')
+                const res = await fetch('/api/tester-codes/redeem', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ code: testerCode }),
+                })
+                const data = await res.json()
+                if (!res.ok) {
+                  setTesterNote(data.error || 'Could not redeem that code.')
+                  return
+                }
+                setTesterEndsAt(data.expiresAt)
+                setTesterCode('')
+                setTesterNote('Tester access is on.')
+                window.location.reload()
+              }}
+            >
+              Redeem
+            </button>
+            {testerNote ? <p className="setup-note" role="status">{testerNote}</p> : null}
+          </>
+        )}
       </div>
 
       <div className="account-section">
@@ -140,7 +150,8 @@ export function AccountClient({
         <p>Email: {email}</p>
         {editing ? (
           <>
-            <input value={profileName} onChange={(e) => setProfileName(e.target.value)} />
+            <label htmlFor="profile-name">Name</label>
+            <input id="profile-name" value={profileName} onChange={(e) => setProfileName(e.target.value)} />
             <button
               type="button"
               className="outline-btn"
@@ -196,8 +207,10 @@ export function AccountClient({
         <h3>Password & Security</h3>
         {changingPassword ? (
           <>
-            <input type="password" placeholder="Current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
-            <input type="password" placeholder="New password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+            <label htmlFor="current-password">Current password</label>
+            <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+            <label htmlFor="new-password">New password</label>
+            <input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
             <button
               type="button"
               className="outline-btn"

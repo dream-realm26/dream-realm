@@ -2,6 +2,9 @@ import { Suspense } from 'react'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { SignInForm } from '@/components/owner/SignInForm'
+import { pageMetadata } from '@/lib/page-metadata'
+
+export const metadata = pageMetadata('Sign in', 'Sign in to your Dream Realm account.')
 
 export const dynamic = 'force-dynamic'
 

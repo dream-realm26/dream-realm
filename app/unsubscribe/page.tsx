@@ -2,15 +2,18 @@ import Link from 'next/link'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { findUserByUnsubscribeToken, setMarketingOptIn } from '@/lib/store'
+import { pageMetadata } from '@/lib/page-metadata'
+
+export const metadata = pageMetadata('Unsubscribe', 'Turn off marketing email from Dream Realm.')
 
 export const dynamic = 'force-dynamic'
 
 export default async function UnsubscribePage({
   searchParams,
 }: {
-  searchParams?: { token?: string }
+  searchParams?: Promise<{ token?: string } | undefined>
 }) {
-  const token = searchParams?.token?.trim() ?? ''
+  const token = (await searchParams)?.token?.trim() ?? ''
   const user = token ? await findUserByUnsubscribeToken(token) : null
   if (user?.marketingOptIn) {
     await setMarketingOptIn(user.id, false)

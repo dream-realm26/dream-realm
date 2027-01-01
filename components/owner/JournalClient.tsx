@@ -121,9 +121,9 @@ export function JournalClient({
 
   return (
     <>
-      <h2 className="page-heading">
+      <h1 className="page-heading">
         Journal <span style={{ fontSize: '0.7rem', opacity: 0.6 }}>({plan === 'disciple' ? 'Disciple' : 'Seeker'})</span>
-      </h2>
+      </h1>
       <p className="sub">A private place for personal reflections and feelings about your dreams.</p>
 
       <div className="search-box">

@@ -4,6 +4,14 @@ import { LegalPage, LegalPlaceholder } from '@/components/owner/LegalPage'
 export const metadata: Metadata = {
   title: 'Terms of Service — Dream Realm',
   description: 'Terms governing use of Dream Realm, including accounts, billing, and AI mappings.',
+  openGraph: {
+    title: 'Terms of Service — Dream Realm',
+    description: 'Terms governing use of Dream Realm, including accounts, billing, and AI mappings.',
+  },
+  twitter: {
+    title: 'Terms of Service — Dream Realm',
+    description: 'Terms governing use of Dream Realm, including accounts, billing, and AI mappings.',
+  },
 }
 
 export default function TermsPage() {
@@ -27,7 +35,7 @@ export default function TermsPage() {
         Dream Realm is an AI-powered biblical dream mapping platform. It offers a free
         symbol mapping, paid Seeker and Disciple subscriptions, and a $20 one-time Disciple report.
         Features include Scripture-oriented mappings, saved dream history, a journal, and,
-        on the Disciple plan, Dream Images.
+        on the Disciple plan, Dream Images, which are coming soon.
       </p>
       <p>
         We may change, suspend, or discontinue features. Plan descriptions on the site explain what
@@ -60,7 +68,7 @@ export default function TermsPage() {
         <li>
           <strong>Disciple:</strong> $29 per month, or $290 per year (2 months free). Everything in
           Seeker, plus fuller original-language notes, recurring journal patterns, and up to 10
-          Dream Images per calendar month.
+          Dream Images per calendar month when that feature is available. Dream Images are coming soon.
         </li>
         <li>
           <strong>One-time Disciple report:</strong> $20 for a single Disciple-level report. It is

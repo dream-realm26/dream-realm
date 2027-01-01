@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 type BillingInterval = 'month' | 'year'
@@ -13,6 +13,12 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
   const [billingInterval, setBillingInterval] = useState<BillingInterval>('month')
   const [acked, setAcked] = useState(false)
   const planLocked = !acked
+  const messageRef = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    if (!message) return
+    messageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [message])
 
   async function goPaid(kind: 'seeker' | 'disciple' | 'one-time') {
     setMessage('')
@@ -52,8 +58,6 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
 
   return (
     <>
-      {message ? <p className="setup-note">{message}</p> : null}
-
       <p className="legal-agree">
         By choosing a plan or the one-time report, you agree to the{' '}
         <Link href="/terms">Terms of Service</Link> and{' '}
@@ -123,6 +127,8 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
           </button>
         </div>
       </section>
+
+      {message ? <p className="setup-note page2-plan-message" role="status" ref={messageRef}>{message}</p> : null}
 
       <div className="page2-disclaimer">
         <div className="input-disclaimer">

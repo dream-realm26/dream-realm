@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { canUseFeature, featureUpsell, type FeatureAudience } from '@/lib/features'
 import type { SimilarDream } from '@/lib/types'
 
@@ -175,6 +175,20 @@ export function ReadingActions({
   const [shareUrl, setShareUrl] = useState('')
   const [message, setMessage] = useState('')
 
+  useEffect(() => {
+    if (!canShare || !dreamId) return
+    let cancelled = false
+    void fetch(`/api/share?dreamId=${encodeURIComponent(dreamId)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && typeof data?.url === 'string') setShareUrl(data.url)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [canShare, dreamId])
+
   async function createShare() {
     if (!dreamId) return
     setMessage('')
@@ -237,7 +251,7 @@ export function ReadingActions({
         <span className="feature-upsell">Download PDF · {featureUpsell('downloadPdf')}</span>
       ) : null}
       {message ? (
-        <p className={message.startsWith('Share link') ? 'calm-notice' : 'form-error'}>{message}</p>
+        <p className={message.startsWith('Share link') ? 'calm-notice' : 'form-error'} role="status">{message}</p>
       ) : null}
     </div>
   )
