@@ -1,0 +1,178 @@
+import { canonicalSymbolName } from './patterns'
+import { SYMBOL_SYNONYM_GROUPS } from './symbol-synonyms'
+import { kjvVerseByReference, kjvVerses, type KjvVerse } from './kjv-corpus'
+
+export type BiblicalLink = {
+  reference: string
+  quote: string
+}
+
+/**
+ * Preferred King James verses for known symbols.
+ * Each reference is checked against the bundled KJV text before it is shown.
+ * A verse is used only when the symbol word or image actually appears in it.
+ */
+const PREFERRED_REFERENCES: Record<string, string> = {
+  basket: 'Genesis 40:17',
+  color: 'Genesis 37:3',
+  costly: '1 Kings 5:17',
+  'fine linen': 'Revelation 19:8',
+  linen: 'Revelation 19:8',
+  house: 'Genesis 7:1',
+  merchant: 'Matthew 13:45',
+  path: 'Psalm 16:11',
+  pull: 'Ezekiel 17:9',
+  reap: 'Galatians 6:7',
+  root: 'Isaiah 11:10',
+  royal: 'Esther 8:15',
+  'royal blue': 'Esther 8:15',
+  seat: 'Psalm 1:1',
+  serve: 'Joshua 24:15',
+  stolen: 'Genesis 30:33',
+  walk: 'Genesis 5:24',
+  vehicle: 'Genesis 41:43',
+  garment: 'Genesis 39:12',
+  silence: 'Psalm 39:2',
+  door: 'Genesis 4:7',
+  water: 'Genesis 1:2',
+  wheat: 'Genesis 30:14',
+  wisdom: 'Proverbs 4:7',
+  silk: 'Ezekiel 16:10',
+  serpent: 'Genesis 3:1',
+  infant: 'Luke 18:15',
+  child: 'Isaiah 9:6',
+  light: 'Genesis 1:3',
+  sword: 'Genesis 3:24',
+  mountain: 'Genesis 8:4',
+  sea: 'Genesis 1:10',
+  river: 'Genesis 2:10',
+  fire: 'Genesis 19:24',
+  crown: '2 Samuel 1:10',
+  key: 'Isaiah 22:22',
+  book: 'Exodus 17:14',
+  horse: 'Genesis 47:17',
+  bird: 'Genesis 7:14',
+  tree: 'Genesis 1:11',
+  stone: 'Genesis 28:18',
+  bread: 'Genesis 3:19',
+  wine: 'Genesis 9:21',
+  bride: 'Isaiah 62:5',
+  bridegroom: 'Psalm 19:5',
+  angel: 'Genesis 16:7',
+  answer: 'Genesis 41:16',
+}
+
+const VARIANTS_BY_CANONICAL = new Map(
+  SYMBOL_SYNONYM_GROUPS.map((group) => [group.canonical.toLowerCase(), group.variants.map((item) => item.toLowerCase())]),
+)
+
+const linkCache = new Map<string, BiblicalLink | null>()
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function britishForms(word: string): string[] {
+  const forms = [word]
+  if (word.includes('color')) forms.push(word.replace(/color/g, 'colour'))
+  if (word.includes('colour')) forms.push(word.replace(/colour/g, 'color'))
+  return forms
+}
+
+function inflections(word: string): string[] {
+  const forms = new Set<string>()
+  for (const base of britishForms(word)) {
+    forms.add(base)
+    if (base.includes(' ')) continue
+    forms.add(`${base}s`)
+    forms.add(`${base}es`)
+    forms.add(`${base}ed`)
+    forms.add(`${base}ing`)
+    forms.add(`${base}eth`)
+    forms.add(`${base}est`)
+    if (base.endsWith('y') && base.length > 2) forms.add(`${base.slice(0, -1)}ies`)
+    if (base.endsWith('e')) {
+      forms.add(`${base}d`)
+      forms.add(`${base.slice(0, -1)}ing`)
+    }
+  }
+  return Array.from(forms)
+}
+
+function searchTerms(canonical: string): string[] {
+  const key = canonical.toLowerCase()
+  const terms = new Set<string>()
+  const add = (value: string) => {
+    const trimmed = value.trim().toLowerCase()
+    if (!trimmed) return
+    for (const form of inflections(trimmed)) terms.add(form)
+  }
+  add(key)
+  for (const variant of VARIANTS_BY_CANONICAL.get(key) ?? []) add(variant)
+  return Array.from(terms).sort((a, b) => b.length - a.length || a.localeCompare(b))
+}
+
+function termPattern(term: string): RegExp {
+  const parts = term.split(/\s+/).map(escapeRegExp)
+  return new RegExp(`\\b${parts.join('\\s+')}\\b`, 'i')
+}
+
+function verseHasTerm(text: string, terms: string[]): boolean {
+  return terms.some((term) => termPattern(term).test(text))
+}
+
+function verseHasAllWords(text: string, canonical: string): boolean {
+  const words = canonical
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word.length > 2)
+  if (words.length < 2) return false
+  return words.every((word) => inflections(word).some((form) => termPattern(form).test(text)))
+}
+
+function verseMatches(verse: KjvVerse, canonical: string, terms: string[]): boolean {
+  if (verseHasTerm(verse.text, terms)) return true
+  return verseHasAllWords(verse.text, canonical)
+}
+
+function toLink(verse: KjvVerse): BiblicalLink {
+  return { reference: verse.reference, quote: verse.text }
+}
+
+export function biblicalLinkForSymbol(name: string): BiblicalLink | null {
+  const canonical = canonicalSymbolName(name)
+  const key = canonical.toLowerCase()
+  if (linkCache.has(key)) return linkCache.get(key) ?? null
+
+  const terms = searchTerms(canonical)
+  const preferred = PREFERRED_REFERENCES[key]
+  if (preferred) {
+    const verse = kjvVerseByReference(preferred)
+    if (verse && verseMatches(verse, canonical, terms)) {
+      const link = toLink(verse)
+      linkCache.set(key, link)
+      return link
+    }
+  }
+
+  for (const verse of kjvVerses()) {
+    if (!verseMatches(verse, canonical, terms)) continue
+    const link = toLink(verse)
+    linkCache.set(key, link)
+    return link
+  }
+
+  linkCache.set(key, null)
+  return null
+}
+
+export function biblicalLinksForNames(names: string[]): Record<string, BiblicalLink> {
+  const links: Record<string, BiblicalLink> = {}
+  for (const name of names) {
+    const key = canonicalSymbolName(name).toLowerCase()
+    if (!key || links[key]) continue
+    const link = biblicalLinkForSymbol(name)
+    if (link) links[key] = link
+  }
+  return links
+}

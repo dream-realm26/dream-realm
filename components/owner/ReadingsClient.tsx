@@ -6,11 +6,16 @@ import { formatDay } from '@/lib/format'
 import { useLocalToday } from '@/lib/use-local-today'
 import { canUseFeature, featureUpsell } from '@/lib/features'
 import { mappingSearchEmptyMessage, searchDreamMappings } from '@/lib/mapping-search'
-import { buildPatternInsights, dreamHasSymbol, symbolCategory, trendLabel, type SymbolCategory } from '@/lib/patterns'
+import { buildPatternInsights, dreamHasSymbol, trendLabel, type SymbolPattern } from '@/lib/patterns'
 import { interpretationPath } from '@/lib/tester'
 import type { DreamRecord } from '@/lib/types'
 
 type Tab = 'readings' | 'patterns'
+
+type BiblicalLink = {
+  reference: string
+  quote: string
+}
 
 function monthLabel(month: string): string {
   const match = /^(\d{4})-(\d{2})$/.exec(month)
@@ -19,12 +24,42 @@ function monthLabel(month: string): string {
   return parsed.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
 
+function PatternVerse({
+  link,
+  open,
+  onToggle,
+}: {
+  link: BiblicalLink
+  open: boolean
+  onToggle: () => void
+}) {
+  return (
+    <span className="pattern-verse-wrap">
+      <button
+        type="button"
+        className="pattern-verse"
+        title={link.quote}
+        aria-expanded={open}
+        onClick={(event) => {
+          event.stopPropagation()
+          onToggle()
+        }}
+      >
+        {link.reference}
+      </button>
+      {open ? <span className="pattern-verse-quote">{link.quote}</span> : null}
+    </span>
+  )
+}
+
 export function ReadingsClient({
   plan,
   dreams: initialDreams,
+  biblicalLinks,
 }: {
   plan: 'seeker' | 'disciple'
   dreams: DreamRecord[]
+  biblicalLinks: Record<string, BiblicalLink>
 }) {
   const today = useLocalToday()
   const [tab, setTab] = useState<Tab>('readings')
@@ -33,6 +68,7 @@ export function ReadingsClient({
   const [appliedQuery, setAppliedQuery] = useState('')
   const [symbolFilter, setSymbolFilter] = useState('')
   const [error, setError] = useState('')
+  const [openVerseKey, setOpenVerseKey] = useState('')
 
   const searchMatches = useMemo(() => {
     const sorted = [...dreams].sort((a, b) => {
@@ -46,24 +82,18 @@ export function ReadingsClient({
 
   const insights = useMemo(() => buildPatternInsights(dreams), [dreams])
   const patternsAllowed = canUseFeature(plan, 'patterns')
-  const recurringSymbols = insights.symbols.filter((pattern) => pattern.count >= 2)
-  const otherSymbols = insights.symbols.filter((pattern) => pattern.count < 2)
-  const otherByCategory = useMemo(() => {
-    const groups = new Map<SymbolCategory, typeof otherSymbols>()
-    for (const pattern of otherSymbols) {
-      const category = symbolCategory(pattern.name)
-      const list = groups.get(category) ?? []
-      list.push(pattern)
-      groups.set(category, list)
-    }
-    return (['People', 'Colors', 'Actions', 'Objects', 'Other'] as SymbolCategory[])
-      .map((category) => ({ category, items: groups.get(category) ?? [] }))
-      .filter((group) => group.items.length)
-  }, [otherSymbols])
+  const linkedSymbols = insights.symbols.filter((pattern) => biblicalLinks[pattern.key])
+  const unlinkedSymbols = insights.symbols.filter((pattern) => !biblicalLinks[pattern.key])
+  const recurringLinked = linkedSymbols.filter((pattern) => pattern.count >= 2)
+  const onceLinked = linkedSymbols.filter((pattern) => pattern.count < 2)
 
   function viewSymbolDreams(key: string) {
     setSymbolFilter(key)
     setTab('readings')
+  }
+
+  function toggleVerse(key: string) {
+    setOpenVerseKey((current) => (current === key ? '' : key))
   }
 
   async function saveDreamDate(id: string, dreamDate: string) {
@@ -79,6 +109,60 @@ export function ReadingsClient({
       return
     }
     setDreams((current) => current.map((dream) => (dream.id === id ? { ...dream, dreamDate: data.dream.dreamDate } : dream)))
+  }
+
+  function renderLinkedHighlight(pattern: SymbolPattern) {
+    const link = biblicalLinks[pattern.key]
+    if (!link) return null
+    return (
+      <article className="pattern-highlight" key={pattern.key}>
+        <button type="button" className="pattern-highlight-main" onClick={() => viewSymbolDreams(pattern.key)}>
+          <span className="pattern-highlight-top">
+            <strong>{pattern.name}</strong>
+            <span className="pattern-count">{pattern.count}</span>
+          </span>
+          <span className="pattern-meta">First seen {formatDay(pattern.firstSeen)} · Last seen {formatDay(pattern.lastSeen)}</span>
+          <span className="pattern-meta">{trendLabel(pattern.trend)}</span>
+        </button>
+        <PatternVerse link={link} open={openVerseKey === pattern.key} onToggle={() => toggleVerse(pattern.key)} />
+      </article>
+    )
+  }
+
+  function renderLinkedChip(pattern: SymbolPattern) {
+    const link = biblicalLinks[pattern.key]
+    if (!link) return null
+    return (
+      <span className="pattern-chip-wrap" key={pattern.key}>
+        <button type="button" className="pattern-chip" onClick={() => viewSymbolDreams(pattern.key)}>
+          {pattern.name}
+          <span className="pattern-count">{pattern.count}</span>
+        </button>
+        <button
+          type="button"
+          className="pattern-verse"
+          title={link.quote}
+          aria-expanded={openVerseKey === pattern.key}
+          onClick={() => toggleVerse(pattern.key)}
+        >
+          {link.reference}
+        </button>
+      </span>
+    )
+  }
+
+  function renderUnlinkedChip(pattern: SymbolPattern) {
+    return (
+      <button
+        type="button"
+        className="pattern-chip pattern-chip-unlinked"
+        key={pattern.key}
+        onClick={() => viewSymbolDreams(pattern.key)}
+      >
+        {pattern.name}
+        <span className="pattern-count">{pattern.count}</span>
+      </button>
+    )
   }
 
   return (
@@ -215,66 +299,42 @@ export function ReadingsClient({
                 </article>
               </div>
 
-              <h3 className="journal-panel-title">Recurring symbols</h3>
-              <p className="sub">Each symbol with the same meaning appears once. Choose a symbol to open those dreams.</p>
-              {insights.symbols.length === 0 ? (
-                <p className="sub">Save a few mappings to see recurring symbols here.</p>
+              <h3 className="journal-panel-title">Scripture-linked symbols</h3>
+              <p className="sub">Each symbol with the same meaning appears once. A King James verse is shown where that word or image appears. Choose a symbol to open those dreams. Choose the verse to read the text.</p>
+              {linkedSymbols.length === 0 ? (
+                <p className="sub">No saved symbol has a verified King James match yet.</p>
               ) : (
                 <>
-                  {recurringSymbols.length ? (
+                  {recurringLinked.length ? (
                     <div className="pattern-highlights">
-                      {recurringSymbols.slice(0, 6).map((pattern) => (
-                        <button
-                          type="button"
-                          className="pattern-highlight"
-                          key={pattern.key}
-                          onClick={() => viewSymbolDreams(pattern.key)}
-                        >
-                          <span className="pattern-highlight-top">
-                            <strong>{pattern.name}</strong>
-                            <span className="pattern-count">{pattern.count}</span>
-                          </span>
-                          <span className="pattern-meta">First seen {formatDay(pattern.firstSeen)} · Last seen {formatDay(pattern.lastSeen)}</span>
-                          <span className="pattern-meta">{trendLabel(pattern.trend)}</span>
-                          {pattern.verses.length ? (
-                            <span className="verse-chips">
-                              {pattern.verses.slice(0, 3).map((verse) => (
-                                <span className="verse-chip" key={verse.reference}>{verse.reference}</span>
-                              ))}
-                            </span>
-                          ) : null}
-                        </button>
-                      ))}
+                      {recurringLinked.map((pattern) => renderLinkedHighlight(pattern))}
                     </div>
                   ) : (
-                    <p className="sub">No symbol has appeared more than once yet.</p>
+                    <p className="sub">No Scripture-linked symbol has appeared more than once yet.</p>
                   )}
 
-                  {otherByCategory.length ? (
+                  {onceLinked.length ? (
                     <>
-                      <h3 className="journal-panel-title">Other symbols</h3>
-                      {otherByCategory.map((group) => (
-                        <div className="pattern-chip-group" key={group.category}>
-                          <p className="pattern-chip-label">{group.category}</p>
-                          <div className="pattern-chips">
-                            {group.items.map((pattern) => (
-                              <button
-                                type="button"
-                                className="pattern-chip"
-                                key={pattern.key}
-                                onClick={() => viewSymbolDreams(pattern.key)}
-                              >
-                                {pattern.name}
-                                <span className="pattern-count">{pattern.count}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
+                      <div className="pattern-chips pattern-chips-linked">
+                        {onceLinked.map((pattern) => renderLinkedChip(pattern))}
+                      </div>
+                      {onceLinked.some((pattern) => pattern.key === openVerseKey) && biblicalLinks[openVerseKey] ? (
+                        <p className="pattern-verse-quote pattern-verse-quote-panel">{biblicalLinks[openVerseKey]?.quote}</p>
+                      ) : null}
                     </>
                   ) : null}
                 </>
               )}
+
+              {unlinkedSymbols.length ? (
+                <section className="no-biblical-link" aria-label="No biblical link">
+                  <h3 className="journal-panel-title">No biblical link</h3>
+                  <p className="sub">These symbols have no verified King James match. They still keep their counts and open the dreams where they appear.</p>
+                  <div className="pattern-chips">
+                    {unlinkedSymbols.map((pattern) => renderUnlinkedChip(pattern))}
+                  </div>
+                </section>
+              ) : null}
 
               <h3 className="journal-panel-title">Verses across mappings</h3>
               {insights.verses.length === 0 ? (

@@ -61,6 +61,7 @@ const STOP_WORDS = new Set([
   'by',
   'not',
   'no',
+  'up',
   'dream',
   'dreams',
   'imagery',
@@ -105,8 +106,29 @@ function stemSymbolToken(token: string): string {
   if (!token) return ''
   if (token.endsWith('ies') && token.length > 4) return `${token.slice(0, -3)}y`
   if (token.endsWith('ses') && token.length > 4) return token.slice(0, -2)
+  if (token.endsWith('ing') && token.length > 5) {
+    const base = token.slice(0, -3)
+    if (SYNONYM_OF.has(base)) return base
+    if (SYNONYM_OF.has(`${base}e`)) return `${base}e`
+    return base
+  }
+  if (token.endsWith('ied') && token.length > 4) return `${token.slice(0, -3)}y`
+  if (token.endsWith('ed') && token.length > 4) {
+    const base = token.slice(0, -2)
+    if (SYNONYM_OF.has(base)) return base
+    if (SYNONYM_OF.has(`${base}e`)) return `${base}e`
+    return base
+  }
   if (token.endsWith('s') && !token.endsWith('ss') && token.length > 3) return token.slice(0, -1)
   return token
+}
+
+function canonicalToken(token: string): string {
+  if (!token) return ''
+  const direct = SYNONYM_OF.get(token)
+  if (direct) return direct
+  const stemmed = stemSymbolToken(token)
+  return SYNONYM_OF.get(stemmed) ?? stemmed
 }
 
 function tokenizeSymbol(name: string): string[] {
@@ -114,12 +136,8 @@ function tokenizeSymbol(name: string): string[] {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .split(' ')
-    .map((token) => stemSymbolToken(token))
+    .map((token) => canonicalToken(token))
     .filter((token) => token && !STOP_WORDS.has(token))
-}
-
-function synonymToken(token: string): string {
-  return SYNONYM_OF.get(token) ?? token
 }
 
 function phraseCanonical(name: string): string | null {
@@ -131,8 +149,8 @@ function phraseCanonical(name: string): string | null {
 }
 
 export function symbolSignature(name: string): { head: string; tokens: string[] } {
-  const tokens = Array.from(new Set(tokenizeSymbol(name).map(synonymToken))).sort()
-  const headTokens = tokenizeSymbol(symbolHead(name)).map(synonymToken)
+  const tokens = Array.from(new Set(tokenizeSymbol(name))).sort()
+  const headTokens = tokenizeSymbol(symbolHead(name))
   const head = headTokens[0] ?? tokens[0] ?? ''
   return { head, tokens }
 }
@@ -158,15 +176,13 @@ export function canonicalSymbolName(name: string): string {
   const cleaned = cleanSymbolLabel(name)
   const phrase = phraseCanonical(cleaned)
   if (phrase) return phrase
-  const tokens = tokenizeSymbol(cleaned).map(synonymToken)
+  const tokens = tokenizeSymbol(cleaned)
   if (silenceMeaning(cleaned, tokens)) return 'Silence'
   for (const group of GROUP_PRIORITY) {
     if (tokens.includes(group)) return GROUP_DISPLAY.get(group) ?? titleCase(group)
   }
   const headTokens = tokenizeSymbol(symbolHead(cleaned))
   if (headTokens.length) {
-    const last = headTokens.length - 1
-    headTokens[last] = stemSymbolToken(headTokens[last] ?? '')
     return titleCase(headTokens.join(' '))
   }
   return titleCase(cleaned || name)
@@ -439,22 +455,6 @@ export function buildPatternInsights(dreams: DreamRecord[]): PatternInsights {
     verses: buildVersePatterns(dreams),
     months: buildMonthBuckets(dreams),
   }
-}
-
-export type SymbolCategory = 'People' | 'Colors' | 'Actions' | 'Objects' | 'Other'
-
-const PEOPLE = new Set(['man', 'woman', 'child', 'infant', 'bride', 'bridegroom', 'angel', 'king', 'queen', 'father', 'mother', 'friend', 'crowd', 'people', 'person'])
-const COLORS = new Set(['blue', 'red', 'white', 'black', 'gold', 'green', 'purple', 'yellow', 'silver', 'royal blue'])
-const ACTIONS = new Set(['silence', 'answer', 'running', 'falling', 'flying', 'waiting', 'hiding', 'speaking'])
-
-export function symbolCategory(name: string): SymbolCategory {
-  const canonical = canonicalSymbolName(name)
-  const key = canonical.toLowerCase()
-  if (PEOPLE.has(key) || PEOPLE.has(canonicalSymbolKey(name))) return 'People'
-  if (COLORS.has(key) || /\b(blue|red|white|black|gold|green|purple|yellow|silver)\b/.test(key)) return 'Colors'
-  if (ACTIONS.has(key)) return 'Actions'
-  if (key) return 'Objects'
-  return 'Other'
 }
 
 export function dreamHasSymbol(dream: DreamRecord, key: string, _dreams: DreamRecord[] = [dream]): boolean {

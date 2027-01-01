@@ -1,4 +1,4 @@
-import { canonicalSymbolKey, clusterSymbolNames, symbolHead } from './patterns'
+import { canonicalSymbolKey, canonicalSymbolName, clusterSymbolNames } from './patterns'
 
 export { localVerseForDay as verseOfTheDay } from './verse-of-the-day'
 
@@ -58,7 +58,7 @@ export function recurringPatterns(
       const key = clustered.get(raw) || canonicalSymbolKey(raw)
       if (!key || seen.has(key)) continue
       seen.add(key)
-      const current = counts.get(key) ?? { count: 0, dates: [], name: symbolHead(raw) || raw }
+      const current = counts.get(key) ?? { count: 0, dates: [], name: canonicalSymbolName(raw) }
       current.count += 1
       current.dates.push(formatDate(dream.createdAt))
       counts.set(key, current)
