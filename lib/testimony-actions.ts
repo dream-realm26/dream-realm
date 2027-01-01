@@ -65,7 +65,7 @@ export async function submitTestimony(
 
   const existing = await getOpenTestimonyForDream(input.userId, input.dreamId)
   if (existing) {
-    return { ok: false, error: 'This mapping already has a testimony waiting or published.', status: 409 }
+    return { ok: false, error: 'This mapping is already shared publicly or waiting for review.', status: 409 }
   }
 
   const now = new Date().toISOString()
@@ -98,7 +98,7 @@ export async function withdrawMemberTestimony(
     return { ok: false, error: 'Available on Seeker.', status: 403 }
   }
   const withdrawn = await withdrawTestimony(userId, dreamId)
-  if (!withdrawn) return { ok: false, error: 'There is no testimony to withdraw.', status: 404 }
+  if (!withdrawn) return { ok: false, error: 'There is no public share to withdraw.', status: 404 }
   return { ok: true }
 }
 
