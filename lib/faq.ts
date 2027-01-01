@@ -1,4 +1,5 @@
 export type FaqItem = {
+  id?: string
   question: string
   answer: string
 }
@@ -8,6 +9,12 @@ export type FaqGroup = {
   items: FaqItem[]
 }
 
+const FAQ_LINK = /\[([^\]]+)\]\(([^)]+)\)/g
+
+export function faqAnswerText(answer: string) {
+  return answer.replace(FAQ_LINK, '$1')
+}
+
 export const FAQ_GROUPS: FaqGroup[] = [
   {
     heading: 'Faith and approach',
@@ -15,17 +22,17 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Is it biblical to use AI to map dreams?',
         answer:
-          'Dream Realm uses AI the way a person might use a concordance or a commentary: as a study aid, not as a voice of its own. Scripture speaks of dreams, “your old men shall dream dreams” (Joel 2:28), and it also says, “Prove all things; hold fast that which is good” (1 Thessalonians 5:21). A mapping may sit beside that kind of careful study, prayer, and biblical counsel.',
+          'Dream Realm uses AI as a study aid. See [Humble by design](#humble-by-design) for how that study is meant to sit beside prayer, Scripture, and time in the Word.',
       },
       {
         question: 'Does Dream Realm claim to speak for God?',
         answer:
-          'No. Dream Realm never claims to speak for God. Joseph asked, “Do not interpretations belong to God?” (Genesis 40:8). A mapping is offered only as a possibility for personal study and reflection, and it points back to prayer, Scripture, and trusted biblical counsel.',
+          'No. A Dream Mapping is only a possibility for study. See [What We Believe](#what-we-believe).',
       },
       {
         question: 'Do all dreams have a spiritual meaning?',
         answer:
-          'Scripture leaves room for both. Ecclesiastes 5:3 says, “a dream cometh through the multitude of business,” which may simply reflect the press of daily life. Numbers 12:6 also says the Lord “will speak unto him in a dream.” Some dreams may be meaningful, and others may be ordinary. Any possible meaning is offered tentatively.',
+          'Not every dream is a message. See [What We Believe](#what-we-believe).',
       },
       {
         question: 'What if a mapping doesn\'t match my situation, or doesn\'t feel right?',
@@ -45,7 +52,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Should I make decisions based on a mapping?',
         answer:
-          'A mapping is for reflection and study, not a word from God and not advice for an important decision. Scripture encourages seeking the Lord: “Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths” (Proverbs 3:5–6). It also says, “in the multitude of counsellors there is safety” (Proverbs 11:14), and “If any of you lack wisdom, let him ask of God” (James 1:5).',
+          'A mapping is offered for study and reflection. See [What We Believe](#what-we-believe).',
       },
     ],
   },
@@ -55,7 +62,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'How does it work?',
         answer:
-          'A dream is typed, or spoken with the microphone where the browser supports it, and an optional dream date can be set. The site sends the dream text to an AI model and returns a mapping. Free and one-time results appear in the browser for that session. Seeker and Disciple mappings are saved to the account.',
+          'The steps are listed in [How it works](#how-it-works). The [Help page](/help) also shows where to enter a dream.',
       },
       {
         question: 'What\'s the difference between Free, Seeker, Disciple and the one-time report?',
@@ -70,24 +77,25 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Can I record a dream from the past?',
         answer:
-          'Yes. Each dream form has an optional Date of dream. It defaults to today, cannot be a future date, and cannot be earlier than 1900. A saved mapping’s dream date can also be edited later from Dream Mapping.',
+          'Yes. Date limits are listed in [How it works](#how-it-works).',
       },
       {
         question: 'Can I speak my dream instead of typing it?',
         answer:
-          'Yes, where the browser supports speech recognition. The microphone opens a capture screen, and the transcript can be placed in the dream field and edited before submitting. If speech recognition is unavailable, or the microphone is blocked, the form still accepts typed text.',
+          'Yes, where the browser supports speech recognition. See [How it works](#how-it-works).',
       },
       {
         question: 'What is Your Patterns?',
         answer:
-          'Your Patterns is a Disciple tab on Dream Mapping. It groups symbols with the same meaning into one entry. Symbols that appear in the King James Version are shown first with a verified verse. Other recurring symbols appear below in a No biblical link section. It also shows how often each symbol and verse appears, when it was first and last seen, and how those notes change over time. No new AI request is made.',
+          'Your Patterns is a Disciple tab on Dream Mapping. See the [Help page](/help).',
       },
       {
         question: 'What\'s the difference between Dream Mapping and the Journal?',
         answer:
-          'Dream Mapping holds saved dream mappings, search, dream dates, and, for Disciple, Your Patterns. The Journal is a private place for personal reflections and feelings about dreams. Journal entries can be written, edited, dated, and deleted. Scripture says, “Write the vision, and make it plain” (Habakkuk 2:2), and a written record may help a dream stay clear enough to revisit.',
+          'Dream Mapping holds saved mappings. The Journal holds personal reflections. See the [Help page](/help).',
       },
       {
+        id: 'faq-sharing',
         question: 'Can I share a mapping with my pastor or a friend?',
         answer:
           'Disciple members can create a private share link for one mapping. After “What came of this dream?” is saved, Disciple members can also use Share this story, which opens the member’s own email app with that private link, or copy the link. The shared page shows the mapping and, when present, what actually happened. The link is marked noindex and can be revoked from the mapping page. A revoked link no longer opens the mapping. Seeker and Disciple members 18 and older can offer a saved dream and its mapping on Shared Dreams. The member chooses a display name and must give consent. The shared dream stays pending until it is reviewed. It can be withdrawn from the mapping page at any time, which removes it from public view.',
@@ -100,7 +108,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Why did my mapping fail, and what do I do?',
         answer:
-          'A mapping can fail if the dream is empty, the text is too long, a plan limit is reached, or the study tool is temporarily unavailable. Some dream images can also be hard for the study tool to handle. The form shows the reason when it can. Waiting a moment and submitting again is the usual next step. A failed one-time report can be tried again while that purchase is still unused.',
+          'A mapping can fail if the dream is empty, the text is too long, a plan limit is reached, or the study tool is temporarily unavailable. Some dream content can be hard for the study tool to process. The form shows the reason when it can. Waiting a moment and submitting again is the usual next step. A failed one-time report can be tried again while that purchase is still unused.',
       },
     ],
   },
@@ -110,7 +118,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'Who can see my dreams?',
         answer:
-          'Saved Seeker and Disciple mappings stay on the signed-in account. A Disciple share link shows one mapping to anyone who has that link, until the link is revoked. A shared dream appears only after the member consents and it is approved. The public page shows the chosen display name, which may be a first name, initials, or Anonymous. It does not show an email address. Withdrawing the shared dream removes it from public view. Dream text is also sent to the AI provider so the requested mapping can be generated. The Privacy Policy lists the service providers involved.',
+          'Saved Seeker and Disciple mappings stay on the signed-in account unless they are shared. Sharing details are listed in [the sharing answer](#faq-sharing). Dream text is also sent to the AI provider so the requested mapping can be generated. The [Privacy Policy](/privacy) lists the service providers involved.',
       },
       {
         question: 'Are free mappings saved?',
@@ -171,7 +179,7 @@ export function faqJsonLd() {
         name: item.question,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: item.answer,
+          text: faqAnswerText(item.answer),
         },
       })),
     ),
