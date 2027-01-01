@@ -11,6 +11,8 @@ export function OwnerFooter() {
         &nbsp;·&nbsp;
         <Link href="/shared-dreams">Shared Dreams</Link>
         &nbsp;·&nbsp;
+        <Link href="/help">Help</Link>
+        &nbsp;·&nbsp;
         <Link href="/about#faq">FAQ</Link>
         &nbsp;·&nbsp;
         <Link href="/privacy">Privacy Policy</Link>
