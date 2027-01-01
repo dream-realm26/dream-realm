@@ -16,6 +16,7 @@ const NAV = [
   { href: '/dream-mapping', label: 'Dream Mapping' },
   { href: '/scripture', label: 'Scripture Index' },
   { href: '/account', label: 'Account' },
+  { href: '/help', label: 'Help' },
 ]
 
 function scrollChosenPageToTop(href: string) {
@@ -105,6 +106,8 @@ export function MemberSidebar({ active, plan }: { active: string; plan: Plan }) 
           <Link href="/about" onClick={() => onMenuNavigate('/about')}>About</Link>
           <br />
           <Link href="/shared-dreams" onClick={() => onMenuNavigate('/shared-dreams')}>Shared Dreams</Link>
+          <br />
+          <Link href="/help" onClick={() => onMenuNavigate('/help')}>Help</Link>
           <br />
           <Link href="/about#faq" onClick={() => onMenuNavigate('/about#faq')}>FAQ</Link>
           <br />

@@ -65,6 +65,8 @@ export default async function Home() {
         {' · '}
         <Link href="/shared-dreams">Shared Dreams</Link>
         {' · '}
+        <Link href="/help">Help</Link>
+        {' · '}
         <Link href="/about#faq">FAQ</Link>
         {' · '}
         <Link href="/privacy">Privacy Policy</Link>
