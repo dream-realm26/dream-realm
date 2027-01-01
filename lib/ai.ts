@@ -12,6 +12,7 @@ import {
   verifyDiscipleMapping,
   verifySeekerMapping,
 } from './bible-lookup'
+import { canonicalizeDreamResult } from './patterns'
 import type { DiscipleResult, FreeResult, SeekerResult } from './types'
 
 export const FRIENDLY_AI_ERROR =
@@ -314,6 +315,7 @@ The site looks up verified King James Version text and Hebrew or Greek word stud
 Avoid New Age, occult, or fortune-telling language.
 If unsure of a Strong's number or verse, choose a well-known accurate alternative rather than guessing.
 When Hebrew and Greek symbols both appear, list the Hebrew symbols first.
+Name each symbol with one short canonical English word. Do not use slash labels, synonyms side by side, or descriptive phrases such as "Car / chariot-like vehicle".
 Keep language clear, humble, and suitable for study.
 Always return the structured mapping fields.`
 
@@ -614,7 +616,7 @@ Each symbol has a name and a short possible meaning of a few words, like "Life o
 Frame each meaning tentatively. Do not include an overview section.`,
     prompt: wrapDreamForStudy(dream),
   })
-  return { tier: 'free', ...output }
+  return canonicalizeDreamResult({ tier: 'free' as const, ...output })
 }
 
 export async function interpretSeeker(dream: string): Promise<SeekerResult> {
@@ -645,17 +647,19 @@ Return a Seeker mapping:
     prompt: wrapDreamForStudy(dream),
   })
   const storyParagraphs = clipStoryParagraphs(output.storyParagraphs)
-  return verifySeekerMapping({
-    tier: 'seeker',
-    title: output.title,
-    overview: joinStoryParagraphs(storyParagraphs),
-    storyParagraphs,
-    storyHighlights: output.storyHighlights,
-    highlightWords: output.highlightWords,
-    symbols: output.symbols,
-    similarDreams: output.similarDreams,
-    prayer: output.prayer,
-  })
+  return canonicalizeDreamResult(
+    await verifySeekerMapping({
+      tier: 'seeker',
+      title: output.title,
+      overview: joinStoryParagraphs(storyParagraphs),
+      storyParagraphs,
+      storyHighlights: output.storyHighlights,
+      highlightWords: output.highlightWords,
+      symbols: output.symbols,
+      similarDreams: output.similarDreams,
+      prayer: output.prayer,
+    }),
+  )
 }
 
 export async function interpretDisciple(
@@ -691,18 +695,20 @@ Return a Disciple mapping:
     prompt: wrapDreamForStudy(dream),
   })
   const storyParagraphs = clipStoryParagraphs(output.storyParagraphs)
-  return verifyDiscipleMapping({
-    tier,
-    title: output.title,
-    scriptureAnchor: output.scriptureAnchor,
-    interpretation: joinStoryParagraphs(storyParagraphs),
-    storyParagraphs,
-    storyHighlights: output.storyHighlights,
-    highlightWords: output.highlightWords,
-    symbols: output.symbols,
-    similarDreams: output.similarDreams,
-    prayer: output.prayer,
-  })
+  return canonicalizeDreamResult(
+    await verifyDiscipleMapping({
+      tier,
+      title: output.title,
+      scriptureAnchor: output.scriptureAnchor,
+      interpretation: joinStoryParagraphs(storyParagraphs),
+      storyParagraphs,
+      storyHighlights: output.storyHighlights,
+      highlightWords: output.highlightWords,
+      symbols: output.symbols,
+      similarDreams: output.similarDreams,
+      prayer: output.prayer,
+    }),
+  )
 }
 
 export async function createDreamImage(dream: string): Promise<string> {

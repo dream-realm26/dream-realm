@@ -74,19 +74,20 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h3>Private share links and public testimonies</h3>
+      <h3>Private share links and Shared Dreams</h3>
       <p>
         Disciple members can create a private share link for one saved mapping. Anyone who has that
         link can view the mapping, and the follow-up note when one is present, until the link is
         revoked. The shared page is marked noindex.
       </p>
       <p>
-        Seeker and Disciple members may offer a testimony after saving what came of this dream. With
-        consent, Dream Realm may show an approved testimony publicly and use it in emails or
-        newsletters. A public testimony includes the dream text, a short excerpt of the mapping, what
-        the member wrote about what happened, the dates, and the display name the member chose: a
-        first name, initials, or Anonymous. Public testimonies do not show email addresses. A member
-        can withdraw a testimony from the mapping page, which removes it from public view.
+        Seeker and Disciple members 18 and older may offer a saved dream and its mapping for Shared
+        Dreams. With consent, Dream Realm may show an approved shared dream publicly and use it in
+        emails or newsletters. A public shared dream includes the dream text, a short excerpt of the
+        mapping, any follow-up note the member chose to include, the dates, and the display name the
+        member chose: a first name, initials, or Anonymous. Shared Dreams do not show email
+        addresses. A member can withdraw a shared dream from the mapping page, which removes it from
+        public view.
       </p>
 
       <h3>Dream journal</h3>

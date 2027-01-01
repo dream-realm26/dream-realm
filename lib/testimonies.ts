@@ -33,10 +33,10 @@ export type PublicTestimony = {
 }
 
 export const WHAT_HAPPENED_MAX = 4000
-export const INTERPRETATION_EXCERPT_MAX = 320
+export const INTERPRETATION_EXCERPT_MAX = 1800
 
 export const TESTIMONY_PUBLIC_NOTE =
-  'These stories are personal experiences. They are not predictions, and they are not advice.'
+  'These shared dreams are personal experiences. They are not predictions, and they are not advice.'
 
 export function isDisplayNameChoice(value: unknown): value is DisplayNameChoice {
   return value === 'first' || value === 'initials' || value === 'anonymous'

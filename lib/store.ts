@@ -1,6 +1,7 @@
 import postgres from 'postgres'
 import { asDay, dayFromTimestamp } from './dates'
 import { createId } from './ids'
+import { canonicalizeDreamResult } from './patterns'
 import type { TesterCodeRecord, TesterGrant, TesterRedemptionRecord } from './tester'
 import type { TestimonyRecord, TestimonyStatus } from './testimonies'
 import { isDisplayNameChoice, isTestimonyStatus } from './testimonies'
@@ -486,7 +487,7 @@ function mapDream(row: Record<string, unknown>): DreamRecord {
     title: String(row.title),
     dreamText: String(row.dream_text),
     tier: row.tier as DreamRecord['tier'],
-    result: row.result as DreamRecord['result'],
+    result: canonicalizeDreamResult(row.result as DreamRecord['result']),
     dreamDate: asDay(row.dream_date, createdAt),
     unfoldNote: String(row.unfold_note ?? ''),
     createdAt,
@@ -526,22 +527,27 @@ function sortJournalByDate(entries: JournalRecord[]): JournalRecord[] {
   })
 }
 
+function withCanonicalSymbols(dream: DreamRecord): DreamRecord {
+  return { ...dream, result: canonicalizeDreamResult(dream.result) }
+}
+
 export async function saveDream(dream: DreamRecord): Promise<DreamRecord> {
+  const stored = withCanonicalSymbols(dream)
   if (!hasDatabase()) {
-    memory().dreams.unshift(dream)
-    return dream
+    memory().dreams.unshift(stored)
+    return stored
   }
   await ensureSchema()
   await sql()`
     INSERT INTO dreams (id, user_id, title, dream_text, tier, result, dream_date, unfold_note, created_at)
-    VALUES (${dream.id}, ${dream.userId}, ${dream.title}, ${dream.dreamText}, ${dream.tier}, ${sql().json(dream.result)}, ${dream.dreamDate}, ${dream.unfoldNote ?? ''}, ${dream.createdAt})
+    VALUES (${stored.id}, ${stored.userId}, ${stored.title}, ${stored.dreamText}, ${stored.tier}, ${sql().json(stored.result)}, ${stored.dreamDate}, ${stored.unfoldNote ?? ''}, ${stored.createdAt})
   `
-  return dream
+  return stored
 }
 
 export async function listDreams(userId: string): Promise<DreamRecord[]> {
   if (!hasDatabase()) {
-    return sortDreamsByDate(memory().dreams.filter((d) => d.userId === userId))
+    return sortDreamsByDate(memory().dreams.filter((d) => d.userId === userId).map(withCanonicalSymbols))
   }
   await ensureSchema()
   const rows = await sql()`
@@ -554,7 +560,8 @@ export async function listDreams(userId: string): Promise<DreamRecord[]> {
 
 export async function getDream(userId: string, id: string): Promise<DreamRecord | null> {
   if (!hasDatabase()) {
-    return memory().dreams.find((d) => d.userId === userId && d.id === id) ?? null
+    const found = memory().dreams.find((d) => d.userId === userId && d.id === id)
+    return found ? withCanonicalSymbols(found) : null
   }
   await ensureSchema()
   const rows = await sql()`SELECT * FROM dreams WHERE user_id = ${userId} AND id = ${id} LIMIT 1`

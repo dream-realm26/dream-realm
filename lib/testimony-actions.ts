@@ -49,19 +49,13 @@ export async function submitTestimony(
   if (!displayName) {
     return { ok: false, error: 'Please add a name on the Account page, or choose Anonymous.', status: 400 }
   }
-  if (typeof input.whatHappened !== 'string' || !input.whatHappened.trim()) {
-    return { ok: false, error: 'Please write what actually happened.', status: 400 }
-  }
-  const whatHappened = input.whatHappened.trim()
+  const whatHappened = typeof input.whatHappened === 'string' ? input.whatHappened.trim() : ''
   if (whatHappened.length > WHAT_HAPPENED_MAX) {
     return { ok: false, error: `Please keep what happened under ${WHAT_HAPPENED_MAX} characters.`, status: 400 }
   }
 
   const dream = await getDream(input.userId, input.dreamId)
   if (!dream) return { ok: false, error: 'That dream could not be found.', status: 404 }
-  if (!dream.unfoldNote.trim()) {
-    return { ok: false, error: 'Please save what came of this dream first.', status: 400 }
-  }
 
   const existing = await getOpenTestimonyForDream(input.userId, input.dreamId)
   if (existing) {

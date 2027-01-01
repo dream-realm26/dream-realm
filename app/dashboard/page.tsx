@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { MemberShell } from '@/components/owner/MemberShell'
-import { formatDay, recurringPatterns, verseOfTheDay } from '@/lib/format'
+import { VerseOfTheDayCard } from '@/components/owner/VerseOfTheDayCard'
+import { formatDay, recurringPatterns } from '@/lib/format'
 import { requireMember } from '@/lib/require-member'
 import { pathWithQuery } from '@/lib/safe-next'
 import { listDreams, listJournal } from '@/lib/store'
@@ -32,7 +33,6 @@ export default async function DashboardPage({
     if ('scriptureAnchor' in result) scriptures.add(result.scriptureAnchor)
   }
   const patterns = recurringPatterns(dreams, journal)
-  const verse = verseOfTheDay()
 
   return (
     <MemberShell active="/dashboard">
@@ -44,9 +44,9 @@ export default async function DashboardPage({
         ) : null}
         <p className="welcome">Welcome back. Here is a quick view of your account.</p>
         <div className="cards">
-          <Link href="/readings" className="card"><div className="num">{dreams.length}</div><div className="label">Dream Mapping</div></Link>
+          <Link href="/dream-mapping" className="card"><div className="num">{dreams.length}</div><div className="label">Dream Mapping</div></Link>
           <Link href="/journal" className="card"><div className="num">{journal.length}</div><div className="label">Journal Entries</div></Link>
-          <Link href="/readings" className="card"><div className="num">{patterns.length}</div><div className="label">Recurring Symbols</div></Link>
+          <Link href="/dream-mapping" className="card"><div className="num">{patterns.length}</div><div className="label">Recurring Symbols</div></Link>
           <div className="card"><div className="num">{scriptures.size}</div><div className="label">Scripture References</div></div>
           <div className="card">
             <div className="num lang-counts">
@@ -55,11 +55,7 @@ export default async function DashboardPage({
             </div>
             <div className="label">Original language words you've dreamt about</div>
           </div>
-          <div className="card" style={{ gridColumn: '1 / -1', textAlign: 'left' }}>
-            <div className="label" style={{ marginBottom: '0.4rem' }}>Verse of the Day</div>
-            <div style={{ fontSize: '0.95rem', lineHeight: 1.5 }}>{verse.text}</div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--gold)', marginTop: '0.3rem' }}>{verse.ref}</div>
-          </div>
+          <VerseOfTheDayCard />
         </div>
         <div className="dash-section-title">RECENT DREAMS</div>
         {dreams.slice(0, 5).map((dream) => (
@@ -68,7 +64,7 @@ export default async function DashboardPage({
               <div className="title">{dream.title}</div>
               <div className="date">{formatDay(dream.dreamDate)}</div>
             </div>
-            <Link href={`/interpretations/${dream.id}`}>View →</Link>
+            <Link href={`/dream-mapping/${dream.id}`}>View →</Link>
           </div>
         ))}
         {dreams.length === 0 ? <p className="sub">No saved dreams yet.</p> : null}

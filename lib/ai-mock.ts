@@ -1,3 +1,4 @@
+import { canonicalizeDreamResult } from './patterns'
 import type { DiscipleResult, FreeResult, SeekerResult } from './types'
 
 export function aiMockEnabled(): boolean {
@@ -16,20 +17,20 @@ async function maybeDelayAndFail(): Promise<void> {
 
 export async function mockInterpretFree(dream: string): Promise<FreeResult> {
   await maybeDelayAndFail()
-  return {
-    tier: 'free',
+  return canonicalizeDreamResult({
+    tier: 'free' as const,
     title: 'Mock Free Mapping',
     symbols: [
       { name: 'Water', meaning: 'Cleansing' },
       { name: 'Light', meaning: dream.slice(0, 24) || 'Possible guidance' },
     ],
-  }
+  })
 }
 
 export async function mockInterpretSeeker(): Promise<SeekerResult> {
   await maybeDelayAndFail()
-  return {
-    tier: 'seeker',
+  return canonicalizeDreamResult({
+    tier: 'seeker' as const,
     title: 'Mock Seeker Mapping',
     overview: 'A mocked Seeker overview for local limit tests.',
     storyParagraphs: [
@@ -76,12 +77,12 @@ export async function mockInterpretSeeker(): Promise<SeekerResult> {
       },
     ],
     prayer: 'A prayer for wisdom and peace may be offered while sitting with this dream.',
-  }
+  }) as SeekerResult
 }
 
 export async function mockInterpretDisciple(tier: 'disciple' | 'one-time'): Promise<DiscipleResult> {
   await maybeDelayAndFail()
-  return {
+  return canonicalizeDreamResult({
     tier,
     title: 'Mock Disciple Mapping',
     scriptureAnchor: 'Proverbs 25:2',
@@ -135,7 +136,7 @@ export async function mockInterpretDisciple(tier: 'disciple' | 'one-time'): Prom
       },
     ],
     prayer: 'A prayer for wisdom and peace may be offered while sitting with this dream.',
-  }
+  }) as DiscipleResult
 }
 
 export async function mockCreateDreamImage(): Promise<string> {

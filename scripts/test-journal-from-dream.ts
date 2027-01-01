@@ -24,7 +24,7 @@ assert(!seekerView.includes('{shared ? <UnfoldNote'), 'Shared pages must not sho
 
 const journalUi = readFileSync(new URL('../components/owner/JournalClient.tsx', import.meta.url), 'utf8')
 assert(journalUi.includes('Open this mapping'), 'Journal entries saved from a mapping must link back to that mapping')
-assert(journalUi.includes('/interpretations/${entry.dreamId}'), 'The mapping link must use the saved dream id')
+assert(journalUi.includes('/dream-mapping/${entry.dreamId}'), 'The mapping link must use the saved dream id')
 assert(journalUi.includes('className="outline-btn"'), 'The mapping link must use the same outline button style as Edit')
 assert(
   journalUi.indexOf('Open this mapping') > journalUi.indexOf('View full entry'),

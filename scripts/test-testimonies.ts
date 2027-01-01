@@ -205,12 +205,12 @@ const believeStart = about.indexOf('What We Believe')
 const believeEnd = about.indexOf('Frequently Asked Questions')
 const believeCopy = about.slice(believeStart, believeEnd)
 for (const line of [
-  'The Bible is God&apos;s Word and the final authority. Every dream and every interpretation is weighed against Scripture, never placed above it.',
+  'The Bible is God&apos;s Word and the final authority. Every dream and every Dream Mapping is weighed against Scripture, never placed above it.',
   'Jesus Christ is Lord. God has spoken most fully through His Son, and no dream or vision replaces Him.',
   'God can still speak through dreams. Scripture shows God speaking to people in the night, and He has promised to pour out His Spirit.',
   'Not every dream is a message. Some dreams simply come from the cares of the day.',
-  'Interpretation belongs to God. Dream Realm offers possible meanings for study, not final answers or predictions.',
-  'Everything should be tested. Interpretations are meant to be weighed prayerfully against the Word.',
+  'Dream Mapping belongs to God. Dream Realm offers possible meanings for study, not final answers or predictions.',
+  'Everything should be tested. Dream Mappings are meant to be weighed prayerfully against the Word.',
   'Wisdom comes through prayer and godly counsel. We believe in seeking the Lord and trusted spiritual counsel, not leaning on a website.',
   'All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness.',
   'Do not interpretations belong to God?',

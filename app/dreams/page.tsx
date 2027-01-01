@@ -1,5 +1,5 @@
 import { permanentRedirect } from 'next/navigation'
 
 export default function DreamsRedirect() {
-  permanentRedirect('/readings')
+  permanentRedirect('/dream-mapping')
 }

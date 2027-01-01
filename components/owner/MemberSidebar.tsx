@@ -13,7 +13,7 @@ const NAV = [
   { href: '/page2', label: 'Plans' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/journal', label: 'Journal' },
-  { href: '/readings', label: 'Dream Mapping' },
+  { href: '/dream-mapping', label: 'Dream Mapping' },
   { href: '/scripture', label: 'Scripture Index' },
   { href: '/account', label: 'Account' },
 ]
@@ -88,7 +88,7 @@ export function MemberSidebar({ active, plan }: { active: string; plan: Plan }) 
               >
                 {item.label}
               </Link>
-              {item.href === '/readings' && newReadingHref ? (
+              {item.href === '/dream-mapping' && newReadingHref ? (
                 <Link
                   href={newReadingHref}
                   className={`nav-item${active === newReadingHref ? ' active' : ''}`}
@@ -104,7 +104,7 @@ export function MemberSidebar({ active, plan }: { active: string; plan: Plan }) 
         <div className="sidebar-legal">
           <Link href="/about" onClick={() => onMenuNavigate('/about')}>About</Link>
           <br />
-          <Link href="/testimonies" onClick={() => onMenuNavigate('/testimonies')}>Stories</Link>
+          <Link href="/shared-dreams" onClick={() => onMenuNavigate('/shared-dreams')}>Shared Dreams</Link>
           <br />
           <Link href="/about#faq" onClick={() => onMenuNavigate('/about#faq')}>FAQ</Link>
           <br />

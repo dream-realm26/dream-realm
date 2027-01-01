@@ -133,7 +133,7 @@ export async function POST(req: Request) {
             unfoldNote: '',
             createdAt: new Date().toISOString(),
           })
-          return { redirect: `/interpretations/${record.id}` }
+          return { redirect: `/dream-mapping/${record.id}` }
         },
       })
     }

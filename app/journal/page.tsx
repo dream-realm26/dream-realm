@@ -14,10 +14,11 @@ export default async function JournalPage({
   const user = await requireMember(pathWithQuery('/journal', searchParams))
   const journal = await listJournal(user.id)
   const plan = user.effectivePlan === 'disciple' ? 'disciple' : 'seeker'
+  const openEntry = typeof searchParams?.entry === 'string' ? searchParams.entry : ''
 
   return (
     <MemberShell active="/journal">
-      <JournalClient plan={plan} initialEntries={journal} />
+      <JournalClient plan={plan} initialEntries={journal} initialOpenId={openEntry} />
     </MemberShell>
   )
 }

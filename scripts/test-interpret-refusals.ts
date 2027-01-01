@@ -110,8 +110,8 @@ if (JSON.stringify(interpretProviderOptions(DEFAULT_INTERPRET_MODEL)).includes('
 }
 
 const style = interpretationStyleRules()
-if (!style.includes('Call the dream result a mapping')) {
-  throw new Error('AI wording rules must call the result a mapping')
+if (!style.includes('Call the dream result a Dream Mapping')) {
+  throw new Error('AI wording rules must call the result a Dream Mapping')
 }
 if (!style.includes('"reading"')) {
   throw new Error('AI wording rules must still forbid calling the result a reading')

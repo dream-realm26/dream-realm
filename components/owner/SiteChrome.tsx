@@ -9,7 +9,7 @@ export function OwnerFooter() {
         &nbsp;·&nbsp;
         <Link href="/about#sources">Sources</Link>
         &nbsp;·&nbsp;
-        <Link href="/testimonies">Stories</Link>
+        <Link href="/shared-dreams">Shared Dreams</Link>
         &nbsp;·&nbsp;
         <Link href="/about#faq">FAQ</Link>
         &nbsp;·&nbsp;

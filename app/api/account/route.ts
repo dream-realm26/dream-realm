@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs'
+import { buildMemberDocx } from '@/lib/export-docx'
 import { getCurrentUser } from '@/lib/session'
 import { deleteUser, listDreams, listJournal, setMarketingOptIn, updateUser } from '@/lib/store'
 
@@ -46,15 +47,30 @@ export async function POST(req: Request) {
   return Response.json({ error: 'Unknown action.' }, { status: 400 })
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   const user = await getCurrentUser()
   if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
   const [dreams, journal] = await Promise.all([listDreams(user.id), listJournal(user.id)])
-  return Response.json({
+  const format = new URL(req.url).searchParams.get('format')?.trim().toLowerCase() ?? 'docx'
+  if (format === 'json') {
+    return Response.json({
+      email: user.email,
+      name: user.name,
+      plan: user.plan,
+      dreams,
+      journal,
+    })
+  }
+  const bytes = buildMemberDocx({
     email: user.email,
     name: user.name,
-    plan: user.plan,
     dreams,
     journal,
+  })
+  return new Response(Buffer.from(bytes), {
+    headers: {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'Content-Disposition': 'attachment; filename="dream-realm-data.docx"',
+    },
   })
 }

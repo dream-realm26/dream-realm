@@ -12,9 +12,11 @@ import { VoiceCaptureButton } from './VoiceCapture'
 export function JournalClient({
   plan,
   initialEntries,
+  initialOpenId = '',
 }: {
   plan: 'seeker' | 'disciple'
   initialEntries: JournalRecord[]
+  initialOpenId?: string
 }) {
   const today = useLocalToday()
   const [entries, setEntries] = useState(initialEntries)
@@ -30,7 +32,7 @@ export function JournalClient({
   useEffect(() => {
     if (today && !dateTouched && !editingId) setEntryDate(today)
   }, [today, dateTouched, editingId])
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(initialOpenId || null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -225,7 +227,7 @@ export function JournalClient({
                   {openId === entry.id ? 'Hide full entry' : 'View full entry →'}
                 </button>
                 {entry.dreamId ? (
-                  <Link href={`/interpretations/${entry.dreamId}`} className="outline-btn">
+                  <Link href={`/dream-mapping/${entry.dreamId}`} className="outline-btn">
                     Open this mapping
                   </Link>
                 ) : null}

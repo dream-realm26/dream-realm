@@ -1,0 +1,100 @@
+/**
+ * Easy-to-edit symbol synonym map.
+ *
+ * Each entry is one canonical symbol. The first word is the stored key.
+ * Add or remove variant words on that same line. The site uses this file
+ * when a Dream Mapping is saved and when Your Patterns is shown.
+ *
+ * A non-developer can edit the lists below. Keep each group on its own
+ * line, with words in quotes, separated by commas.
+ *
+ * Parenthetical notes such as "(as the dream's car imagery)" are stripped
+ * before matching. Slash labels such as "Car / chariot-like vehicle" are
+ * matched against every word in the label.
+ */
+
+export type SymbolSynonymGroup = {
+  /** Short label shown on the site. */
+  canonical: string
+  /** Words and short labels that mean this same symbol. */
+  variants: string[]
+}
+
+export const SYMBOL_SYNONYM_GROUPS: SymbolSynonymGroup[] = [
+  { canonical: 'Vehicle', variants: ['vehicle', 'car', 'chariot', 'automobile', 'carriage', 'wagon', 'cart', 'truck'] },
+  { canonical: 'Garment', variants: ['garment', 'garments', 'clothing', 'suit', 'robe', 'clothes', 'apparel', 'attire'] },
+  { canonical: 'Silence', variants: ['silence', 'silent', 'quiet', 'withheld', 'answering', 'not answering', 'withheld reply'] },
+  { canonical: 'Answer', variants: ['answer', 'reply', 'response'] },
+  { canonical: 'Door', variants: ['door', 'gate', 'doorway', 'gateway', 'entrance'] },
+  { canonical: 'House', variants: ['house', 'home', 'dwelling', 'household'] },
+  { canonical: 'Path', variants: ['path', 'road', 'way', 'pathway', 'trail'] },
+  { canonical: 'Water', variants: ['water', 'waters'] },
+  { canonical: 'Wheat', variants: ['wheat', 'grain'] },
+  { canonical: 'Wisdom', variants: ['wisdom'] },
+  { canonical: 'Silk', variants: ['silk'] },
+  { canonical: 'Basket', variants: ['basket', 'baskets'] },
+  { canonical: 'Royal Blue', variants: ['royal blue'] },
+  { canonical: 'Serpent', variants: ['serpent', 'snake'] },
+  { canonical: 'Infant', variants: ['infant', 'baby'] },
+  { canonical: 'Child', variants: ['child', 'kid'] },
+  { canonical: 'Light', variants: ['light', 'lamp'] },
+  { canonical: 'Sword', variants: ['sword', 'blade'] },
+  { canonical: 'Mountain', variants: ['mountain', 'hill'] },
+  { canonical: 'Sea', variants: ['sea', 'ocean'] },
+  { canonical: 'River', variants: ['river', 'stream'] },
+  { canonical: 'Fire', variants: ['fire', 'flame', 'blaze'] },
+  { canonical: 'Crown', variants: ['crown', 'diadem'] },
+  { canonical: 'Key', variants: ['key', 'keys'] },
+  { canonical: 'Book', variants: ['book', 'scroll'] },
+  { canonical: 'Horse', variants: ['horse', 'steed'] },
+  { canonical: 'Bird', variants: ['bird', 'dove'] },
+  { canonical: 'Tree', variants: ['tree', 'trees'] },
+  { canonical: 'Stone', variants: ['stone', 'rock'] },
+  { canonical: 'Bread', variants: ['bread', 'loaf'] },
+  { canonical: 'Wine', variants: ['wine', 'cup'] },
+  { canonical: 'Bride', variants: ['bride', 'wife'] },
+  { canonical: 'Bridegroom', variants: ['bridegroom', 'husband'] },
+  { canonical: 'Angel', variants: ['angel', 'messenger'] },
+]
+
+/** If a label matches more than one group, the first match in this list wins. */
+export const SYMBOL_GROUP_PRIORITY: string[] = [
+  'Silence',
+  'Vehicle',
+  'Garment',
+  'Royal Blue',
+  'Door',
+  'House',
+  'Path',
+  'Water',
+  'Wheat',
+  'Wisdom',
+  'Silk',
+  'Basket',
+  'River',
+  'Sea',
+  'Light',
+  'Fire',
+  'Serpent',
+  'Horse',
+  'Bird',
+  'Tree',
+  'Stone',
+  'Bread',
+  'Wine',
+  'Crown',
+  'Key',
+  'Book',
+  'Sword',
+  'Mountain',
+  'Infant',
+  'Child',
+  'Bride',
+  'Bridegroom',
+  'Angel',
+  'Answer',
+]
+
+export function synonymKey(canonical: string): string {
+  return canonical.trim().toLowerCase()
+}
