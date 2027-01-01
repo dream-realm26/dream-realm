@@ -6,6 +6,7 @@ import { requireMember } from '@/lib/require-member'
 import { getAiLimits } from '@/lib/limits'
 import { pathWithQuery } from '@/lib/safe-next'
 import { DREAM_MAPPING_LIST_PATH, dreamMappingPath } from '@/lib/site-copy'
+import { isDreamImagesEnabled } from '@/lib/dream-images'
 import { countDreamImagesThisMonth, getDream, listDreamImages } from '@/lib/store'
 import { audienceFromPlan } from '@/lib/features'
 import type { DiscipleResult } from '@/lib/types'
@@ -43,6 +44,7 @@ export default async function DreamMappingDetailPage({
           dreamId={dream.id}
           imagesLeft={Math.max(0, imageLimit - used)}
           imageLimit={imageLimit}
+          dreamImagesEnabled={isDreamImagesEnabled()}
           existingImage={images[0]?.imageDataUrl ?? null}
           unfoldNote={dream.unfoldNote ?? ''}
           audience={audienceFromPlan(user.effectivePlan)}

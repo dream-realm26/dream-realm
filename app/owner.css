@@ -1447,6 +1447,14 @@
 
 .dream-image-box { margin-top: 1.5rem; text-align: center; }
 .dream-image-box img { max-width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+.dream-image-box .gold-btn.dream-image-coming-soon,
+.dream-image-box .gold-btn.dream-image-coming-soon:disabled,
+.dream-image-box .gold-btn.dream-image-coming-soon:hover {
+  background: #8f8268;
+  color: #2c281f;
+  cursor: not-allowed;
+  opacity: 0.78;
+}
 .list-link { color: var(--gold); }
 .upgrade-note a,
 .result-empty-actions a,

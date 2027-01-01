@@ -250,7 +250,14 @@ async function main() {
     { dreamId: seekerDreamId },
     { jar: discipleJar },
   )
-  assert(discipleOnSeekerDream.status === 404, `image for someone else's dream should 404, got ${discipleOnSeekerDream.status}`)
+  const dreamImagesOff =
+    discipleOnSeekerDream.status === 503 &&
+    String(discipleOnSeekerDream.data.error || discipleOnSeekerDream.data.notice || '')
+      .toLowerCase()
+      .includes('coming soon')
+  if (!dreamImagesOff) {
+    assert(discipleOnSeekerDream.status === 404, `image for someone else's dream should 404, got ${discipleOnSeekerDream.status}`)
+  }
 
   const freeIp = `203.0.113.${(stamp % 200) + 20}`
   for (let i = 0; i < 3; i += 1) {
@@ -328,46 +335,57 @@ async function main() {
   assert(discipleCap.status === 429, `disciple monthly cap should 429, got ${discipleCap.status}`)
   assert(String(discipleCap.data.error).includes('60 Disciple interpretations'), `disciple cap message: ${discipleCap.data.error}`)
 
-  const firstImage = await postJson('/api/dream-image', { dreamId: discipleDreamId }, { jar: discipleJar })
-  assert(firstImage.status === 200 && firstImage.data.imageDataUrl, `first image should succeed, got ${firstImage.status} ${firstImage.data.error}`)
-  const replayImage = await postJson('/api/dream-image', { dreamId: discipleDreamId }, { jar: discipleJar })
-  assert(replayImage.status === 200, `image double-submit should reuse the recent image, got ${replayImage.status}`)
-  assert(replayImage.data.imageDataUrl === firstImage.data.imageDataUrl, 'double-submit should return the same image')
+  if (dreamImagesOff) {
+    const blockedImage = await postJson('/api/dream-image', { dreamId: discipleDreamId }, { jar: discipleJar })
+    assert(blockedImage.status === 503, `dream image should stay off, got ${blockedImage.status}`)
+    assert(
+      String(blockedImage.data.error || blockedImage.data.notice || '')
+        .toLowerCase()
+        .includes('coming soon'),
+      `dream image off message: ${blockedImage.data.error || blockedImage.data.notice}`,
+    )
+  } else {
+    const firstImage = await postJson('/api/dream-image', { dreamId: discipleDreamId }, { jar: discipleJar })
+    assert(firstImage.status === 200 && firstImage.data.imageDataUrl, `first image should succeed, got ${firstImage.status} ${firstImage.data.error}`)
+    const replayImage = await postJson('/api/dream-image', { dreamId: discipleDreamId }, { jar: discipleJar })
+    assert(replayImage.status === 200, `image double-submit should reuse the recent image, got ${replayImage.status}`)
+    assert(replayImage.data.imageDataUrl === firstImage.data.imageDataUrl, 'double-submit should return the same image')
 
-  const imageCapEmail = `image-cap-${stamp}@example.com`
-  const imageCapId = await seedUser(imageCapEmail, 'disciple')
-  const imageCapJar = await signIn(imageCapEmail)
-  const imageCapDream = await seedDream(imageCapId, 'disciple')
-  for (let i = 0; i < 10; i += 1) {
+    const imageCapEmail = `image-cap-${stamp}@example.com`
+    const imageCapId = await seedUser(imageCapEmail, 'disciple')
+    const imageCapJar = await signIn(imageCapEmail)
+    const imageCapDream = await seedDream(imageCapId, 'disciple')
+    for (let i = 0; i < 10; i += 1) {
+      await sql`
+        INSERT INTO dream_images (id, user_id, dream_id, image_data_url, created_at)
+        VALUES (${id('img_')}, ${imageCapId}, ${imageCapDream}, ${'data:image/png;base64,aaa'}, NOW() - INTERVAL '2 minutes')
+      `
+    }
+    const imageCap = await postJson('/api/dream-image', { dreamId: imageCapDream }, { jar: imageCapJar })
+    assert(imageCap.status === 429, `11th image should 429, got ${imageCap.status} ${imageCap.data.error}`)
+    assert(String(imageCap.data.error).includes('10 dream images'), `image cap message: ${imageCap.data.error}`)
+    assert(String(imageCap.data.error).includes(nextMonthLabel()), `image reset date missing: ${imageCap.data.error}`)
+
+    const imageRateEmail = `image-rate-${stamp}@example.com`
+    const imageRateId = await seedUser(imageRateEmail, 'disciple')
+    const imageRateJar = await signIn(imageRateEmail)
+    const imageRateDreams = []
+    for (let i = 0; i < 4; i += 1) imageRateDreams.push(await seedDream(imageRateId, 'disciple'))
+    for (let i = 0; i < 3; i += 1) {
+      const img = await postJson('/api/dream-image', { dreamId: imageRateDreams[i] }, { jar: imageRateJar })
+      assert(img.status === 200, `image burst ${i + 1} should succeed, got ${img.status} ${img.data.error}`)
+    }
+    const imageRate = await postJson('/api/dream-image', { dreamId: imageRateDreams[3] }, { jar: imageRateJar })
+    assert(imageRate.status === 429, `4th image in a minute should 429, got ${imageRate.status}`)
+    assert(String(imageRate.data.error).toLowerCase().includes('wait a minute'), `image rate message: ${imageRate.data.error}`)
+
     await sql`
-      INSERT INTO dream_images (id, user_id, dream_id, image_data_url, created_at)
-      VALUES (${id('img_')}, ${imageCapId}, ${imageCapDream}, ${'data:image/png;base64,aaa'}, NOW() - INTERVAL '2 minutes')
+      INSERT INTO ai_usage_counters (subject_key, kind, period, count, updated_at)
+      VALUES (${`user:${resetId}`}, ${'image'}, ${previousMonthKey()}, ${10}, NOW())
     `
+    const resetImage = await postJson('/api/dream-image', { dreamId: resetDreamId }, { jar: resetJar })
+    assert(resetImage.status === 200, `previous-month image usage should reset, got ${resetImage.status} ${resetImage.data.error}`)
   }
-  const imageCap = await postJson('/api/dream-image', { dreamId: imageCapDream }, { jar: imageCapJar })
-  assert(imageCap.status === 429, `11th image should 429, got ${imageCap.status} ${imageCap.data.error}`)
-  assert(String(imageCap.data.error).includes('10 dream images'), `image cap message: ${imageCap.data.error}`)
-  assert(String(imageCap.data.error).includes(nextMonthLabel()), `image reset date missing: ${imageCap.data.error}`)
-
-  const imageRateEmail = `image-rate-${stamp}@example.com`
-  const imageRateId = await seedUser(imageRateEmail, 'disciple')
-  const imageRateJar = await signIn(imageRateEmail)
-  const imageRateDreams = []
-  for (let i = 0; i < 4; i += 1) imageRateDreams.push(await seedDream(imageRateId, 'disciple'))
-  for (let i = 0; i < 3; i += 1) {
-    const img = await postJson('/api/dream-image', { dreamId: imageRateDreams[i] }, { jar: imageRateJar })
-    assert(img.status === 200, `image burst ${i + 1} should succeed, got ${img.status} ${img.data.error}`)
-  }
-  const imageRate = await postJson('/api/dream-image', { dreamId: imageRateDreams[3] }, { jar: imageRateJar })
-  assert(imageRate.status === 429, `4th image in a minute should 429, got ${imageRate.status}`)
-  assert(String(imageRate.data.error).toLowerCase().includes('wait a minute'), `image rate message: ${imageRate.data.error}`)
-
-  await sql`
-    INSERT INTO ai_usage_counters (subject_key, kind, period, count, updated_at)
-    VALUES (${`user:${resetId}`}, ${'image'}, ${previousMonthKey()}, ${10}, NOW())
-  `
-  const resetImage = await postJson('/api/dream-image', { dreamId: resetDreamId }, { jar: resetJar })
-  assert(resetImage.status === 200, `previous-month image usage should reset, got ${resetImage.status} ${resetImage.data.error}`)
 
   const unpaid = await postJson('/api/interpret', { dream: 'One time dream.', tier: 'one-time' }, { ip: '203.0.113.77' })
   assert(unpaid.status === 402, `unpaid one-time should 402, got ${unpaid.status}`)

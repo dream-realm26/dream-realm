@@ -4,6 +4,11 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { dayFromTimestamp } from '@/lib/dates'
 import { formatDate, formatDay, highlightDream } from '@/lib/format'
+import {
+  DREAM_IMAGES_COMING_SOON,
+  DREAM_IMAGES_COMING_SOON_BUTTON,
+  DREAM_IMAGES_ENABLED,
+} from '@/lib/dream-images'
 import { audienceFromPlan, canUseFeature, type FeatureAudience } from '@/lib/features'
 import { redactFreeResultForClient } from '@/lib/free-result-privacy'
 import {
@@ -262,6 +267,7 @@ export function DiscipleResultView({
   dreamId,
   imagesLeft,
   imageLimit,
+  dreamImagesEnabled = DREAM_IMAGES_ENABLED,
   existingImage,
   unfoldNote = '',
   audience,
@@ -276,6 +282,7 @@ export function DiscipleResultView({
   dreamId?: string
   imagesLeft?: number
   imageLimit?: number
+  dreamImagesEnabled?: boolean
   existingImage?: string | null
   unfoldNote?: string
   audience?: FeatureAudience
@@ -292,7 +299,7 @@ export function DiscipleResultView({
   const [loading, setLoading] = useState(false)
 
   async function makeImage() {
-    if (!dreamId) return
+    if (!dreamImagesEnabled || !dreamId) return
     setLoading(true)
     setError('')
     setNotice('')
@@ -407,10 +414,26 @@ export function DiscipleResultView({
       ) : null}
       {!oneTime && dreamId && !shared ? (
         <div className="dream-image-box no-print">
-          <button className="gold-btn" type="button" onClick={makeImage} disabled={loading || left <= 0}>
-            {loading ? 'Creating Dream Image...' : 'Create Dream Image'}
-          </button>
-          <p className="footer-note">{left} of {monthlyLimit} Dream Images left this month.</p>
+          {dreamImagesEnabled ? (
+            <>
+              <button className="gold-btn" type="button" onClick={makeImage} disabled={loading || left <= 0}>
+                {loading ? 'Creating Dream Image...' : 'Create Dream Image'}
+              </button>
+              <p className="footer-note">{left} of {monthlyLimit} Dream Images left this month.</p>
+            </>
+          ) : (
+            <>
+              <button
+                className="gold-btn dream-image-coming-soon"
+                type="button"
+                disabled
+                aria-disabled="true"
+              >
+                {DREAM_IMAGES_COMING_SOON_BUTTON}
+              </button>
+              <p className="footer-note">{DREAM_IMAGES_COMING_SOON}</p>
+            </>
+          )}
           {notice ? <p className="calm-notice" role="status">{notice}</p> : null}
           {error ? <p className="form-error">{error}</p> : null}
           {image ? <img src={image} alt="Dream image" /> : null}
