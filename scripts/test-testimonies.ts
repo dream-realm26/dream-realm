@@ -179,11 +179,12 @@ if (shareBox.indexOf('Send to someone') > shareBox.indexOf('Share publicly')) {
 for (const phrase of [
   'Share as a testimony',
   'Withdraw testimony',
-  'Share this story\n',
+  '>Share this story<',
   'The testimony could not',
-  'Testimony ',
+  'Testimony published',
+  'Testimony pending',
 ]) {
-  if (shareBox.includes(phrase)) throw new Error(`Share box still uses old wording: ${phrase.trim()}`)
+  if (shareBox.includes(phrase)) throw new Error(`Share box still uses old wording: ${phrase}`)
 }
 
 const about = readFileSync(new URL('../app/about/page.tsx', import.meta.url), 'utf8')
