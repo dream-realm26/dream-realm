@@ -80,7 +80,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'What is Your Patterns?',
         answer:
-          'Your Patterns is a Disciple tab on Dream Mapping. It groups symbols with the same meaning into one entry, then shows how often each symbol and verse appears, when it was first and last seen, and how those notes change over time. No new AI request is made.',
+          'Your Patterns is a Disciple tab on Dream Mapping. It groups symbols with the same meaning into one entry. Symbols that appear in the King James Version are shown first with a verified verse. Other recurring symbols appear below in a No biblical link section. It also shows how often each symbol and verse appears, when it was first and last seen, and how those notes change over time. No new AI request is made.',
       },
       {
         question: 'What\'s the difference between Dream Mapping and the Journal?',

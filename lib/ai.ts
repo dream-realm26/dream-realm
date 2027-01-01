@@ -315,7 +315,7 @@ The site looks up verified King James Version text and Hebrew or Greek word stud
 Avoid New Age, occult, or fortune-telling language.
 If unsure of a Strong's number or verse, choose a well-known accurate alternative rather than guessing.
 When Hebrew and Greek symbols both appear, list the Hebrew symbols first.
-Name each symbol with one short canonical English word. Do not use slash labels, synonyms side by side, or descriptive phrases such as "Car / chariot-like vehicle".
+Name each symbol with one short canonical English word. Prefer a word that appears in the King James Version. Do not use slash labels, synonyms side by side, or descriptive phrases such as "Car / chariot-like vehicle".
 Keep language clear, humble, and suitable for study.
 Always return the structured mapping fields.`
 

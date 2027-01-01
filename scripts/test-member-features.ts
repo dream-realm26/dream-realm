@@ -23,6 +23,8 @@ assert(
 )
 assert(canonicalSymbolName('Royal Blue') === 'Royal Blue', 'Clean multi-word labels must stay short and intact')
 assert(canonicalSymbolName('Doors') === 'Door', 'Plural labels must resolve to the canonical singular')
+assert(canonicalSymbolName('Pulling Up') === 'Pull', 'Pulling Up must resolve to Pull')
+assert(canonicalSymbolName('Walking') === 'Walk', 'Walking must resolve to Walk')
 
 const merged = canonicalizeSymbols([
   { name: 'Car / chariot-like vehicle', meaning: 'A vehicle' },
