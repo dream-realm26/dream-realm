@@ -162,6 +162,30 @@ if ((await listApprovedTestimonies()).some((item) => item.dreamId === dream.id))
   throw new Error('A withdrawn testimony stayed in public view')
 }
 
+const shareBox = readFileSync(new URL('../components/owner/TestimonyShare.tsx', import.meta.url), 'utf8')
+for (const line of [
+  'SHARE THIS STORY',
+  'Send it to someone privately, or share it publicly with others.',
+  'Send to someone',
+  'Share publicly',
+  'It will be visible to others.',
+  'Copy link',
+]) {
+  if (!shareBox.includes(line)) throw new Error(`Share box is missing copy: ${line}`)
+}
+if (shareBox.indexOf('Send to someone') > shareBox.indexOf('Share publicly')) {
+  throw new Error('Share box should list private sending before public sharing')
+}
+for (const phrase of [
+  'Share as a testimony',
+  'Withdraw testimony',
+  'Share this story\n',
+  'The testimony could not',
+  'Testimony ',
+]) {
+  if (shareBox.includes(phrase)) throw new Error(`Share box still uses old wording: ${phrase.trim()}`)
+}
+
 const about = readFileSync(new URL('../app/about/page.tsx', import.meta.url), 'utf8')
 if (!about.includes('How it works')) throw new Error('About page is missing How it works')
 if (!about.includes('What We Believe')) throw new Error('About page is missing What We Believe')

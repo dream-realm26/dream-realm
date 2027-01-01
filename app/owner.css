@@ -1406,6 +1406,60 @@
   border: 1px solid var(--border);
   border-radius: 10px;
 }
+.unfolded-story {
+  text-align: left;
+}
+.unfolded-story > .section-title {
+  margin-top: 0;
+}
+.share-story-intro {
+  margin: 0.75rem 0 0;
+  color: var(--foreground);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.share-story-group {
+  margin-top: 1.15rem;
+}
+.share-story-subhead {
+  margin: 0 0 0.45rem;
+  color: var(--gold);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+.unfolded-story .story-email-share,
+.unfolded-story .testimony-status {
+  justify-content: flex-start;
+  align-items: flex-start;
+  margin: 0;
+}
+.unfolded-story .testimony-status {
+  flex-direction: column;
+}
+.unfolded-story .story-email-share .outline-btn,
+.unfolded-story .testimony-status .outline-btn {
+  margin-top: 0;
+}
+.unfolded-story .gold-btn {
+  display: inline-block;
+  margin: 0;
+  padding: 0.55rem 1.2rem;
+  font-size: 0.9rem;
+}
+.share-public-note {
+  margin: 0.4rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.unfolded-story .feature-upsell,
+.unfolded-story .calm-notice,
+.unfolded-story .footer-note {
+  text-align: left;
+}
+.unfolded-story .feature-upsell {
+  margin: 0;
+}
 .testimony-review label,
 .testimony-names legend {
   display: block;
@@ -1426,12 +1480,18 @@
   margin: 0.35rem 0;
 }
 .testimony-filters,
-.story-email-share,
 .testimony-status {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: center;
+  margin: 0.6rem 0;
+}
+.story-email-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-start;
   margin: 0.6rem 0;
 }
 .testimony-card .testimony-by {
@@ -1598,6 +1658,12 @@
   .free-locked-callout .gold-btn { width: min(100%, 16rem); }
 }
 @media (max-width: 560px) {
+  .unfolded-story {
+    padding: 1rem 0.95rem;
+  }
+  .unfolded-story .story-email-share {
+    width: 100%;
+  }
   .plans { grid-template-columns: 1fr; }
   .page2-disclaimer { padding: 0 0.85rem; }
   .page2-disclaimer .input-disclaimer { padding: 1.15rem 1rem; }

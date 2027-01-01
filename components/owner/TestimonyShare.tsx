@@ -78,7 +78,7 @@ export function UnfoldedStory({
       })
       const data = await res.json()
       if (!res.ok) {
-        setMessage(data.error || 'The testimony could not be saved.')
+        setMessage(data.error || 'This story could not be shared publicly.')
         return
       }
       setTestimony(data.testimony)
@@ -86,7 +86,7 @@ export function UnfoldedStory({
       setConsent(false)
       setMessage('Saved as pending. It stays private until it is reviewed.')
     } catch {
-      setMessage('The testimony could not be saved.')
+      setMessage('This story could not be shared publicly.')
     } finally {
       setBusy(false)
     }
@@ -103,13 +103,13 @@ export function UnfoldedStory({
       })
       const data = await res.json()
       if (!res.ok) {
-        setMessage(data.error || 'The testimony could not be withdrawn.')
+        setMessage(data.error || 'This public share could not be withdrawn.')
         return
       }
       setTestimony(null)
       setMessage('Withdrawn. This story is no longer in public view.')
     } catch {
-      setMessage('The testimony could not be withdrawn.')
+      setMessage('This public share could not be withdrawn.')
     } finally {
       setBusy(false)
     }
@@ -152,103 +152,123 @@ export function UnfoldedStory({
   return (
     <section className="reading-extra no-print unfolded-story">
       <div className="section-title">SHARE THIS STORY</div>
-      {canTestify ? (
-        testimony ? (
-          <div className="testimony-status">
-            <p className="calm-notice" role="status">
-              Testimony {testimony.status === 'approved' ? 'published' : 'pending review'} as {testimony.displayName}.
-            </p>
-            <button type="button" className="outline-btn" onClick={() => void withdraw()} disabled={busy}>
-              Withdraw testimony
-            </button>
-          </div>
-        ) : (
-          <>
-            <button type="button" className="outline-btn" onClick={() => setOpen((value) => !value)}>
-              Share as a testimony
-            </button>
-            {open ? (
-              <div className="testimony-review">
-                <p>This is what would be shown if the story is approved.</p>
-                <div className="section-title">YOUR DREAM</div>
-                <p className="dream-text-plain">{dreamText}</p>
-                <div className="section-title">FROM THE MAPPING</div>
-                <p>{interpretationExcerpt}</p>
-                <label htmlFor="testimony-happened">What actually happened</label>
-                <textarea
-                  id="testimony-happened"
-                  className="unfold-textarea"
-                  value={whatHappened}
-                  maxLength={4000}
-                  onChange={(e) => setWhatHappened(e.target.value)}
-                />
-                <p className="footer-note">
-                  {formatDay(dreamDate)} · Mapping {formatDay(readingDate)}
-                </p>
-                <fieldset className="testimony-names">
-                  <legend>Display name</legend>
-                  <label>
-                    <input
-                      type="radio"
-                      name="display-name"
-                      checked={displayChoice === 'first'}
-                      onChange={() => setDisplayChoice('first')}
-                      disabled={!firstName}
-                    />
-                    First name{firstName ? ` (${firstName})` : ''}
-                  </label>
-                  <label>
-                    <input
-                      type="radio"
-                      name="display-name"
-                      checked={displayChoice === 'initials'}
-                      onChange={() => setDisplayChoice('initials')}
-                      disabled={!initials}
-                    />
-                    Initials{initials ? ` (${initials}.)` : ''}
-                  </label>
-                  <label>
-                    <input
-                      type="radio"
-                      name="display-name"
-                      checked={displayChoice === 'anonymous'}
-                      onChange={() => setDisplayChoice('anonymous')}
-                    />
-                    Anonymous
-                  </label>
-                </fieldset>
-                <label className="account-opt-in">
-                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-                  I allow Dream Realm to show this story publicly and to use it in emails or newsletters.
-                </label>
-                <button
-                  type="button"
-                  className="gold-btn"
-                  onClick={() => void submitTestimony()}
-                  disabled={busy || !consent || !whatHappened.trim()}
-                >
-                  Submit for review
-                </button>
-              </div>
-            ) : null}
-          </>
-        )
-      ) : (
-        <p className="feature-upsell">Share as a testimony · {featureUpsell('publicTestimony')}</p>
-      )}
+      <p className="share-story-intro">Send it to someone privately, or share it publicly with others.</p>
 
       {canShareStory ? (
-        <div className="story-email-share">
-          <button type="button" className="outline-btn" onClick={() => void shareByEmail()}>
-            Share this story
-          </button>
-          <button type="button" className="outline-btn" onClick={() => void copyLink()}>
-            Copy link
-          </button>
+        <div className="share-story-group">
+          <div className="share-story-subhead">Send to someone</div>
+          <div className="story-email-share">
+            <button type="button" className="outline-btn" onClick={() => void shareByEmail()}>
+              Share
+            </button>
+            <button type="button" className="outline-btn" onClick={() => void copyLink()}>
+              Copy link
+            </button>
+          </div>
         </div>
       ) : audience !== 'free' && audience !== 'one-time' ? (
-        <p className="feature-upsell">Share this story · {featureUpsell('sharePrivately')}</p>
+        <div className="share-story-group">
+          <div className="share-story-subhead">Send to someone</div>
+          <p className="feature-upsell">{featureUpsell('sharePrivately')}</p>
+        </div>
       ) : null}
+
+      {canTestify ? (
+        <div className="share-story-group">
+          <div className="share-story-subhead">Share publicly</div>
+          {testimony ? (
+            <div className="testimony-status">
+              <p className="calm-notice" role="status">
+                {testimony.status === 'approved' ? 'Published' : 'Pending review'} as {testimony.displayName}.
+              </p>
+              <button type="button" className="outline-btn" onClick={() => void withdraw()} disabled={busy}>
+                Withdraw
+              </button>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="gold-btn"
+                onClick={() => setOpen((value) => !value)}
+                aria-expanded={open}
+              >
+                Share publicly
+              </button>
+              <p className="share-public-note">It will be visible to others.</p>
+              {open ? (
+                <div className="testimony-review">
+                  <p>This is what would be shown if the story is approved.</p>
+                  <div className="section-title">YOUR DREAM</div>
+                  <p className="dream-text-plain">{dreamText}</p>
+                  <div className="section-title">FROM THE MAPPING</div>
+                  <p>{interpretationExcerpt}</p>
+                  <label htmlFor="testimony-happened">What actually happened</label>
+                  <textarea
+                    id="testimony-happened"
+                    className="unfold-textarea"
+                    value={whatHappened}
+                    maxLength={4000}
+                    onChange={(e) => setWhatHappened(e.target.value)}
+                  />
+                  <p className="footer-note">
+                    {formatDay(dreamDate)} · Mapping {formatDay(readingDate)}
+                  </p>
+                  <fieldset className="testimony-names">
+                    <legend>Display name</legend>
+                    <label>
+                      <input
+                        type="radio"
+                        name="display-name"
+                        checked={displayChoice === 'first'}
+                        onChange={() => setDisplayChoice('first')}
+                        disabled={!firstName}
+                      />
+                      First name{firstName ? ` (${firstName})` : ''}
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        name="display-name"
+                        checked={displayChoice === 'initials'}
+                        onChange={() => setDisplayChoice('initials')}
+                        disabled={!initials}
+                      />
+                      Initials{initials ? ` (${initials}.)` : ''}
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        name="display-name"
+                        checked={displayChoice === 'anonymous'}
+                        onChange={() => setDisplayChoice('anonymous')}
+                      />
+                      Anonymous
+                    </label>
+                  </fieldset>
+                  <label className="account-opt-in">
+                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                    I allow Dream Realm to show this story publicly and to use it in emails or newsletters.
+                  </label>
+                  <button
+                    type="button"
+                    className="gold-btn"
+                    onClick={() => void submitTestimony()}
+                    disabled={busy || !consent || !whatHappened.trim()}
+                  >
+                    Submit for review
+                  </button>
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="share-story-group">
+          <div className="share-story-subhead">Share publicly</div>
+          <p className="feature-upsell">{featureUpsell('publicTestimony')}</p>
+        </div>
+      )}
       {message ? <p className="calm-notice" role="status">{message}</p> : null}
     </section>
   )
