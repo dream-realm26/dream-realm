@@ -166,14 +166,16 @@ const shareBox = readFileSync(new URL('../components/owner/TestimonyShare.tsx', 
 for (const line of [
   'SHARE THIS STORY',
   'Send it to someone privately, or share it publicly with others.',
-  'Send to someone',
+  'PRIVATE',
+  'Send a link to someone you choose.',
+  'PUBLIC',
+  'Others on Dream Realm will be able to see it.',
   'Share publicly',
-  'It will be visible to others.',
   'Copy link',
 ]) {
   if (!shareBox.includes(line)) throw new Error(`Share box is missing copy: ${line}`)
 }
-if (shareBox.indexOf('Send to someone') > shareBox.indexOf('Share publicly')) {
+if (shareBox.indexOf('>PRIVATE<') > shareBox.indexOf('>PUBLIC<')) {
   throw new Error('Share box should list private sending before public sharing')
 }
 for (const phrase of [

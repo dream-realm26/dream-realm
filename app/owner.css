@@ -1408,57 +1408,121 @@
 }
 .unfolded-story {
   text-align: left;
+  padding: 26px 28px 30px;
+  background: #101010;
+  border-color: #4a4a3a;
 }
 .unfolded-story > .section-title {
-  margin-top: 0;
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  color: #cdb88f;
+  font-weight: normal;
+  letter-spacing: 0.14em;
+  font-size: 15px;
+  border-bottom: 1px solid #4a4a3a;
 }
 .share-story-intro {
-  margin: 0.75rem 0 0;
-  color: var(--foreground);
-  font-size: 0.95rem;
+  margin: 0 0 20px;
+  color: #e8e4da;
+  font-size: 15px;
   line-height: 1.5;
 }
-.share-story-group {
-  margin-top: 1.15rem;
+.share-story-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
 }
-.share-story-subhead {
-  margin: 0 0 0.45rem;
-  color: var(--gold);
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
+.share-story-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 22px;
+  background: #151512;
+  border: 1px solid #33332a;
+  border-radius: 8px;
+}
+.share-story-panel-label {
+  margin: 0 0 8px;
+  color: #cdb88f;
+  letter-spacing: 0.14em;
+  font-size: 12px;
+}
+.share-story-panel-copy {
+  flex: 1 1 auto;
+  margin: 0 0 18px;
+  color: #a8a396;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .unfolded-story .story-email-share,
 .unfolded-story .testimony-status {
+  display: flex;
+  gap: 12px;
   justify-content: flex-start;
-  align-items: flex-start;
+  align-items: stretch;
   margin: 0;
 }
 .unfolded-story .testimony-status {
   flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+.unfolded-story .story-email-share .outline-btn,
+.unfolded-story .testimony-status .outline-btn,
+.unfolded-story .share-story-panel > .gold-btn {
+  margin: 0;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 1rem;
+  border-radius: 6px;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  line-height: 1;
+  box-sizing: border-box;
 }
 .unfolded-story .story-email-share .outline-btn,
 .unfolded-story .testimony-status .outline-btn {
-  margin-top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #5a5a4a;
+  color: #e0dccf;
+  background: transparent;
 }
-.unfolded-story .gold-btn {
+.unfolded-story .story-email-share .outline-btn {
+  flex: 1 1 0;
+}
+.unfolded-story .share-story-panel > .gold-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: #cdb991;
+  color: #15130e;
+  font-weight: bold;
+  border: 1px solid #cdb991;
+}
+.unfolded-story .testimony-review {
+  margin: 20px 0 0;
+}
+.unfolded-story .testimony-review .gold-btn {
   display: inline-block;
-  margin: 0;
+  width: auto;
+  height: auto;
+  margin: 0.9rem 0 0;
   padding: 0.55rem 1.2rem;
   font-size: 0.9rem;
-}
-.share-public-note {
-  margin: 0.4rem 0 0;
-  color: var(--muted-foreground);
-  font-size: 0.82rem;
-  line-height: 1.4;
 }
 .unfolded-story .feature-upsell,
 .unfolded-story .calm-notice,
 .unfolded-story .footer-note {
   text-align: left;
 }
-.unfolded-story .feature-upsell {
+.unfolded-story .share-story-panel > .feature-upsell {
   margin: 0;
+}
+.unfolded-story .testimony-status .calm-notice {
+  margin-top: 0;
 }
 .testimony-review label,
 .testimony-names legend {
@@ -1657,9 +1721,14 @@
   .free-locked-callout p { font-size: 1rem; }
   .free-locked-callout .gold-btn { width: min(100%, 16rem); }
 }
+@media (max-width: 720px) {
+  .share-story-panels {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 560px) {
   .unfolded-story {
-    padding: 1rem 0.95rem;
+    padding: 1.15rem 1rem 1.25rem;
   }
   .unfolded-story .story-email-share {
     width: 100%;
