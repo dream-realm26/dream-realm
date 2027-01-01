@@ -213,13 +213,6 @@ export function JournalClient({
             <article className="entry" key={entry.id}>
               <div className="entry-date">{formatDay(entry.entryDate)}</div>
               <div className="entry-title">{entry.title}</div>
-              {entry.dreamId ? (
-                <p className="entry-mood">
-                  <Link href={`/interpretations/${entry.dreamId}`} className="list-link">
-                    Open this mapping
-                  </Link>
-                </p>
-              ) : null}
               {entry.mood ? <p className="entry-mood">{entry.mood}</p> : null}
               <p className="entry-preview">{openId === entry.id ? entry.body : entry.body.slice(0, 180)}</p>
               <div className="entry-actions">
@@ -231,6 +224,11 @@ export function JournalClient({
                 >
                   {openId === entry.id ? 'Hide full entry' : 'View full entry →'}
                 </button>
+                {entry.dreamId ? (
+                  <Link href={`/interpretations/${entry.dreamId}`} className="outline-btn">
+                    Open this mapping
+                  </Link>
+                ) : null}
                 <button type="button" className="outline-btn" onClick={() => startEdit(entry)}>
                   Edit
                 </button>

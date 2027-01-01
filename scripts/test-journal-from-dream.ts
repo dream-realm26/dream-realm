@@ -25,6 +25,15 @@ assert(!seekerView.includes('{shared ? <UnfoldNote'), 'Shared pages must not sho
 const journalUi = readFileSync(new URL('../components/owner/JournalClient.tsx', import.meta.url), 'utf8')
 assert(journalUi.includes('Open this mapping'), 'Journal entries saved from a mapping must link back to that mapping')
 assert(journalUi.includes('/interpretations/${entry.dreamId}'), 'The mapping link must use the saved dream id')
+assert(journalUi.includes('className="outline-btn"'), 'The mapping link must use the same outline button style as Edit')
+assert(
+  journalUi.indexOf('Open this mapping') > journalUi.indexOf('View full entry'),
+  'Open this mapping must sit in the action row after View full entry',
+)
+assert(
+  journalUi.indexOf('Open this mapping') < journalUi.lastIndexOf('Edit'),
+  'Open this mapping must sit before Edit in the action row',
+)
 
 const journalApi = readFileSync(new URL('../app/api/journal/route.ts', import.meta.url), 'utf8')
 assert(journalApi.includes('getDream(userId, dreamId)'), 'Saving a note to the journal must load only the signed-in owner mapping')
