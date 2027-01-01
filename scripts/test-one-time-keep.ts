@@ -125,5 +125,8 @@ const keep = readFileSync(new URL('../components/owner/OneTimeKeepMapping.tsx', 
 assert(keep.includes('Email my mapping'), 'The one-time result must offer Email my mapping')
 assert(keep.includes('Download PDF'), 'The one-time result must offer a PDF download')
 assert(keep.includes('ONE_TIME_NOT_SAVED_NOTICE'), 'The one-time keep box must say the mapping is not saved')
+const resultViews = readFileSync(new URL('../components/owner/ResultViews.tsx', import.meta.url), 'utf8')
+const discipleView = resultViews.slice(resultViews.indexOf('export function DiscipleResultView'), resultViews.indexOf('export function StoredResultLoader'))
+assert((discipleView.match(/<OneTimeKeepNotice/g) || []).length === 1, 'The one-time result must show the not-saved notice once')
 
 console.log('One-time email, PDF filename, rate limit, and mapping progress checks passed')

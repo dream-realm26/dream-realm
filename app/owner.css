@@ -568,7 +568,20 @@
   font-size: 1rem;
 }
 .one-time-email-form input:focus { outline: none; border-color: var(--gold); }
+.one-time-email-form .gold-btn,
+.one-time-pdf-btn {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
 .one-time-pdf-btn { margin-top: 1rem; }
+.account-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+}
+.account-action-row .outline-btn { margin-top: 0; }
 
 .not-found {
   text-align: center;
@@ -968,6 +981,11 @@
 }
 .entry-actions a.outline-btn {
   color: var(--gold);
+}
+.entry-actions .entry-link,
+.entry-actions .outline-btn,
+.entry-actions a.outline-btn {
+  margin-top: 0;
 }
 .inline-date {
   display: inline-flex;
