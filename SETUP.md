@@ -84,7 +84,7 @@ Use the test keys and test price IDs first. When you are ready for real payments
 
 ## 5. Add the AI Gateway
 
-Dream mappings and Disciple Dream Images use the Vercel AI Gateway. The default text model is `openai/gpt-5.4-nano`, routed only to OpenAI. If that mapping is blocked or returns no usable object, the site retries `spacexai/grok-4.7` on xAI, then `google/gemini-2.5-flash` on Vertex. The default image model is `bfl/flux-3.1-image`. The site does not read `OPENAI_API_KEY`. Adding an OpenAI key alone will not turn mappings on. FLUX 3.1 Image needs purchased AI Gateway Credits.
+Dream mappings and Disciple Dream Images use the Vercel AI Gateway. The default text model is `openai/gpt-5.4-nano`, routed only to OpenAI. If that mapping is blocked or returns no usable object, the site retries `spacexai/grok-4.7` on xAI, then `google/gemini-2.5-flash` on Vertex. The default image model is `bfl/flux-3.1-image`. The site does not read `OPENAI_API_KEY`. Adding an OpenAI key alone will not turn mappings on. FLUX 3.1 Image needs purchased AI Gateway Credits. Dream Images stay off until they are turned on: the constant `DREAM_IMAGES_ENABLED` in `lib/dream-images.ts` defaults to `false`, and the environment variable `DREAM_IMAGES_ENABLED` can override it. While they are off, the Create Dream Image button says Coming soon and `/api/dream-image` does not generate an image.
 
 1. In the Vercel project, open **AI Gateway** (or the AI settings for the project).
 2. Enable the gateway and add a payment card if Vercel asks for customer verification.
@@ -97,6 +97,8 @@ Optional:
 - `AI_IMAGE_MODEL` — image model, default `bfl/flux-3.1-image`
 
 Keep `AI_GATEWAY_API_KEY` server-only. Do not add a `NEXT_PUBLIC_` version.
+
+Dream Images are off by default. The on/off switch lives in `lib/dream-images.ts` as `DREAM_IMAGES_ENABLED` (default `false`). After Gateway credits are added, set that constant to `true`, or set `DREAM_IMAGES_ENABLED=true` in Vercel, then redeploy.
 
 Also set a spend budget in Vercel AI Gateway and leave auto top-up off. App limits reduce abuse, and the Gateway budget is the backstop if a key is misused.
 
@@ -158,6 +160,7 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway key, if your project needs one |
 | `AI_MODEL` | Optional text model name |
 | `AI_IMAGE_MODEL` | Optional image model name |
+| `DREAM_IMAGES_ENABLED` | Optional. Overrides the `DREAM_IMAGES_ENABLED` constant in `lib/dream-images.ts`. Default off. Set `true` to turn Dream Images on |
 | `VOICE_PROVIDER` | Optional. Default `browser`. Built-in browser speech recognition until a paid provider is chosen |
 | `NEXT_PUBLIC_VOICE_PROVIDER` | Optional client copy of `VOICE_PROVIDER`. Default `browser` |
 | `LIMIT_DREAM_TEXT_MAX` | Optional. Default `4000` |

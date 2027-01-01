@@ -39,4 +39,6 @@ Until the import has been run, mappings still work while Bible Graphe is availab
 
 The plans page does not publish mapping counts, so the Seeker, Disciple, and free numbers above are the defaults chosen for launch. Dream Images stay at 10 per month, matching the current Disciple copy.
 
+Dream Images are currently off. The on/off switch is `DREAM_IMAGES_ENABLED` in `lib/dream-images.ts` (default `false`). The environment variable `DREAM_IMAGES_ENABLED` can override that constant. While the feature is off, the Disciple mapping page shows a disabled Coming soon button and `/api/dream-image` returns a coming-soon response.
+
 Also set a Vercel AI Gateway spend budget and leave auto top-up off.

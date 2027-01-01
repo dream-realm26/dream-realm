@@ -1,5 +1,6 @@
 import { createDreamImage, isAiCreditsError, logAiError, publicAiError } from '@/lib/ai'
 import { aiMockEnabled, mockCreateDreamImage } from '@/lib/ai-mock'
+import { DREAM_IMAGES_COMING_SOON, isDreamImagesEnabled } from '@/lib/dream-images'
 import { createId } from '@/lib/ids'
 import {
   getAiLimits,
@@ -27,6 +28,12 @@ export async function POST(req: Request) {
   if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
   if (user.effectivePlan !== 'disciple') {
     return Response.json({ error: 'Dream Image is available on the Disciple Account.' }, { status: 403 })
+  }
+  if (!isDreamImagesEnabled()) {
+    return Response.json(
+      { notice: DREAM_IMAGES_COMING_SOON, error: DREAM_IMAGES_COMING_SOON },
+      { status: 503 },
+    )
   }
 
   const parsed = await readJsonBody<{ dreamId?: unknown }>(req)
