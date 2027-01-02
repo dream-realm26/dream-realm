@@ -1,7 +1,14 @@
+export type FaqPlanBlock = {
+  title: string
+  intro?: string
+  items?: string[]
+}
+
 export type FaqItem = {
   id?: string
   question: string
   answer: string
+  plans?: FaqPlanBlock[]
 }
 
 export type FaqGroup = {
@@ -66,8 +73,53 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         question: 'What\'s the difference between Free, Seeker, Disciple and the one-time report?',
-        answer:
-          'Free is a short symbol mapping and is not saved. Seeker is $16 per month or $160 per year and adds Strong’s numbers, saved mappings, a journal, similar Scripture passages, a prayer prompt, and a private follow-up note. Disciple is $29 per month or $290 per year and adds fuller original-language notes, Your Patterns, private share links, and printable mappings. Dream Images are coming soon for Disciple members. The one-time report is $20 for one Disciple-level mapping. It is not saved to an account, and it includes similar passages, a prayer prompt, and printing.',
+        answer: [
+          'Free: A short symbol mapping. It isn\'t saved.',
+          '',
+          'Seeker, $16/month or $160/year: Everything in Free, plus:',
+          '- Saved mappings and a journal',
+          '- Strong\'s numbers',
+          '- Similar Scripture passages',
+          '- A prayer prompt and a private follow-up note',
+          '',
+          'Disciple, $29/month or $290/year: Everything in Seeker, plus:',
+          '- Fuller original-language notes',
+          '- Your Patterns',
+          '- Private share links and printable mappings',
+          '- Dream Images (coming soon): up to 10 a month that turn your words into a picture. Images may not be exact.',
+          '',
+          'One-time report, $20: One Disciple-level mapping with similar passages, a prayer prompt and printing. It isn\'t saved to an account.',
+        ].join('\n'),
+        plans: [
+          {
+            title: 'Free',
+            intro: 'A short symbol mapping. It isn\'t saved.',
+          },
+          {
+            title: 'Seeker, $16/month or $160/year',
+            intro: 'Everything in Free, plus:',
+            items: [
+              'Saved mappings and a journal',
+              'Strong\'s numbers',
+              'Similar Scripture passages',
+              'A prayer prompt and a private follow-up note',
+            ],
+          },
+          {
+            title: 'Disciple, $29/month or $290/year',
+            intro: 'Everything in Seeker, plus:',
+            items: [
+              'Fuller original-language notes',
+              'Your Patterns',
+              'Private share links and printable mappings',
+              'Dream Images (coming soon): up to 10 a month that turn your words into a picture. Images may not be exact.',
+            ],
+          },
+          {
+            title: 'One-time report, $20',
+            intro: 'One Disciple-level mapping with similar passages, a prayer prompt and printing. It isn\'t saved to an account.',
+          },
+        ],
       },
       {
         question: 'How do I reset my password?',
