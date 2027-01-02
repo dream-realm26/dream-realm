@@ -3,8 +3,9 @@
 import { useMemo, useState } from 'react'
 import { canUseFeature, featureUpsell } from '@/lib/features'
 import { RESULT_NOUN } from '@/lib/site-copy'
-import type { DisplayNameChoice } from '@/lib/testimonies'
+import { WHAT_HAPPENED_MAX, type DisplayNameChoice, type MatchRating } from '@/lib/testimonies'
 import type { Plan } from '@/lib/types'
+import { MatchRatingPicker } from './MatchRatingPicker'
 
 type DreamOption = { id: string; title: string; dreamDate: string }
 
@@ -20,6 +21,8 @@ export function SharedDreamsSubmit({
   const canShare = canUseFeature(plan === 'disciple' ? 'disciple' : plan === 'seeker' ? 'seeker' : 'free', 'publicTestimony')
   const [dreamId, setDreamId] = useState(dreams[0]?.id ?? '')
   const [displayChoice, setDisplayChoice] = useState<DisplayNameChoice>('anonymous')
+  const [whatHappened, setWhatHappened] = useState('')
+  const [matchRating, setMatchRating] = useState<MatchRating | null>(null)
   const [consent, setConsent] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -52,7 +55,7 @@ export function SharedDreamsSubmit({
       const res = await fetch('/api/testimonies', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dreamId, displayChoice, consent, whatHappened: '' }),
+        body: JSON.stringify({ dreamId, displayChoice, consent, whatHappened, matchRating }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -60,6 +63,8 @@ export function SharedDreamsSubmit({
         return
       }
       setConsent(false)
+      setWhatHappened('')
+      setMatchRating(null)
       setMessage('Saved as pending. It stays private until it is reviewed.')
     } catch {
       setMessage('This shared dream could not be submitted.')
@@ -83,6 +88,17 @@ export function SharedDreamsSubmit({
           </option>
         ))}
       </select>
+      <label htmlFor="shared-what-happened">What happened</label>
+      <textarea
+        id="shared-what-happened"
+        className="unfold-textarea"
+        value={whatHappened}
+        maxLength={WHAT_HAPPENED_MAX}
+        required
+        aria-required="true"
+        onChange={(e) => setWhatHappened(e.target.value)}
+      />
+      <MatchRatingPicker name="shared-match" value={matchRating} onChange={setMatchRating} />
       <fieldset className="testimony-names">
         <legend>Display name</legend>
         <label>
@@ -100,9 +116,14 @@ export function SharedDreamsSubmit({
       </fieldset>
       <label className="account-opt-in">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        I allow Dream Realm to show this dream and {RESULT_NOUN} publicly and to use it in emails or newsletters.
+        I allow Dream Realm to show this dream and Dream Mapping publicly.
       </label>
-      <button type="button" className="gold-btn" onClick={() => void submit()} disabled={busy || !consent || !dreamId}>
+      <button
+        type="button"
+        className="gold-btn"
+        onClick={() => void submit()}
+        disabled={busy || !consent || !dreamId || !whatHappened.trim() || !matchRating}
+      >
         Submit for review
       </button>
       {message ? <p className="calm-notice" role="status">{message}</p> : null}

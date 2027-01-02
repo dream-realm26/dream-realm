@@ -4,6 +4,16 @@ import type { DiscipleResult, DreamRecord, SeekerResult } from './types'
 export type TestimonyStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn' | 'unpublished'
 export type DisplayNameChoice = 'first' | 'initials' | 'anonymous'
 
+export type MatchRating = 1 | 2 | 3 | 4 | 5
+
+export const MATCH_RATING_OPTIONS: Array<{ value: MatchRating; label: string }> = [
+  { value: 1, label: 'Not at all' },
+  { value: 2, label: 'A little' },
+  { value: 3, label: 'Somewhat' },
+  { value: 4, label: 'Closely' },
+  { value: 5, label: 'Very closely' },
+]
+
 export type TestimonyRecord = {
   id: string
   userId: string
@@ -13,6 +23,7 @@ export type TestimonyRecord = {
   dreamText: string
   interpretationExcerpt: string
   whatHappened: string
+  matchRating: MatchRating | null
   dreamDate: string
   readingDate: string
   status: TestimonyStatus
@@ -28,6 +39,7 @@ export type PublicTestimony = {
   dreamText: string
   interpretationExcerpt: string
   whatHappened: string
+  matchRating: MatchRating | null
   dreamDate: string
   readingDate: string
 }
@@ -40,6 +52,14 @@ export const TESTIMONY_PUBLIC_NOTE =
 
 export function isDisplayNameChoice(value: unknown): value is DisplayNameChoice {
   return value === 'first' || value === 'initials' || value === 'anonymous'
+}
+
+export function isMatchRating(value: unknown): value is MatchRating {
+  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5
+}
+
+export function matchRatingLabel(value: MatchRating): string {
+  return MATCH_RATING_OPTIONS.find((item) => item.value === value)?.label ?? ''
 }
 
 export function isTestimonyStatus(value: unknown): value is TestimonyStatus {
@@ -90,6 +110,7 @@ export function toPublicTestimony(record: TestimonyRecord): PublicTestimony {
     dreamText: record.dreamText,
     interpretationExcerpt: record.interpretationExcerpt,
     whatHappened: record.whatHappened,
+    matchRating: record.matchRating,
     dreamDate: record.dreamDate,
     readingDate: record.readingDate,
   }

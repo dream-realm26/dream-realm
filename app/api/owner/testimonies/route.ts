@@ -20,6 +20,7 @@ export async function GET() {
       dreamText: item.dreamText,
       interpretationExcerpt: item.interpretationExcerpt,
       whatHappened: item.whatHappened,
+      matchRating: item.matchRating,
       dreamDate: item.dreamDate,
       readingDate: item.readingDate,
       status: item.status,

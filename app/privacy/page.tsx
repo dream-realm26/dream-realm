@@ -90,9 +90,9 @@ export default function PrivacyPage() {
       </p>
       <p>
         Seeker and Disciple members 18 and older may offer a saved dream and its mapping for Shared
-        Dreams. With consent, Dream Realm may show an approved shared dream publicly and use it in
-        emails or newsletters. A public shared dream includes the dream text, a short excerpt of the
-        mapping, any follow-up note the member chose to include, the dates, and the display name the
+        Dreams. With consent, Dream Realm may show an approved shared dream publicly. A public shared
+        dream includes the dream text, a short excerpt of the mapping, any follow-up note the member
+        chose to include, the dates, and the display name the
         member chose: a first name, initials, or Anonymous. Shared Dreams do not show email
         addresses. A member can withdraw a shared dream from the mapping page, which removes it from
         public view.
@@ -143,7 +143,7 @@ export default function PrivacyPage() {
         <li>Generate AI mappings and Dream Images from the dream text you submit</li>
         <li>Save Seeker and Disciple mappings, journal entries, and Dream Images to your account</li>
         <li>Show recurring symbols across saved dreams and journal notes for Disciple members</li>
-        <li>Show approved testimonies publicly, and use them in emails or newsletters, when a member has given consent</li>
+        <li>Show approved shared dreams publicly when a member has given consent</li>
         <li>Process subscriptions and the one-time report, and manage billing through Stripe</li>
         <li>Let you export saved dreams and journal entries, update your profile, or delete your account</li>
         <li>Respond to support, privacy, and legal requests</li>

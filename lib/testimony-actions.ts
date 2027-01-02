@@ -12,9 +12,11 @@ import {
 import {
   interpretationExcerpt,
   isDisplayNameChoice,
+  isMatchRating,
   publicDisplayName,
   WHAT_HAPPENED_MAX,
   type DisplayNameChoice,
+  type MatchRating,
   type TestimonyRecord,
 } from './testimonies'
 import type { Plan } from './types'
@@ -25,6 +27,7 @@ export type TestimonySubmitInput = {
   accountName: string
   dreamId: string
   whatHappened: unknown
+  matchRating: unknown
   displayChoice: unknown
   consent: unknown
 }
@@ -38,7 +41,7 @@ export async function submitTestimony(
   if (input.consent !== true) {
     return {
       ok: false,
-      error: 'Please confirm that Dream Realm may show this story publicly and use it in emails or newsletters.',
+      error: 'Please confirm that Dream Realm may show this dream and Dream Mapping publicly.',
       status: 400,
     }
   }
@@ -50,9 +53,17 @@ export async function submitTestimony(
     return { ok: false, error: 'Please add a name on the Account page, or choose Anonymous.', status: 400 }
   }
   const whatHappened = typeof input.whatHappened === 'string' ? input.whatHappened.trim() : ''
+  if (!whatHappened) {
+    return { ok: false, error: 'Please write what happened.', status: 400 }
+  }
   if (whatHappened.length > WHAT_HAPPENED_MAX) {
     return { ok: false, error: `Please keep what happened under ${WHAT_HAPPENED_MAX} characters.`, status: 400 }
   }
+  const ratingValue = typeof input.matchRating === 'string' ? Number(input.matchRating) : input.matchRating
+  if (!isMatchRating(ratingValue)) {
+    return { ok: false, error: 'Please choose how closely the Dream Mapping matched what happened.', status: 400 }
+  }
+  const matchRating: MatchRating = ratingValue
 
   const dream = await getDream(input.userId, input.dreamId)
   if (!dream) return { ok: false, error: 'That dream could not be found.', status: 404 }
@@ -72,6 +83,7 @@ export async function submitTestimony(
     dreamText: dream.dreamText,
     interpretationExcerpt: interpretationExcerpt(dream),
     whatHappened,
+    matchRating,
     dreamDate: dream.dreamDate,
     readingDate: readingDay(dream),
     status: 'pending',

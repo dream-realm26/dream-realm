@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { MemberShell } from '@/components/owner/MemberShell'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { MatchRatingLine } from '@/components/owner/MatchRatingLine'
 import { SharedDreamsSubmit } from '@/components/owner/SharedDreamsSubmit'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { formatDay } from '@/lib/format'
@@ -62,6 +63,7 @@ export default async function SharedDreamsPage() {
                   <p>{story.whatHappened}</p>
                 </>
               ) : null}
+              <MatchRatingLine rating={story.matchRating} />
               <p className="footer-note">{RESULT_NOUN_TITLE} {formatDay(story.readingDate)}</p>
             </article>
           ))

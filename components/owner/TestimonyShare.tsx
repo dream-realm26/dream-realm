@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { canUseFeature, featureUpsell, type FeatureAudience } from '@/lib/features'
 import { formatDay } from '@/lib/format'
-import { storyShareMailto, type DisplayNameChoice } from '@/lib/testimonies'
+import { storyShareMailto, type DisplayNameChoice, type MatchRating } from '@/lib/testimonies'
+import { MatchRatingPicker } from './MatchRatingPicker'
 
 type OpenTestimony = { id: string; status: string; displayName: string }
 
@@ -33,6 +34,7 @@ export function UnfoldedStory({
   const [whatHappened, setWhatHappened] = useState(unfoldNote)
   const [displayChoice, setDisplayChoice] = useState<DisplayNameChoice>('anonymous')
   const [consent, setConsent] = useState(false)
+  const [matchRating, setMatchRating] = useState<MatchRating | null>(null)
   const [testimony, setTestimony] = useState<OpenTestimony | null>(null)
   const [shareUrl, setShareUrl] = useState('')
   const [message, setMessage] = useState('')
@@ -74,7 +76,7 @@ export function UnfoldedStory({
       const res = await fetch('/api/testimonies', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dreamId, whatHappened, displayChoice, consent }),
+        body: JSON.stringify({ dreamId, whatHappened, displayChoice, consent, matchRating }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -84,6 +86,7 @@ export function UnfoldedStory({
       setTestimony(data.testimony)
       setOpen(false)
       setConsent(false)
+      setMatchRating(null)
       setMessage('Saved as pending. It stays private until it is reviewed.')
     } catch {
       setMessage('This story could not be shared publicly.')
@@ -222,11 +225,14 @@ export function UnfoldedStory({
             className="unfold-textarea"
             value={whatHappened}
             maxLength={4000}
+            required
+            aria-required="true"
             onChange={(e) => setWhatHappened(e.target.value)}
           />
           <p className="footer-note">
             {formatDay(dreamDate)} · Mapping {formatDay(readingDate)}
           </p>
+          <MatchRatingPicker name="mapping-match" value={matchRating} onChange={setMatchRating} />
           <fieldset className="testimony-names">
             <legend>Display name</legend>
             <label>
@@ -261,13 +267,13 @@ export function UnfoldedStory({
           </fieldset>
           <label className="account-opt-in">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-            I allow Dream Realm to show this story publicly and to use it in emails or newsletters.
+            I allow Dream Realm to show this dream and Dream Mapping publicly.
           </label>
           <button
             type="button"
             className="gold-btn"
             onClick={() => void submitTestimony()}
-            disabled={busy || !consent || !whatHappened.trim()}
+            disabled={busy || !consent || !whatHappened.trim() || !matchRating}
           >
             Submit for review
           </button>
