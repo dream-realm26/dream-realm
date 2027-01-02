@@ -4,11 +4,6 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { dayFromTimestamp } from '@/lib/dates'
 import { formatDate, formatDay, highlightDream } from '@/lib/format'
-import {
-  DREAM_IMAGES_COMING_SOON,
-  DREAM_IMAGES_COMING_SOON_BUTTON,
-  DREAM_IMAGES_ENABLED,
-} from '@/lib/dream-images'
 import { audienceFromPlan, canUseFeature, type FeatureAudience } from '@/lib/features'
 import { redactFreeResultForClient } from '@/lib/free-result-privacy'
 import { canonicalSymbolName } from '@/lib/patterns'
@@ -25,8 +20,6 @@ import {
 } from '@/lib/story-mapping'
 import { shortenExcerpt } from '@/lib/testimonies'
 import type { DiscipleResult, DreamRecord, FreeResult, SeekerResult, StoryHighlight } from '@/lib/types'
-import { DreamImageCredits } from './DreamImageCredits'
-import { EphemeralDreamImage } from './EphemeralDreamImage'
 import { PrayerBox, ReadingActions, SimilarDreamsBox, UnfoldNote } from './ReadingExtras'
 import { OneTimeKeepMapping, OneTimeKeepNotice } from './OneTimeKeepMapping'
 import { UnfoldedNoteView, UnfoldedStory } from './TestimonyShare'
@@ -46,12 +39,10 @@ export function FreeResultView({
   dream,
   result,
   dreamDate,
-  creditsOpen = false,
 }: {
   dream: string
   result: FreeResult
   dreamDate?: string
-  creditsOpen?: boolean
 }) {
   const publicResult = redactFreeResultForClient(result)
   const [firstSymbol, ...lockedSymbols] = publicResult.symbols
@@ -98,27 +89,8 @@ export function FreeResultView({
       <p className="footer-note">
         This free mapping is not saved. Copy it if you wish to keep it. For study and reflection only.
       </p>
-      <FreeDreamImage dream={dream} creditsOpen={creditsOpen} />
     </div>
   )
-}
-
-function FreeDreamImage({ dream, creditsOpen }: { dream: string; creditsOpen: boolean }) {
-  const [show, setShow] = useState(false)
-  useEffect(() => {
-    let cancelled = false
-    void fetch('/api/dream-image')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!cancelled && data.signedIn && data.savesImages === false) setShow(true)
-      })
-      .catch(() => undefined)
-    return () => {
-      cancelled = true
-    }
-  }, [])
-  if (!show) return null
-  return <EphemeralDreamImage dream={dream} endpoint="/api/dream-image" creditsOpen={creditsOpen} showBuy />
 }
 
 function SourceLink({ href, label }: { href?: string; label: string }) {
@@ -233,56 +205,14 @@ export function SeekerResultView({
   audience = 'seeker',
   shared = false,
   accountName = '',
-  creditsLeft = 0,
-  dreamImagesEnabled = DREAM_IMAGES_ENABLED,
-  creditsOpen = false,
-  existingImage = null,
 }: {
   dream: DreamRecord
   audience?: FeatureAudience
   shared?: boolean
   accountName?: string
-  creditsLeft?: number
-  dreamImagesEnabled?: boolean
-  creditsOpen?: boolean
-  existingImage?: string | null
 }) {
   const result = dream.result as SeekerResult
   const [unfoldNote, setUnfoldNote] = useState(dream.unfoldNote ?? '')
-  const [image, setImage] = useState(existingImage)
-  const [credits, setCredits] = useState(creditsLeft)
-  const [imageError, setImageError] = useState('')
-  const [imageNotice, setImageNotice] = useState('')
-  const [imageLoading, setImageLoading] = useState(false)
-
-  async function makeImage() {
-    if (!dreamImagesEnabled) return
-    setImageLoading(true)
-    setImageError('')
-    setImageNotice('')
-    try {
-      const res = await fetch('/api/dream-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dreamId: dream.id }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        if (data.notice) {
-          setImageNotice(data.notice)
-          return
-        }
-        setImageError(data.error || 'The dream image could not be created just now.')
-        return
-      }
-      setImage(data.imageDataUrl)
-      if (typeof data.creditsLeft === 'number') setCredits(data.creditsLeft)
-    } catch {
-      setImageError('The dream image could not be created just now.')
-    } finally {
-      setImageLoading(false)
-    }
-  }
   return (
     <div className="print-reading">
       <div className="result-header">✦ SEEKER MAPPING ✦</div>
@@ -325,24 +255,6 @@ export function SeekerResultView({
         Seeker view shows Strong’s numbers and short possibilities. For full Hebrew & Greek studies, multiple Scripture references, and reflection points, see the Disciple Account.
       </div>
       <p className="footer-note">Strong’s numbers from the Hebrew and Greek originals. For study and reflection only.</p>
-      {!shared ? (
-        <div className="dream-image-box no-print">
-          {dreamImagesEnabled ? (
-            <button className="gold-btn" type="button" onClick={() => void makeImage()} disabled={imageLoading || credits <= 0}>
-              {imageLoading ? 'Creating Dream Image...' : 'Create Dream Image'}
-            </button>
-          ) : (
-            <button className="gold-btn dream-image-coming-soon" type="button" disabled aria-disabled="true">
-              {DREAM_IMAGES_COMING_SOON_BUTTON}
-            </button>
-          )}
-          {!dreamImagesEnabled ? <p className="footer-note">{DREAM_IMAGES_COMING_SOON}</p> : null}
-          <DreamImageCredits credits={credits} canBuy creditsOpen={creditsOpen} />
-          {imageNotice ? <p className="calm-notice" role="status">{imageNotice}</p> : null}
-          {imageError ? <p className="form-error">{imageError}</p> : null}
-          {image ? <img src={image} alt="Dream image" /> : null}
-        </div>
-      ) : null}
       <PossibleMeaningsBox result={result} />
       {!shared ? (
         <UnfoldNote dreamId={dream.id} initialNote={dream.unfoldNote ?? ''} audience={audience} onSaved={setUnfoldNote} />
@@ -358,10 +270,6 @@ export function DiscipleResultView({
   dreamDate,
   oneTime,
   dreamId,
-  imagesLeft,
-  dreamImagesEnabled = DREAM_IMAGES_ENABLED,
-  creditsOpen = false,
-  existingImage,
   unfoldNote = '',
   audience,
   shared = false,
@@ -373,10 +281,6 @@ export function DiscipleResultView({
   dreamDate?: string
   oneTime?: boolean
   dreamId?: string
-  imagesLeft?: number
-  dreamImagesEnabled?: boolean
-  creditsOpen?: boolean
-  existingImage?: string | null
   unfoldNote?: string
   audience?: FeatureAudience
   shared?: boolean
@@ -384,40 +288,6 @@ export function DiscipleResultView({
 }) {
   const featureAudience = audience ?? (oneTime ? 'one-time' : 'disciple')
   const [savedUnfoldNote, setSavedUnfoldNote] = useState(unfoldNote)
-  const [image, setImage] = useState(existingImage ?? null)
-  const [left, setLeft] = useState(imagesLeft ?? 0)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  async function makeImage() {
-    if (!dreamImagesEnabled || !dreamId) return
-    setLoading(true)
-    setError('')
-    setNotice('')
-    try {
-      const res = await fetch('/api/dream-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dreamId }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        if (data.notice) {
-          setNotice(data.notice)
-          return
-        }
-        setError(data.error || 'The dream image could not be created just now.')
-        return
-      }
-      setImage(data.imageDataUrl)
-      if (typeof data.creditsLeft === 'number') setLeft(data.creditsLeft)
-    } catch {
-      setError('The dream image could not be created just now.')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const scriptures = result.symbols.flatMap((symbol) => symbol.scriptures)
 
@@ -505,36 +375,6 @@ export function DiscipleResultView({
           audience={featureAudience}
         />
       ) : null}
-      {!oneTime && dreamId && !shared ? (
-        <div className="dream-image-box no-print">
-          {dreamImagesEnabled ? (
-            <>
-              <button className="gold-btn" type="button" onClick={makeImage} disabled={loading || left <= 0}>
-                {loading ? 'Creating Dream Image...' : 'Create Dream Image'}
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                className="gold-btn dream-image-coming-soon"
-                type="button"
-                disabled
-                aria-disabled="true"
-              >
-                {DREAM_IMAGES_COMING_SOON_BUTTON}
-              </button>
-              <p className="footer-note">{DREAM_IMAGES_COMING_SOON}</p>
-            </>
-          )}
-          <DreamImageCredits credits={left} canBuy creditsOpen={creditsOpen} />
-          {notice ? <p className="calm-notice" role="status">{notice}</p> : null}
-          {error ? <p className="form-error">{error}</p> : null}
-          {image ? <img src={image} alt="Dream image" /> : null}
-        </div>
-      ) : null}
-      {oneTime ? (
-        <EphemeralDreamImage dream={dreamText} endpoint="/api/one-time/dream-image" creditsOpen={creditsOpen} showBuy={false} />
-      ) : null}
       {oneTime ? (
         <p className="footer-note">
           This Dream Mapping is not saved on the site. Email it or download the PDF if you want to keep it. If you want to save reports on this website,{' '}
@@ -553,7 +393,7 @@ export function DiscipleResultView({
   )
 }
 
-export function StoredResultLoader({ kind, creditsOpen = false }: { kind: 'free' | 'one-time'; creditsOpen?: boolean }) {
+export function StoredResultLoader({ kind }: { kind: 'free' | 'one-time' }) {
   const [payload, setPayload] = useState<{
     dream: string
     result: FreeResult | DiscipleResult
@@ -590,7 +430,7 @@ export function StoredResultLoader({ kind, creditsOpen = false }: { kind: 'free'
   }
 
   if (kind === 'free') {
-    return <FreeResultView dream={payload.dream} result={payload.result as FreeResult} dreamDate={payload.dreamDate} creditsOpen={creditsOpen} />
+    return <FreeResultView dream={payload.dream} result={payload.result as FreeResult} dreamDate={payload.dreamDate} />
   }
 
   return (
@@ -601,7 +441,6 @@ export function StoredResultLoader({ kind, creditsOpen = false }: { kind: 'free'
         createdAt={payload.createdAt}
         dreamDate={payload.dreamDate}
         oneTime
-        creditsOpen={creditsOpen}
         audience="one-time"
       />
     </div>

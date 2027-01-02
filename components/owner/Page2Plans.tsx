@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { DREAM_IMAGE_CREDITS_COMING_SOON, DREAM_IMAGE_PLANS_LINE, ONE_TIME_DREAM_IMAGE_ADDON } from '@/lib/dream-image-credits'
+import { DREAM_IMAGE_PLANS_LINE, ONE_TIME_DREAM_IMAGE_ADDON } from '@/lib/dream-image-credits'
 
 type BillingInterval = 'month' | 'year'
 

@@ -1122,6 +1122,15 @@
   font-size: 0.9rem;
   font-style: italic;
   opacity: 0.6;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 0.15rem;
+  padding-right: 0.15rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  box-sizing: border-box;
 }
 
 .sidebar-shell {
@@ -1261,7 +1270,9 @@
 }
 .sidebar-main {
   flex: 1;
+  min-width: 0;
   padding: 2.5rem 3rem;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 .result-header {
@@ -1866,7 +1877,129 @@
   color: var(--gold-foreground);
 }
 
-.dream-image-box { margin-top: 1.5rem; text-align: center; }
+.dream-image-box { margin-top: 1.5rem; text-align: center; max-width: 100%; }
+.dream-image-result-summary,
+.dream-image-pricing-link {
+  max-width: 36rem;
+  margin: 0.7rem auto 0;
+  color: var(--foreground);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.dream-image-pricing-link { margin-top: 0.35rem; }
+.dream-image-credit-note {
+  max-width: 36rem;
+  margin: 0.75rem auto 0;
+  color: var(--foreground);
+  text-align: center;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.dream-image-credit-note p { margin: 0.25rem 0; }
+.plan .dream-image-credit-note {
+  max-width: none;
+  margin-top: 0.55rem;
+  font-size: 0.92rem;
+}
+.dream-images-doc {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0.4rem 0 2rem;
+  color: var(--foreground);
+}
+.dream-images-kicker {
+  margin: 0 0 0.35rem;
+  color: var(--gold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  text-align: center;
+}
+.dream-images-doc h1,
+.dream-images-doc h2,
+.dream-images-doc h3 {
+  color: var(--gold);
+  font-weight: 400;
+}
+.dream-images-doc h1 {
+  text-align: center;
+  font-size: 2.4rem;
+  margin: 0 0 0.8rem;
+}
+.dream-images-doc h2 {
+  font-size: 1.45rem;
+  margin: 1.6rem 0 0.45rem;
+}
+.dream-images-doc h3 {
+  font-size: 1.15rem;
+  margin: 0.9rem 0 0.25rem;
+}
+.dream-images-lead,
+.dream-images-doc p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.dream-images-lead { text-align: center; }
+.dream-image-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.8rem;
+}
+.dream-image-pack-card {
+  border: 1px solid var(--border);
+  background: #111111;
+  border-radius: 10px;
+  padding: 1rem 0.85rem 1.1rem;
+  text-align: center;
+}
+.dream-image-pack-card h3 { margin-top: 0; }
+.dream-image-pack-price {
+  color: var(--gold);
+  font-size: 1.8rem;
+  margin: 0.2rem 0;
+}
+.dream-image-pack-credit { opacity: 0.85; }
+.dream-image-pack-card .outline-btn { margin-top: 0.4rem; }
+.dream-images-soon {
+  text-align: center;
+  color: var(--gold);
+  margin-top: 0.9rem;
+}
+.dream-image-studio {
+  max-width: 36rem;
+  margin: 0.6rem auto 0;
+  text-align: center;
+}
+.dream-image-studio label {
+  display: block;
+  margin: 0.7rem 0 0.3rem;
+  color: var(--gold);
+}
+.dream-image-studio select,
+.dream-image-studio textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #111111;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+.dream-image-studio textarea { min-height: 7rem; }
+.dream-image-studio .gold-btn,
+.dream-image-studio .outline-btn { margin-top: 0.8rem; }
+.dream-image-studio img {
+  display: block;
+  max-width: 100%;
+  margin: 0.9rem auto 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+@media (max-width: 760px) {
+  .dream-image-pack-grid { grid-template-columns: 1fr; }
+  .dream-images-doc h1 { font-size: 2rem; }
+}
 .dream-image-box img { max-width: 100%; border-radius: 10px; border: 1px solid var(--border); }
 .dream-image-box .gold-btn.dream-image-coming-soon,
 .dream-image-box .gold-btn.dream-image-coming-soon:disabled,
