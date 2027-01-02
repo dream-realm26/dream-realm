@@ -84,15 +84,15 @@ Use the test keys and test price IDs first. When you are ready for real payments
 
 ## 5. Add the AI Gateway
 
-Dream mappings and Disciple Dream Images use the Vercel AI Gateway. The default text model is `openai/gpt-5.4-nano`, routed only to OpenAI. If that mapping is blocked or returns no usable object, the site retries `spacexai/grok-4.7` on xAI, then `google/gemini-2.5-flash` on Vertex. The default image model is `bfl/flux-3.1-image`. The site does not read `OPENAI_API_KEY`. Adding an OpenAI key alone will not turn mappings on. FLUX 3.1 Image needs purchased AI Gateway Credits. Dream Images stay off until they are turned on: the constant `DREAM_IMAGES_ENABLED` in `lib/dream-images.ts` defaults to `false`, and the environment variable `DREAM_IMAGES_ENABLED` can override it. While they are off, the Create Dream Image button says Coming soon and `/api/dream-image` does not generate an image.
+Dream mappings and Disciple Dream Images use the Vercel AI Gateway. The default text model is `spacexai/grok-4.7`, routed only to xAI. If that mapping is blocked or returns no usable object, the site retries `openai/gpt-5.4-nano` on OpenAI, then `google/gemini-2.5-flash` on Vertex. The default image model is `bfl/flux-3.1-image`. The site does not read `OPENAI_API_KEY`. Adding an OpenAI key alone will not turn mappings on. FLUX 3.1 Image needs purchased AI Gateway Credits. Dream Images stay off until they are turned on: the constant `DREAM_IMAGES_ENABLED` in `lib/dream-images.ts` defaults to `false`, and the environment variable `DREAM_IMAGES_ENABLED` can override it. While they are off, the Create Dream Image button says Coming soon and `/api/dream-image` does not generate an image.
 
 1. In the Vercel project, open **AI Gateway** (or the AI settings for the project).
 2. Enable the gateway and add a payment card if Vercel asks for customer verification.
 3. If Vercel gives you a key, add it as `AI_GATEWAY_API_KEY`. On Vercel, the gateway can also authenticate with the project's OIDC token when that is enabled.
 
 Optional:
-- `AI_MODEL` — text model, default `openai/gpt-5.4-nano`
-- `AI_FALLBACK_MODEL` — fallback text model, default `spacexai/grok-4.7`
+- `AI_MODEL` — text model, default `spacexai/grok-4.7`
+- `AI_FALLBACK_MODEL` — fallback text model, default `openai/gpt-5.4-nano`
 - `AI_LAST_RESORT_MODEL` — last-resort text model, default `google/gemini-2.5-flash`
 - `AI_IMAGE_MODEL` — image model, default `bfl/flux-3.1-image`
 

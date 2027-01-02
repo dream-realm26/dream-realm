@@ -1,11 +1,11 @@
 /** Per-call estimates used when token usage is not logged. Prices stay in this file. */
-export const AI_PRICE_MODEL = 'gpt-5.4-nano'
+export const AI_PRICE_MODEL = 'grok-4.7'
 
 export const AI_MODEL_PRICES = {
-  'gpt-5.4-nano': {
-    inputUsdPerMillion: 0.05,
-    outputUsdPerMillion: 0.4,
-    mappingEstimateUsd: 0.002,
+  'grok-4.7': {
+    inputUsdPerMillion: 2,
+    outputUsdPerMillion: 6,
+    mappingEstimateUsd: 0.02,
   },
   image: {
     perImageUsd: 0.04,

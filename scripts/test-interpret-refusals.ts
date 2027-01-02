@@ -73,37 +73,46 @@ if (!isContentFilterError(filterError) || publicAiError(filterError) !== AI_REFU
 if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
   throw new Error('Mapping calls must keep disallowPromptTraining')
 }
-if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only.length !== 1 || INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'openai') {
-  throw new Error('Mapping calls must route only to OpenAI')
+if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only.length !== 1 || INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'xai') {
+  throw new Error('Mapping calls must route only to xAI')
 }
 if ('order' in INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway) {
   throw new Error('Mapping calls must not keep an Azure provider order list')
 }
-if (FALLBACK_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'xai') {
-  throw new Error('Fallback mapping calls must stay on xAI')
+if (FALLBACK_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'openai') {
+  throw new Error('Fallback mapping calls must stay on OpenAI')
 }
 if (LAST_RESORT_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'vertex') {
   throw new Error('Last-resort mapping calls must stay on Vertex')
 }
-if (resolvePrimaryInterpretModel('openai/gpt-5-mini') !== 'openai/gpt-5.4-nano') {
-  throw new Error('Azure-only GPT-5 mini must resolve to an OpenAI-served model')
+if (resolvePrimaryInterpretModel('openai/gpt-5-mini') !== 'openai/gpt-5-mini') {
+  throw new Error('Primary model resolution must not swap the requested model')
 }
-if (DEFAULT_INTERPRET_MODEL !== 'openai/gpt-5.4-nano') {
-  throw new Error('Default mapping model must be served by OpenAI')
+if (DEFAULT_INTERPRET_MODEL !== 'spacexai/grok-4.7') {
+  throw new Error('Default mapping model must be Grok 4.7')
+}
+if (FALLBACK_INTERPRET_MODEL !== 'openai/gpt-5.4-nano') {
+  throw new Error('Fallback mapping model must be GPT-5.4 nano')
+}
+if (LAST_RESORT_INTERPRET_MODEL !== 'google/gemini-2.5-flash') {
+  throw new Error('Last-resort mapping model must be Gemini 2.5 Flash')
 }
 
 const plan = interpretAttemptPlan()
-if (plan[0]?.model !== DEFAULT_INTERPRET_MODEL || plan[0]?.only[0] !== 'openai') {
-  throw new Error('Primary mapping attempt must use the OpenAI-only default model')
+if (plan[0]?.model !== DEFAULT_INTERPRET_MODEL || plan[0]?.only[0] !== 'xai') {
+  throw new Error('Primary mapping attempt must use Grok 4.7 on xAI')
 }
-if (plan[1]?.model !== FALLBACK_INTERPRET_MODEL || plan[1]?.only[0] !== 'xai') {
-  throw new Error('Second mapping attempt must fall back to Grok on xAI')
+if (plan[1]?.model !== FALLBACK_INTERPRET_MODEL || plan[1]?.only[0] !== 'openai') {
+  throw new Error('Second mapping attempt must fall back to GPT-5.4 nano on OpenAI')
 }
 if (plan[2]?.model !== LAST_RESORT_INTERPRET_MODEL || plan[2]?.only[0] !== 'vertex') {
   throw new Error('Third mapping attempt must use Gemini on Vertex as a last resort')
 }
-if (interpretProviderOptions(DEFAULT_INTERPRET_MODEL).gateway.only?.[0] !== 'openai') {
-  throw new Error('Primary provider options must pin OpenAI')
+if (plan.some((attempt) => attempt.model === 'spacexai/grok-4.7' && attempt !== plan[0])) {
+  throw new Error('Grok 4.7 must not remain in the fallback list')
+}
+if (interpretProviderOptions(DEFAULT_INTERPRET_MODEL).gateway.only?.[0] !== 'xai') {
+  throw new Error('Primary provider options must pin xAI')
 }
 if (JSON.stringify(interpretProviderOptions(DEFAULT_INTERPRET_MODEL)).includes('azure')) {
   throw new Error('Primary provider options must not mention Azure')
@@ -217,7 +226,7 @@ setInterpretGenerateTextForTests((async (options: { model: string; providerOptio
     finishReason: 'stop',
     providerMetadata: {
       gateway: {
-        routing: { finalProvider: 'xai' },
+        routing: { finalProvider: 'openai' },
       },
     },
   }
@@ -231,11 +240,11 @@ try {
   if (calls.length !== 2) {
     throw new Error(`Expected a primary attempt and one fallback, got ${calls.length}`)
   }
-  if (calls[0]?.model !== DEFAULT_INTERPRET_MODEL || calls[0]?.only?.[0] !== 'openai') {
-    throw new Error('First mocked attempt must stay on OpenAI')
+  if (calls[0]?.model !== DEFAULT_INTERPRET_MODEL || calls[0]?.only?.[0] !== 'xai') {
+    throw new Error('First mocked attempt must stay on xAI')
   }
-  if (calls[1]?.model !== FALLBACK_INTERPRET_MODEL || calls[1]?.only?.[0] !== 'xai') {
-    throw new Error('Content-filter fallback must retry on Grok')
+  if (calls[1]?.model !== FALLBACK_INTERPRET_MODEL || calls[1]?.only?.[0] !== 'openai') {
+    throw new Error('Content-filter fallback must retry on GPT-5.4 nano')
   }
 } finally {
   setInterpretGenerateTextForTests(null)
@@ -271,4 +280,4 @@ try {
   setInterpretGenerateTextForTests(null)
 }
 
-console.log('Refusal detection, OpenAI-only routing, fallback models, and scholarly prompts passed')
+console.log('Refusal detection, Grok primary routing, fallback models, and scholarly prompts passed')

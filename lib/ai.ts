@@ -31,24 +31,17 @@ export const AI_CREDITS_ERROR =
   'This request could not be completed because the AI Gateway is out of credits or needs payment. The site owner needs to add credits or update billing.'
 
 /**
- * GPT-5 mini is currently served only by Azure on the AI Gateway.
- * Azure Prompt Shields can block a benign dream before the model runs.
- * GPT-5.4 nano is served by OpenAI and is included in the Gateway free tier.
- * GPT-5.4 mini is OpenAI-served too, but this team cannot call it without purchased credits.
+ * Dream mappings use Grok 4.7 through the Vercel AI Gateway, routed to xAI.
+ * If that mapping is blocked or returns no usable object, the site retries
+ * openai/gpt-5.4-nano on OpenAI, then google/gemini-2.5-flash on Vertex.
  */
-export const DEFAULT_INTERPRET_MODEL = 'openai/gpt-5.4-nano'
-export const FALLBACK_INTERPRET_MODEL = process.env.AI_FALLBACK_MODEL || 'spacexai/grok-4.7'
+export const DEFAULT_INTERPRET_MODEL = 'spacexai/grok-4.7'
+export const FALLBACK_INTERPRET_MODEL = process.env.AI_FALLBACK_MODEL || 'openai/gpt-5.4-nano'
 export const LAST_RESORT_INTERPRET_MODEL =
   process.env.AI_LAST_RESORT_MODEL || 'google/gemini-2.5-flash'
 
-const AZURE_ONLY_OPENAI_MODELS: Record<string, string> = {
-  'openai/gpt-5-mini': 'openai/gpt-5.4-nano',
-  'openai/gpt-5': 'openai/gpt-5.4-nano',
-  'openai/gpt-5-nano': 'openai/gpt-5.4-nano',
-}
-
 export function resolvePrimaryInterpretModel(requested = process.env.AI_MODEL || DEFAULT_INTERPRET_MODEL): string {
-  return AZURE_ONLY_OPENAI_MODELS[requested] ?? requested
+  return requested
 }
 
 const MODEL = resolvePrimaryInterpretModel()
@@ -453,18 +446,18 @@ export const GATEWAY_PROVIDER_OPTIONS = {
   },
 } as const
 
-/** Mapping calls stay on OpenAI. Azure is excluded even when it can serve the same model. */
+/** Primary mapping calls stay on xAI. */
 export const INTERPRET_GATEWAY_PROVIDER_OPTIONS = {
   gateway: {
     disallowPromptTraining: true,
-    only: ['openai'] as string[],
+    only: ['xai'] as string[],
   },
 } as const
 
 export const FALLBACK_GATEWAY_PROVIDER_OPTIONS = {
   gateway: {
     disallowPromptTraining: true,
-    only: ['xai'] as string[],
+    only: ['openai'] as string[],
   },
 } as const
 
