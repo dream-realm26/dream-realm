@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { DeleteMappingButton } from './DeleteMappingButton'
+import { PatternVersesPanel } from './PatternVersesPanel'
 import { formatDay } from '@/lib/format'
 import { useLocalToday } from '@/lib/use-local-today'
 import { canUseFeature, featureUpsell } from '@/lib/features'
@@ -52,6 +53,7 @@ export function ReadingsClient({
   const [symbolFilter, setSymbolFilter] = useState('')
   const [error, setError] = useState('')
   const [openVerseKey, setOpenVerseKey] = useState('')
+  const [versesSymbol, setVersesSymbol] = useState('')
 
   const searchMatches = useMemo(() => {
     const sorted = [...dreams].sort((a, b) => {
@@ -117,6 +119,9 @@ export function ReadingsClient({
           </span>
         </div>
         {verseOpen ? <p className="pattern-verse-quote">{link.quote}</p> : null}
+        <button type="button" className="pattern-see-verses" onClick={() => setVersesSymbol(pattern.name)}>
+          See all verses
+        </button>
       </article>
     )
   }
@@ -335,6 +340,7 @@ export function ReadingsClient({
           )}
         </section>
       )}
+      {versesSymbol ? <PatternVersesPanel symbol={versesSymbol} onClose={() => setVersesSymbol('')} /> : null}
     </>
   )
 }

@@ -441,7 +441,8 @@ export default function HelpPage() {
             A symbol with a biblical reference appears in the KJV Bible. Each such symbol is a
             card, whether it appeared once or more than once. The card shows the symbol name, a
             verse where that image appears, and how many dreams include it. The cards are listed
-            most frequent first. Choose the verse to see the KJV text. Choose the symbol to open
+            most frequent first. Choose the verse to see the KJV text. Choose See all verses to
+            open the full list of KJV verses that contain that symbol. Choose the symbol to open
             the mappings where it appears.
           </p>
           <h3>No biblical reference</h3>

@@ -1,6 +1,6 @@
 import { canonicalSymbolKey, canonicalSymbolName, canonicalizeSymbols } from '../lib/patterns.ts'
 import { kjvCorpusSize, kjvVerseByReference } from '../lib/kjv-corpus.ts'
-import { biblicalLinkForSymbol, biblicalLinksForNames } from '../lib/symbol-bible.ts'
+import { biblicalLinkForSymbol, biblicalLinksForNames, biblicalVersesForSymbol } from '../lib/symbol-bible.ts'
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message)
@@ -80,6 +80,23 @@ const reap = biblicalLinkForSymbol('Reaping')
 assert(reap?.quote.includes('reap'), 'Galatians 6:7 must contain reap')
 const linen = biblicalLinkForSymbol('Fine Linen')
 assert(linen?.quote.toLowerCase().includes('fine linen'), 'Revelation 19:8 must contain fine linen')
+
+const linenVerses = biblicalVersesForSymbol('Fine Linen')
+assert(linenVerses, 'Fine Linen must have a full King James verse list')
+assert(linenVerses.symbol === 'Fine Linen', 'The verse list must use the canonical Fine Linen name')
+assert(linenVerses.verses.length > 1, 'Fine Linen must match more than the primary card verse')
+assert(linenVerses.verses.some((verse) => verse.reference === 'Revelation 19:8'), 'The Fine Linen list must include Revelation 19:8')
+assert(
+  linenVerses.verses.every((verse, index, list) => index === 0 || list[index - 1]!.reference !== verse.reference),
+  'Fine Linen verses must not repeat',
+)
+assert(
+  linenVerses.verses.every((verse) => verse.matches.length > 0),
+  'Each Fine Linen verse must mark the matched word',
+)
+const linenAgain = biblicalVersesForSymbol('fine linen')
+assert(linenAgain?.verses.length === linenVerses.verses.length, 'Fine Linen verse lookup must be cached by canonical name')
+console.log(`Fine Linen verse count: ${linenVerses.verses.length}`)
 
 assert(biblicalLinkForSymbol('Smartphone') == null, 'A symbol with no King James match must stay unlinked')
 assert(biblicalLinkForSymbol('Laptop') == null, 'A modern object with no King James match must stay unlinked')

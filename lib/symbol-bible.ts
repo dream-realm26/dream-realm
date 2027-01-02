@@ -67,6 +67,23 @@ const VARIANTS_BY_CANONICAL = new Map(
 )
 
 const linkCache = new Map<string, BiblicalLink | null>()
+const versesCache = new Map<string, BiblicalVerseList>()
+
+export type VerseMatch = {
+  start: number
+  end: number
+}
+
+export type BiblicalVerseHit = {
+  reference: string
+  text: string
+  matches: VerseMatch[]
+}
+
+export type BiblicalVerseList = {
+  symbol: string
+  verses: BiblicalVerseHit[]
+}
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -135,6 +152,40 @@ function verseMatches(verse: KjvVerse, canonical: string, terms: string[]): bool
   return verseHasAllWords(verse.text, canonical)
 }
 
+function highlightTerms(canonical: string, terms: string[]): string[] {
+  const extra = new Set(terms)
+  for (const word of canonical.toLowerCase().split(/\s+/).filter((item) => item.length > 2)) {
+    for (const form of inflections(word)) extra.add(form)
+  }
+  return Array.from(extra).sort((a, b) => b.length - a.length || a.localeCompare(b))
+}
+
+function findMatches(text: string, terms: string[]): VerseMatch[] {
+  const taken = new Array<boolean>(text.length).fill(false)
+  const matches: VerseMatch[] = []
+  for (const term of terms) {
+    const pattern = new RegExp(termPattern(term).source, 'gi')
+    let found = pattern.exec(text)
+    while (found) {
+      const start = found.index
+      const end = start + found[0].length
+      let overlaps = false
+      for (let index = start; index < end; index += 1) {
+        if (taken[index]) {
+          overlaps = true
+          break
+        }
+      }
+      if (!overlaps && end > start) {
+        for (let index = start; index < end; index += 1) taken[index] = true
+        matches.push({ start, end })
+      }
+      found = pattern.exec(text)
+    }
+  }
+  return matches.sort((a, b) => a.start - b.start)
+}
+
 function toLink(verse: KjvVerse): BiblicalLink {
   return { reference: verse.reference, quote: verse.text }
 }
@@ -164,6 +215,30 @@ export function biblicalLinkForSymbol(name: string): BiblicalLink | null {
 
   linkCache.set(key, null)
   return null
+}
+
+export function biblicalVersesForSymbol(name: string): BiblicalVerseList | null {
+  const canonical = canonicalSymbolName(name)
+  const key = canonical.toLowerCase()
+  if (!key) return null
+  const cached = versesCache.get(key)
+  if (cached) return cached
+
+  const terms = searchTerms(canonical)
+  const marks = highlightTerms(canonical, terms)
+  const verses: BiblicalVerseHit[] = []
+  for (const verse of kjvVerses()) {
+    if (!verseMatches(verse, canonical, terms)) continue
+    verses.push({
+      reference: verse.reference,
+      text: verse.text,
+      matches: findMatches(verse.text, marks),
+    })
+  }
+  if (!verses.length) return null
+  const list = { symbol: canonical, verses }
+  versesCache.set(key, list)
+  return list
 }
 
 export function biblicalLinksForNames(names: string[]): Record<string, BiblicalLink> {
