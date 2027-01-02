@@ -1662,6 +1662,22 @@
   font-size: 0.92rem;
 }
 .admin-card:hover { border-color: #c9b896; }
+.admin-sales-card { margin-top: 1.2rem; }
+.admin-sales-card p { margin: 0.25rem 0; }
+.dream-image-credits { margin-top: 0.7rem; }
+.dream-image-pack-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+.dream-image-download { margin-top: 0.8rem; }
+.dream-image-plans-line,
+.faq-dream-images {
+  margin: 1rem 0 0;
+  color: #c9b896;
+}
+.dream-image-plans-line { text-align: center; }
 @media (min-width: 760px) {
   .admin-card-grid { grid-template-columns: 1fr 1fr; }
 }

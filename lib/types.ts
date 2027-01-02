@@ -135,6 +135,7 @@ export type OneTimePass = {
   used: boolean
   dreamImageCredits: number
   dreamImageDreamHash: string | null
+  buyerEmail: string | null
   createdAt: string
 }
 

@@ -2,6 +2,7 @@ import { cookies } from 'next/headers'
 import { DreamForm } from '@/components/owner/DreamForm'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
+import { ONE_TIME_CREDITS_ACCOUNT_PROMPT } from '@/lib/dream-image-credits'
 import { getOneTimePassBySession } from '@/lib/store'
 import { hasStripe } from '@/lib/stripe'
 import { pageMetadata } from '@/lib/page-metadata'
@@ -25,6 +26,12 @@ export default async function OneTimePage() {
         {!hasStripe() ? <p className="setup-note">Payments are not set up yet.</p> : null}
         {hasStripe() && !paid ? (
           <p className="setup-note">Complete the $20 payment to unlock this one-time report.</p>
+        ) : null}
+        {pass && pass.dreamImageCredits > 0 ? (
+          <p className="setup-note">
+            {ONE_TIME_CREDITS_ACCOUNT_PROMPT}{' '}
+            <a href="/sign-up">Create a free account</a>
+          </p>
         ) : null}
         <DreamForm
           tier="one-time"

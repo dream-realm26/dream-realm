@@ -3,7 +3,9 @@ import { MemberShell } from '@/components/owner/MemberShell'
 import { pageMetadata } from '@/lib/page-metadata'
 import { requireOwnerOrNotFound } from '@/lib/require-owner'
 import { getCurrentUser } from '@/lib/session'
+import { formatDreamImageRevenue } from '@/lib/dream-image-credits'
 import { isOwnerEmail } from '@/lib/marketing'
+import { getDreamImageSalesSummary } from '@/lib/store'
 
 const OWNER_PAGES = [
   {
@@ -43,11 +45,19 @@ export async function generateMetadata() {
 
 export default async function AdminPage() {
   await requireOwnerOrNotFound()
+  const sales = await getDreamImageSalesSummary()
 
   return (
     <MemberShell active="/admin">
       <h1 className="page-heading">Admin</h1>
       <p className="admin-lead">Owner tools for this site.</p>
+      <section className="admin-card admin-sales-card" aria-labelledby="dream-image-sales-heading">
+        <h2 id="dream-image-sales-heading">Dream Images sales</h2>
+        <p>Packs sold: {sales.packsSold}</p>
+        <p>Credits sold: {sales.creditsSold}</p>
+        <p>Credits used: {sales.creditsUsed}</p>
+        <p>Revenue: {formatDreamImageRevenue(sales.revenueCents)}</p>
+      </section>
       <div className="admin-card-grid">
         {OWNER_PAGES.map((page) => (
           <Link key={page.href} href={page.href} className="admin-card">

@@ -5,6 +5,13 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS dream_image_credits INTEGER NOT NULL 
 
 ALTER TABLE one_time_passes ADD COLUMN IF NOT EXISTS dream_image_credits INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE one_time_passes ADD COLUMN IF NOT EXISTS dream_image_dream_hash TEXT;
+ALTER TABLE one_time_passes ADD COLUMN IF NOT EXISTS buyer_email TEXT;
+
+CREATE TABLE IF NOT EXISTS dream_image_email_credits (
+  email TEXT PRIMARY KEY,
+  credits INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
 CREATE TABLE IF NOT EXISTS dream_image_purchases (
   id TEXT PRIMARY KEY,

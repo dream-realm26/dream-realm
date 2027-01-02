@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { fulfillOneTimeDreamImageAddon } from '@/lib/dream-image-fulfillment'
+import { checkoutEmail, fulfillOneTimeDreamImageAddon } from '@/lib/dream-image-fulfillment'
 import { createId } from '@/lib/ids'
 import { getOneTimePassBySession, saveOneTimePass } from '@/lib/store'
 import { getStripe } from '@/lib/stripe'
@@ -30,13 +30,13 @@ export async function GET(req: Request) {
       used: false,
       dreamImageCredits: 0,
       dreamImageDreamHash: null,
+      buyerEmail: null,
       createdAt: new Date().toISOString(),
     })
   }
   if (session.metadata?.dreamImageCredits === '5') {
-    await fulfillOneTimeDreamImageAddon(sessionId)
+    await fulfillOneTimeDreamImageAddon(sessionId, checkoutEmail(session))
   }
-
   const response = NextResponse.redirect(new URL('/one-time', url.origin))
   response.cookies.set('dream_realm_onetime', sessionId, {
     httpOnly: true,

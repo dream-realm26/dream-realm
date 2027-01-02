@@ -108,11 +108,11 @@ export default function PrivacyPage() {
 
       <h3>Dream Images</h3>
       <p>
-        Dream Images are coming soon for Disciple members. While that notice is showing, the site
+        Dream Images are coming soon for Seeker and Disciple members. While that notice is showing, the site
         does not create a Dream Image and does not send dream text to an image model. If Dream
-        Images are turned on later, a Disciple member may request up to 10 per calendar month. To
-        create an image, up to the first 800 characters of the saved dream text would be sent to
-        the AI image model, and the generated image would be stored with the account as image data.
+        Images are turned on later, a Seeker or Disciple member may create an image by using one
+        purchased credit. To create an image, up to the first 800 characters of the saved dream text
+        would be sent to the AI image model, and the generated image would be stored with the dream.
       </p>
 
       <h3>Payment information</h3>

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { FaqHashOpen } from '@/components/owner/FaqHashOpen'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
+import { DREAM_IMAGE_PLANS_LINE } from '@/lib/dream-image-credits'
 import { FAQ_GROUPS, faqJsonLd, type FaqPlanBlock } from '@/lib/faq'
 
 export const metadata: Metadata = {
@@ -246,7 +247,14 @@ export default function AboutPage() {
               {group.items.map((item) => (
                 <details className="faq-item" id={item.id} key={item.question}>
                   <summary>{item.question}</summary>
-                  {item.plans ? <FaqPlanBlocks plans={item.plans} /> : <FaqAnswer text={item.answer} />}
+                  {item.plans ? (
+                    <>
+                      <FaqPlanBlocks plans={item.plans} />
+                      <p className="faq-dream-images">{DREAM_IMAGE_PLANS_LINE}</p>
+                    </>
+                  ) : (
+                    <FaqAnswer text={item.answer} />
+                  )}
                 </details>
               ))}
             </div>

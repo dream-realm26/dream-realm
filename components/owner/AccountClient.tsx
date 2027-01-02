@@ -3,6 +3,8 @@
 import { signOut } from 'next-auth/react'
 import { useState } from 'react'
 import type { Plan } from '@/lib/types'
+import { DreamImageCredits } from './DreamImageCredits'
+import { EphemeralDreamImage } from './EphemeralDreamImage'
 
 export function AccountClient({
   email,
@@ -12,6 +14,10 @@ export function AccountClient({
   testerAccessEndsAt,
   marketingOptIn,
   hasBillingAccount,
+  dreamImageCredits,
+  canBuyDreamImageCredits,
+  dreamImageCreditsOpen,
+  freeDreamImages,
 }: {
   email: string
   name: string
@@ -20,7 +26,12 @@ export function AccountClient({
   testerAccessEndsAt: string | null
   marketingOptIn: boolean
   hasBillingAccount: boolean
+  dreamImageCredits: number
+  canBuyDreamImageCredits: boolean
+  dreamImageCreditsOpen: boolean
+  freeDreamImages: boolean
 }) {
+  const [freeDream, setFreeDream] = useState('')
   const [profileName, setProfileName] = useState(name)
   const [editing, setEditing] = useState(false)
   const [changingPassword, setChangingPassword] = useState(false)
@@ -37,7 +48,7 @@ export function AccountClient({
     effectivePlan === 'disciple' ? 'Disciple' : effectivePlan === 'seeker' ? 'Seeker' : 'No paid plan'
   const planCopy =
     effectivePlan === 'disciple'
-      ? 'Full access to all symbols, Hebrew & Greek notes, Strong’s numbers, reflection points, Journal research, and Dream Images, which are coming soon.'
+      ? 'Full access to all symbols, Hebrew & Greek notes, Strong’s numbers, reflection points, and Journal research.'
       : effectivePlan === 'seeker'
         ? 'Symbols, Strong’s numbers, saved history, and Journal research.'
         : 'Redeem a tester code or choose a plan to open saved mappings and the journal.'
@@ -102,6 +113,30 @@ export function AccountClient({
           </button>
         ) : null}
       </div>
+
+      {canBuyDreamImageCredits ? (
+        <div className="account-section">
+          <h3>Dream Images</h3>
+          <DreamImageCredits
+            credits={dreamImageCredits}
+            canBuy
+            creditsOpen={dreamImageCreditsOpen}
+          />
+          {freeDreamImages ? (
+            <>
+              <label htmlFor="free-dream-image">Dream</label>
+              <textarea id="free-dream-image" value={freeDream} onChange={(e) => setFreeDream(e.target.value)} />
+              <EphemeralDreamImage
+                dream={freeDream}
+                endpoint="/api/dream-image"
+                creditsOpen={dreamImageCreditsOpen}
+                showBuy={false}
+                initialCredits={dreamImageCredits}
+              />
+            </>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="account-section">
         <h3>Have a tester code?</h3>

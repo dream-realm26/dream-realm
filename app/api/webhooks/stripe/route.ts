@@ -1,5 +1,5 @@
 import { headers } from 'next/headers'
-import { fulfillDreamImageCreditSession, fulfillOneTimeDreamImageAddon } from '@/lib/dream-image-fulfillment'
+import { checkoutEmail, fulfillDreamImageCreditSession, fulfillOneTimeDreamImageAddon } from '@/lib/dream-image-fulfillment'
 import { createId } from '@/lib/ids'
 import { findUserByStripeCustomer, saveOneTimePass, updateUser } from '@/lib/store'
 import { getStripe, resolvePaidPlan, resolveSubscriptionInterval, resolveSubscriptionPlan } from '@/lib/stripe'
@@ -38,10 +38,11 @@ export async function POST(req: Request) {
           used: false,
           dreamImageCredits: 0,
           dreamImageDreamHash: null,
+          buyerEmail: null,
           createdAt: new Date().toISOString(),
         })
         if (session.metadata?.dreamImageCredits === '5' && session.payment_status === 'paid') {
-          await fulfillOneTimeDreamImageAddon(session.id)
+          await fulfillOneTimeDreamImageAddon(session.id, checkoutEmail(session))
         }
       }
     }

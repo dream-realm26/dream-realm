@@ -22,7 +22,26 @@ export const ONE_TIME_DREAM_IMAGE_ADDON = {
 }
 
 export const DREAM_IMAGE_PLANS_LINE =
-  'Dream Images (coming soon): available to everyone as credit packs: 5 for $4, 12 for $8, 30 for $15.'
+  'Dream Images (coming soon): available to all members as credit packs: 5 for $4, 12 for $8, 30 for $15. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.'
+
+export const DREAM_IMAGE_UNSAVED_NOTICE =
+  "This image won't be saved. It will appear here to download and will also be emailed to you."
+
+export const DREAM_IMAGE_LEAVE_WARNING = 'Download your Dream Image before leaving this page. It will not be saved here.'
+
+export const DREAM_IMAGE_EMAIL_FAILED =
+  'The Dream Image could not be emailed. You can still download it from this page.'
+
+export const ONE_TIME_CREDITS_ACCOUNT_PROMPT =
+  'Create a free account with the same email to hold any unused Dream Image credits.'
+
+export function canBuyDreamImageCredits(plan: string | null | undefined): boolean {
+  return plan === 'none' || plan === 'seeker' || plan === 'disciple'
+}
+
+export function savesDreamImages(plan: string | null | undefined): boolean {
+  return plan === 'seeker' || plan === 'disciple'
+}
 
 export const DREAM_IMAGE_CREDITS_COMING_SOON = 'Buy credits — Coming soon'
 

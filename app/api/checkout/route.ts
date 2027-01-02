@@ -1,4 +1,5 @@
 import {
+  canBuyDreamImageCredits,
   DREAM_IMAGE_CREDITS_COMING_SOON,
   dreamImageCreditsOpen,
   dreamImagePack,
@@ -51,6 +52,9 @@ export async function POST(req: Request) {
       if (!pack) return Response.json({ error: 'Choose a Dream Image credit pack.' }, { status: 400 })
       const user = await getCurrentUser()
       if (!user) return Response.json({ redirect: '/sign-in?next=/account' })
+      if (!canBuyDreamImageCredits(user.effectivePlan)) {
+        return Response.json({ error: 'Sign in to buy Dream Image credits.' }, { status: 403 })
+      }
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
         customer_email: user.email,

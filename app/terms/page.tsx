@@ -35,7 +35,7 @@ export default function TermsPage() {
         Dream Realm is an AI-powered biblical dream mapping platform. It offers a free
         symbol mapping, paid Seeker and Disciple subscriptions, and a $20 one-time Disciple report.
         Features include Scripture-oriented mappings, saved dream history, a journal, and,
-        on the Disciple plan, Dream Images, which are coming soon.
+        for Seeker and Disciple members, Dream Images, which are coming soon.
       </p>
       <p>
         We may change, suspend, or discontinue features. Plan descriptions on the site explain what
@@ -67,8 +67,8 @@ export default function TermsPage() {
         </li>
         <li>
           <strong>Disciple:</strong> $29 per month, or $290 per year (2 months free). Everything in
-          Seeker, plus fuller original-language notes, recurring journal patterns, and up to 10
-          Dream Images per calendar month when that feature is available. Dream Images are coming soon.
+          Seeker, plus fuller original-language notes, recurring journal patterns, and printable
+          mappings. Dream Images are coming soon as credit packs for Seeker and Disciple members.
         </li>
         <li>
           <strong>One-time Disciple report:</strong> $20 for a single Disciple-level report. It is

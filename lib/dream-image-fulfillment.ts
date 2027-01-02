@@ -1,6 +1,13 @@
 import { createId } from './ids'
 import { dreamImagePack, ONE_TIME_DREAM_IMAGE_ADDON } from './dream-image-credits'
-import { getOneTimePassBySession, recordDreamImagePurchase, saveOneTimePass } from './store'
+import {
+  addDreamImageEmailCredits,
+  findUserByEmail,
+  getOneTimePassBySession,
+  recordDreamImagePurchase,
+  saveOneTimePass,
+  setOneTimeBuyerEmail,
+} from './store'
 
 export async function fulfillDreamImageCreditSession(input: {
   sessionId: string
@@ -20,7 +27,7 @@ export async function fulfillDreamImageCreditSession(input: {
   })
 }
 
-export async function fulfillOneTimeDreamImageAddon(sessionId: string): Promise<boolean> {
+export async function fulfillOneTimeDreamImageAddon(sessionId: string, email: string | null): Promise<boolean> {
   if (!sessionId) return false
   const existing = await getOneTimePassBySession(sessionId)
   if (!existing) {
@@ -30,10 +37,11 @@ export async function fulfillOneTimeDreamImageAddon(sessionId: string): Promise<
       used: false,
       dreamImageCredits: 0,
       dreamImageDreamHash: null,
+      buyerEmail: email,
       createdAt: new Date().toISOString(),
     })
   }
-  return recordDreamImagePurchase({
+  const granted = await recordDreamImagePurchase({
     id: createId('dip_'),
     stripeSessionId: `${sessionId}:dream-images`,
     userId: null,
@@ -42,4 +50,26 @@ export async function fulfillOneTimeDreamImageAddon(sessionId: string): Promise<
     credits: ONE_TIME_DREAM_IMAGE_ADDON.credits,
     amountCents: ONE_TIME_DREAM_IMAGE_ADDON.amountCents,
   })
+  if (!granted) return false
+  const buyerEmail = email?.trim().toLowerCase() || null
+  if (buyerEmail) {
+    await setOneTimeBuyerEmail(sessionId, buyerEmail)
+    const account = await findUserByEmail(buyerEmail)
+    if (account) {
+      await addDreamImageEmailCredits(buyerEmail, ONE_TIME_DREAM_IMAGE_ADDON.credits)
+      const { claimDreamImageCreditsForEmail } = await import('./store')
+      await claimDreamImageCreditsForEmail(account.id, buyerEmail)
+    } else {
+      await addDreamImageEmailCredits(buyerEmail, ONE_TIME_DREAM_IMAGE_ADDON.credits)
+    }
+  }
+  return true
+}
+
+export function checkoutEmail(session: {
+  customer_details?: { email?: string | null } | null
+  customer_email?: string | null
+}): string | null {
+  const email = session.customer_details?.email || session.customer_email || ''
+  return email.trim().toLowerCase() || null
 }

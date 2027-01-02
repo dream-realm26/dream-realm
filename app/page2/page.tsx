@@ -5,6 +5,7 @@ import { Page2Plans } from '@/components/owner/Page2Plans'
 import { TesterCodeBox } from '@/components/owner/TesterCodeBox'
 import { pageMetadata } from '@/lib/page-metadata'
 import { getCurrentUser } from '@/lib/session'
+import { dreamImageCreditsOpen } from '@/lib/dream-image-credits'
 import { hasStripe } from '@/lib/stripe'
 
 export const metadata = pageMetadata('Plans', 'Free, Seeker, Disciple, and one-time Dream Mapping plans.')
@@ -37,7 +38,7 @@ export default async function Page2({
       </section>
       {upgradeNote ? <p className="setup-note">{upgradeNote}</p> : null}
       <TesterCodeBox signedIn={Boolean(user)} testerActive={Boolean(user?.testerAccessEndsAt)} />
-      <Page2Plans paymentsReady={hasStripe()} />
+      <Page2Plans paymentsReady={hasStripe()} creditsOpen={dreamImageCreditsOpen()} />
     </>
   )
 
