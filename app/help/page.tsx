@@ -147,17 +147,16 @@ export default function HelpPage() {
         <section className="help-area" id="finding-your-way" aria-labelledby="finding-your-way-heading">
           <h2 id="finding-your-way-heading">Finding your way around</h2>
           <p>
-            Member pages use a side menu on a wide screen, and a Menu button on a phone. Other
-            pages use a top header and a footer.
+            Every page uses the same top bar on a wide screen. Member pages also use a side
+            menu on a wide screen, and a Menu button on a phone.
           </p>
           <h3>Desktop member sidebar</h3>
           <p>
             After sign-in, member pages such as Dashboard, Journal, Dream Mapping, Scripture
-            Index, and Account show a menu on the left. It includes Home, About, Plans,
-            Dashboard, Journal, Dream Mapping, Scripture Index, Account, and Help. Under Dream
-            Mapping, Seeker and Disciple members also see New Mapping. Sign Out is in that menu.
-            Lower links open About, Shared Dreams, Help, FAQ, Privacy Policy, and Terms of
-            Service.
+            Index, and Account show a menu on the left. It starts with New Mapping for Seeker
+            and Disciple members. Under YOUR DREAMS it lists Dashboard, Dream Mapping, Journal,
+            and Scripture Index. Account and Sign Out sit at the bottom of that menu. Home,
+            Plans, About, and Help are in the top bar.
           </p>
           <h3>Phone Menu button</h3>
           <p>
@@ -168,17 +167,14 @@ export default function HelpPage() {
           </p>
           <h3>Top header</h3>
           <p>
-            Pages such as Help, About, Plans, Sign In, and a new Dream Mapping use a top header.
-            The header includes Home and About. If you are signed in, it also includes Dashboard
-            and Account. If you are not signed in, it includes Sign In and Sign Up. The Dream
-            Realm name in the header opens the plans page on most of these screens, and opens
-            Home on Shared Dreams.
+            The top bar shows the Dream Realm name on the left. On the right it shows Home,
+            Plans, About, and Help. If you are signed in, it also shows Account. If you are not
+            signed in, it shows Sign In and Sign Up. The Dream Realm name opens Home.
           </p>
           <h3>Footer</h3>
           <p>
-            The footer includes About, Sources, Shared Dreams, Help, FAQ, Privacy Policy, and
-            Terms of Service. The home page footer includes About, Shared Dreams, Help, FAQ,
-            Privacy Policy, and Terms of Service.
+            The footer includes Shared Dreams, FAQ, Privacy Policy, and Terms of Service, then
+            Job 33:14.
           </p>
         </section>
 
