@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react'
 import { formatDay } from '@/lib/format'
-import type { TestimonyStatus } from '@/lib/testimonies'
+import { MATCH_RATING_OPTIONS, type MatchRating, type TestimonyStatus } from '@/lib/testimonies'
+import { MatchRatingLine } from './MatchRatingLine'
 
 type OwnerTestimony = {
   id: string
@@ -11,6 +12,7 @@ type OwnerTestimony = {
   dreamText: string
   interpretationExcerpt: string
   whatHappened: string
+  matchRating: MatchRating | null
   dreamDate: string
   readingDate: string
   status: TestimonyStatus
@@ -31,6 +33,16 @@ export function TestimoniesOwnerClient({ initial }: { initial: OwnerTestimony[] 
     [filter, items],
   )
   const preview = items.find((item) => item.id === previewId) ?? null
+  const approved = items.filter((item) => item.status === 'approved')
+  const ratedApproved = approved.filter((item) => item.matchRating)
+  const ratingCounts = MATCH_RATING_OPTIONS.map((option) => ({
+    ...option,
+    count: ratedApproved.filter((item) => item.matchRating === option.value).length,
+  }))
+  const ratingMax = Math.max(1, ...ratingCounts.map((item) => item.count))
+  const ratingAverage = ratedApproved.length
+    ? ratedApproved.reduce((sum, item) => sum + (item.matchRating ?? 0), 0) / ratedApproved.length
+    : 0
 
   async function refresh() {
     const res = await fetch('/api/owner/testimonies')
@@ -55,6 +67,23 @@ export function TestimoniesOwnerClient({ initial }: { initial: OwnerTestimony[] 
 
   return (
     <>
+      <section className="match-summary" aria-labelledby="match-summary-heading">
+        <h2 id="match-summary-heading">Dream Mapping match — {approved.length} approved {approved.length === 1 ? 'story' : 'stories'}</h2>
+        <div className="match-summary-bars">
+          {ratingCounts.map((item) => (
+            <div className="match-summary-row" key={item.value}>
+              <span>{item.label}</span>
+              <span className="match-summary-track">
+                <span className="match-summary-fill" style={{ width: `${(item.count / ratingMax) * 100}%` }} />
+              </span>
+              <span>{item.count}</span>
+            </div>
+          ))}
+        </div>
+        <p className="match-summary-average">
+          {ratedApproved.length ? `Average: ${ratingAverage.toFixed(1)}` : 'Average: —'}
+        </p>
+      </section>
       <div className="testimony-filters">
         {FILTERS.map((item) => (
           <button
@@ -78,6 +107,7 @@ export function TestimoniesOwnerClient({ initial }: { initial: OwnerTestimony[] 
             {formatDay(item.dreamDate)} · Mapping {formatDay(item.readingDate)}
           </p>
           <p>{item.whatHappened.slice(0, 180)}{item.whatHappened.length > 180 ? '…' : ''}</p>
+          <MatchRatingLine rating={item.matchRating} />
           <button type="button" className="outline-btn" onClick={() => setPreviewId(item.id)}>
             Preview
           </button>
@@ -112,6 +142,7 @@ export function TestimoniesOwnerClient({ initial }: { initial: OwnerTestimony[] 
           <p>{preview.interpretationExcerpt}</p>
           <p className="section-title">WHAT ACTUALLY HAPPENED</p>
           <p>{preview.whatHappened}</p>
+          <MatchRatingLine rating={preview.matchRating} />
           <p>
             {formatDay(preview.dreamDate)} · Mapping {formatDay(preview.readingDate)}
           </p>

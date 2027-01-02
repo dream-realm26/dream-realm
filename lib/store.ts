@@ -4,7 +4,7 @@ import { createId } from './ids'
 import { canonicalizeDreamResult } from './patterns'
 import type { TesterCodeRecord, TesterGrant, TesterRedemptionRecord } from './tester'
 import type { TestimonyRecord, TestimonyStatus } from './testimonies'
-import { isDisplayNameChoice, isTestimonyStatus } from './testimonies'
+import { isDisplayNameChoice, isMatchRating, isTestimonyStatus } from './testimonies'
 import type {
   DreamImageRecord,
   DreamRecord,
@@ -274,6 +274,7 @@ async function ensureSchema() {
       await db`CREATE INDEX IF NOT EXISTS testimonies_user_id_idx ON testimonies (user_id)`
       await db`CREATE INDEX IF NOT EXISTS testimonies_dream_id_idx ON testimonies (dream_id)`
       await db`CREATE INDEX IF NOT EXISTS testimonies_status_idx ON testimonies (status)`
+      await db`ALTER TABLE testimonies ADD COLUMN IF NOT EXISTS match_rating SMALLINT`
       await db`
         CREATE TABLE IF NOT EXISTS password_reset_tokens (
           id TEXT PRIMARY KEY,
@@ -1161,6 +1162,7 @@ function mapTestimony(row: Record<string, unknown>): TestimonyRecord {
     dreamText: String(row.dream_text),
     interpretationExcerpt: String(row.interpretation_excerpt),
     whatHappened: String(row.what_happened),
+    matchRating: isMatchRating(Number(row.match_rating)) ? (Number(row.match_rating) as TestimonyRecord['matchRating']) : null,
     dreamDate: asDay(row.dream_date, createdAt),
     readingDate: asDay(row.reading_date, createdAt),
     status,
@@ -1211,11 +1213,11 @@ export async function createTestimony(record: TestimonyRecord): Promise<Testimon
   await sql()`
     INSERT INTO testimonies (
       id, user_id, dream_id, display_name, display_choice, dream_text, interpretation_excerpt,
-      what_happened, dream_date, reading_date, status, consent_at, created_at, updated_at, reviewed_at
+      what_happened, match_rating, dream_date, reading_date, status, consent_at, created_at, updated_at, reviewed_at
     )
     VALUES (
       ${record.id}, ${record.userId}, ${record.dreamId}, ${record.displayName}, ${record.displayChoice},
-      ${record.dreamText}, ${record.interpretationExcerpt}, ${record.whatHappened}, ${record.dreamDate},
+      ${record.dreamText}, ${record.interpretationExcerpt}, ${record.whatHappened}, ${record.matchRating}, ${record.dreamDate},
       ${record.readingDate}, ${record.status}, ${record.consentAt}, ${record.createdAt}, ${record.updatedAt},
       ${record.reviewedAt}
     )

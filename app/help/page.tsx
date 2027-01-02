@@ -31,7 +31,7 @@ const FAQ = [
   {
     question: 'How do I open the Journal on a phone?',
     answer:
-      'On a member page, choose Menu, then Journal. The same Menu button opens Dashboard, Dream Mapping, Scripture Index, Account, and Help.',
+      'On a member page, choose Menu, then Journal. The same Menu button opens Dashboard, Dream Mapping, Scripture Index, Shared Dreams, Account, and Help.',
   },
   {
     question: 'Where is Your Patterns?',
@@ -155,7 +155,7 @@ export default function HelpPage() {
             After sign-in, member pages such as Dashboard, Journal, Dream Mapping, Scripture
             Index, and Account show a menu on the left. It starts with New Mapping for Seeker
             and Disciple members. Under YOUR DREAMS it lists Dashboard, Dream Mapping, Journal,
-            and Scripture Index. Account and Sign Out sit at the bottom of that menu. Home,
+            Scripture Index, and Shared Dreams. Account and Sign Out sit at the bottom of that menu. Home,
             Plans, About, and Help are in the top bar.
           </p>
           <h3>Phone Menu button</h3>
@@ -276,7 +276,7 @@ export default function HelpPage() {
           id="shared-dreams"
           title="Shared Dreams"
           purpose="Shared Dreams is the public page of member dreams that have been approved for display."
-          howToGetThere="Shared Dreams in the footer, or in the lower links of the member menu."
+          howToGetThere="Shared Dreams under YOUR DREAMS in the member menu, or Shared Dreams in the footer."
           planNote="Anyone can view approved shared dreams. Offering a saved dream needs Seeker or Disciple, and is for members 18 and older."
           goHref="/shared-dreams"
           goLabel="Go to Shared Dreams"
@@ -414,7 +414,7 @@ export default function HelpPage() {
           <h3>From a mapping to a Shared Dream</h3>
           <p>
             A Seeker or Disciple member can offer a saved dream in two ways. On Shared Dreams,
-            choose a saved dream, choose a display name, give consent, and submit for review. On
+            choose a saved dream, write what happened, choose how closely the Dream Mapping matched, choose a display name, give consent, and submit for review. On
             the mapping, after “What came of this dream?” is saved, Share this story includes
             Share publicly.
           </p>

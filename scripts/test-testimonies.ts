@@ -96,6 +96,7 @@ const noConsent = await submitTestimony({
   accountName: seeker.name,
   dreamId: dream.id,
   whatHappened: dream.unfoldNote,
+  matchRating: 4,
   displayChoice: 'anonymous',
   consent: false,
 })
@@ -109,10 +110,35 @@ const gated = await submitTestimony({
   accountName: free.name,
   dreamId: freeDream.id,
   whatHappened: 'Something happened.',
+  matchRating: 3,
   displayChoice: 'anonymous',
   consent: true,
 })
 if (gated.ok) throw new Error('A free account submitted a testimony')
+
+const emptyHappened = await submitTestimony({
+  userId: seeker.id,
+  plan: 'seeker',
+  accountName: seeker.name,
+  dreamId: dream.id,
+  whatHappened: '   ',
+  matchRating: 4,
+  displayChoice: 'anonymous',
+  consent: true,
+})
+if (emptyHappened.ok) throw new Error('A testimony was saved without what happened')
+
+const noRating = await submitTestimony({
+  userId: seeker.id,
+  plan: 'seeker',
+  accountName: seeker.name,
+  dreamId: dream.id,
+  whatHappened: 'A conversation opened the next morning.',
+  displayChoice: 'anonymous',
+  consent: true,
+  matchRating: null,
+})
+if (noRating.ok) throw new Error('A testimony was saved without a match rating')
 
 const submitted = await submitTestimony({
   userId: seeker.id,
@@ -120,11 +146,13 @@ const submitted = await submitTestimony({
   accountName: seeker.name,
   dreamId: dream.id,
   whatHappened: 'A conversation opened the next morning.',
+  matchRating: 4,
   displayChoice: 'first',
   consent: true,
 })
 if (!submitted.ok) throw new Error(`Submit failed: ${submitted.error}`)
 if (submitted.testimony.status !== 'pending') throw new Error('A new testimony should stay pending')
+if (submitted.testimony.matchRating !== 4) throw new Error('Match rating was not stored')
 if (submitted.testimony.displayName !== 'Jane') throw new Error('Public display name leaked more than the first name')
 if ((await listApprovedTestimonies()).some((item) => item.id === submitted.testimony.id)) {
   throw new Error('A pending testimony appeared in the public list')
@@ -152,6 +180,7 @@ const again = await submitTestimony({
   accountName: seeker.name,
   dreamId: dream.id,
   whatHappened: 'A conversation opened the next morning.',
+  matchRating: 5,
   displayChoice: 'initials',
   consent: true,
 })
@@ -160,6 +189,28 @@ const withdrawn = await withdrawMemberTestimony(seeker.id, dream.id, 'seeker')
 if (!withdrawn.ok) throw new Error(`Withdraw failed: ${withdrawn.error}`)
 if ((await listApprovedTestimonies()).some((item) => item.dreamId === dream.id)) {
   throw new Error('A withdrawn testimony stayed in public view')
+}
+
+const submitForm = [
+  readFileSync(new URL('../components/owner/SharedDreamsSubmit.tsx', import.meta.url), 'utf8'),
+  readFileSync(new URL('../components/owner/MatchRatingPicker.tsx', import.meta.url), 'utf8'),
+  readFileSync(new URL('../lib/testimonies.ts', import.meta.url), 'utf8'),
+].join('\n')
+for (const line of [
+  'How closely did the Dream Mapping match what happened?',
+  'This helps others see how the study tool compares with what unfolded.',
+  'What happened',
+  'I allow Dream Realm to show this dream and Dream Mapping publicly.',
+  'Not at all',
+  'Very closely',
+]) {
+  if (!submitForm.includes(line)) throw new Error(`Shared Dreams form is missing copy: ${line}`)
+}
+if (submitForm.includes('emails or newsletters')) {
+  throw new Error('Shared Dreams form still mentions emails or newsletters')
+}
+if (submitForm.includes("whatHappened: ''")) {
+  throw new Error('Shared Dreams form still sends an empty what happened value')
 }
 
 const shareBox = readFileSync(new URL('../components/owner/TestimonyShare.tsx', import.meta.url), 'utf8')

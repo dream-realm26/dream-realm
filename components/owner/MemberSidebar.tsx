@@ -12,6 +12,7 @@ const MOBILE_DREAM_LINKS = [
   { href: '/dream-mapping', label: 'Dream Mapping' },
   { href: '/journal', label: 'Journal' },
   { href: '/scripture', label: 'Scripture Index' },
+  { href: '/shared-dreams', label: 'Shared Dreams' },
 ]
 
 const MOBILE_SITE_LINKS = [

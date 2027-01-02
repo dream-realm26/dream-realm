@@ -22,6 +22,7 @@ export async function POST(req: Request) {
   let body: {
     dreamId?: unknown
     whatHappened?: unknown
+    matchRating?: unknown
     displayChoice?: unknown
     consent?: unknown
   }
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
     accountName: user.name,
     dreamId,
     whatHappened: body.whatHappened,
+    matchRating: body.matchRating,
     displayChoice: body.displayChoice,
     consent: body.consent,
   })
