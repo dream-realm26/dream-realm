@@ -6,7 +6,25 @@ export async function GET(req: Request) {
   const user = await getCurrentUser()
   if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
   const dreamId = new URL(req.url).searchParams.get('dreamId')?.trim() ?? ''
-  if (!dreamId) return Response.json({ error: 'Invalid request.' }, { status: 400 })
+  if (!dreamId) {
+    const { listDreams, listTestimoniesForUser } = await import('@/lib/store')
+    const [dreams, items] = await Promise.all([listDreams(user.id), listTestimoniesForUser(user.id)])
+    const titles = new Map(dreams.map((dream) => [dream.id, dream.title]))
+    return Response.json({
+      signedIn: true,
+      plan: user.effectivePlan,
+      name: user.name,
+      dreams: dreams.map((dream) => ({ id: dream.id, title: dream.title, dreamDate: dream.dreamDate })),
+      items: items.map((item) => ({
+        id: item.id,
+        dreamId: item.dreamId,
+        title: titles.get(item.dreamId) || item.dreamText.slice(0, 80),
+        submittedAt: item.createdAt,
+        displayName: item.displayName,
+        status: item.status,
+      })),
+    })
+  }
   const testimony = await getOpenTestimonyForDream(user.id, dreamId)
   return Response.json({
     testimony: testimony

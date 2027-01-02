@@ -17,7 +17,7 @@ If Bible Graphe is down, or a result is not labeled KJV, the site uses a local c
 npm run import:bible
 ```
 
-The import downloads the public-domain KJV text from eBible.org, the STEPBible TBESH and TBESG lexicons, and the OpenBible.info cross-references. It is safe to run more than once. The tables are also created automatically the first time the site uses the database. If you prefer to create them yourself, run `migrations/011_bible_lookup.sql`.
+The import downloads the public-domain KJV text from eBible.org, the STEPBible TBESH and TBESG lexicons, and the OpenBible.info cross-references. It is safe to run more than once. Schema changes are applied by `npm run migrate`. If you prefer to create the Bible tables yourself, run `migrations/011_bible_lookup.sql`.
 
 Until the import has been run, mappings still work while Bible Graphe is available. After a failed lookup with no local copy, the member sees: “Scripture lookup is briefly unavailable. Please try again in a few minutes.” That failed mapping is not counted against the usage limit.
 

@@ -1,13 +1,9 @@
 import Link from 'next/link'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
+import { NotFoundDashboardLink } from '@/components/owner/NotFoundDashboardLink'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
-import { getCurrentUser } from '@/lib/session'
 
-export const dynamic = 'force-dynamic'
-
-export default async function NotFound() {
-  const user = await getCurrentUser()
-
+export default function NotFound() {
   return (
     <div className="owner-page">
       <OwnerHeader back={false} />
@@ -19,7 +15,7 @@ export default async function NotFound() {
         <div className="not-found-actions">
           <Link href="/" className="gold-btn">Return home</Link>
           <Link href="/page2" className="gold-btn not-found-secondary">View plans</Link>
-          {user ? <Link href="/dashboard" className="gold-btn not-found-secondary">Dashboard</Link> : null}
+          <NotFoundDashboardLink />
         </div>
       </div>
       <OwnerFooter />

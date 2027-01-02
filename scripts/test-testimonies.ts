@@ -312,6 +312,7 @@ for (const phrase of [
 
 const sharedPage = [
   readFileSync(new URL('../app/shared-dreams/page.tsx', import.meta.url), 'utf8'),
+  readFileSync(new URL('../components/owner/SharedDreamsLive.tsx', import.meta.url), 'utf8'),
   readFileSync(new URL('../components/owner/SharedDreamsBoard.tsx', import.meta.url), 'utf8'),
   readFileSync(new URL('../lib/testimonies.ts', import.meta.url), 'utf8'),
 ].join('\n')
@@ -326,7 +327,7 @@ for (const line of [
   'Unpublished by owner',
   'Withdrawn',
   'Not approved',
-  'signedIn={Boolean(user)}',
+  'signedIn={member.signedIn}',
 ]) {
   if (!sharedPage.includes(line)) throw new Error(`Shared Dreams page is missing copy: ${line}`)
 }

@@ -232,12 +232,12 @@ async function main() {
   })
   assert(huge.status === 413, `huge body should 413, got ${huge.status}`)
 
-  const unauth = await postJson('/api/interpret', { dream: 'A quiet river.', tier: 'seeker' })
+  const unauth = await postJson('/api/interpret', { dream: 'A quiet river.', tier: 'seeker', dreamDate: '2026-12-20' })
   assert(unauth.status === 401, `unauth seeker should 401, got ${unauth.status}`)
 
   const noneSeeker = await postJson(
     '/api/interpret',
-    { dream: 'A quiet river.', tier: 'seeker' },
+    { dream: 'A quiet river.', tier: 'seeker', dreamDate: '2026-12-20' },
     { jar: noneJar },
   )
   assert(noneSeeker.status === 403, `none plan seeker should 403, got ${noneSeeker.status}`)
@@ -266,37 +266,37 @@ async function main() {
   for (let i = 0; i < 3; i += 1) {
     const free = await postJson(
       '/api/interpret',
-      { dream: `Free dream number ${i} about a river.`, tier: 'free' },
+      { dream: `Free dream number ${i} about a river.`, tier: 'free', dreamDate: '2026-12-20' },
       { ip: freeIp },
     )
     assert(free.status === 200 && free.data.result, `free ${i + 1} should succeed, got ${free.status} ${free.data.error}`)
   }
   const freeCap = await postJson(
     '/api/interpret',
-    { dream: 'Free dream number 4 about a river.', tier: 'free' },
+    { dream: 'Free dream number 4 about a river.', tier: 'free', dreamDate: '2026-12-20' },
     { ip: freeIp },
   )
   assert(freeCap.status === 429, `4th free should 429, got ${freeCap.status}`)
-  assert(String(freeCap.data.error).includes('3 free interpretations'), `free cap message: ${freeCap.data.error}`)
+  assert(String(freeCap.data.error).includes('3 free mappings'), `free cap message: ${freeCap.data.error}`)
 
   const otherIp = await postJson(
     '/api/interpret',
-    { dream: 'A different visitor dream.', tier: 'free' },
+    { dream: 'A different visitor dream.', tier: 'free', dreamDate: '2026-12-20' },
     { ip: '198.51.100.20' },
   )
-  assert(otherIp.status === 200, `other IP should still get a free reading, got ${otherIp.status}`)
+  assert(otherIp.status === 200, `other IP should still get a free mapping, got ${otherIp.status}`)
 
   for (let i = 0; i < 5; i += 1) {
     const burst = await postJson(
       '/api/interpret',
-      { dream: `Seeker burst ${i} ${stamp}`, tier: 'seeker' },
+      { dream: `Seeker burst ${i} ${stamp}`, tier: 'seeker', dreamDate: '2026-12-20' },
       { jar: seekerJar },
     )
     assert(burst.status === 200 && burst.data.redirect, `seeker burst ${i + 1} should succeed, got ${burst.status} ${burst.data.error}`)
   }
   const seekerRate = await postJson(
     '/api/interpret',
-    { dream: `Seeker burst overflow ${stamp}`, tier: 'seeker' },
+    { dream: `Seeker burst overflow ${stamp}`, tier: 'seeker', dreamDate: '2026-12-20' },
     { jar: seekerJar },
   )
   assert(seekerRate.status === 429, `6th seeker request in a minute should 429, got ${seekerRate.status}`)
@@ -316,11 +316,11 @@ async function main() {
   `
   const seekerCap = await postJson(
     '/api/interpret',
-    { dream: 'Seeker monthly cap dream.', tier: 'seeker' },
+    { dream: 'Seeker monthly cap dream.', tier: 'seeker', dreamDate: '2026-12-20' },
     { jar: seekerCapJar },
   )
   assert(seekerCap.status === 429, `seeker monthly cap should 429, got ${seekerCap.status}`)
-  assert(String(seekerCap.data.error).includes('30 Seeker interpretations'), `seeker cap message: ${seekerCap.data.error}`)
+  assert(String(seekerCap.data.error).includes('30 Seeker mappings'), `seeker cap message: ${seekerCap.data.error}`)
   assert(String(seekerCap.data.error).includes(nextMonthLabel()), `seeker reset date missing: ${seekerCap.data.error}`)
 
   const discipleCapEmail = `disciple-cap-${stamp}@example.com`
@@ -332,11 +332,11 @@ async function main() {
   `
   const discipleCap = await postJson(
     '/api/interpret',
-    { dream: 'Disciple monthly cap dream.', tier: 'disciple' },
+    { dream: 'Disciple monthly cap dream.', tier: 'disciple', dreamDate: '2026-12-20' },
     { jar: discipleCapJar },
   )
   assert(discipleCap.status === 429, `disciple monthly cap should 429, got ${discipleCap.status}`)
-  assert(String(discipleCap.data.error).includes('60 Disciple interpretations'), `disciple cap message: ${discipleCap.data.error}`)
+  assert(String(discipleCap.data.error).includes('60 Disciple mappings'), `disciple cap message: ${discipleCap.data.error}`)
 
   if (dreamImagesOff) {
     const blockedImage = await postJson('/api/dream-image', { dreamId: discipleDreamId }, { jar: discipleJar })
@@ -382,7 +382,7 @@ async function main() {
     assert(resetImage.status === 200, `previous-month image usage should reset, got ${resetImage.status} ${resetImage.data.error}`)
   }
 
-  const unpaid = await postJson('/api/interpret', { dream: 'One time dream.', tier: 'one-time' }, { ip: '203.0.113.77' })
+  const unpaid = await postJson('/api/interpret', { dream: 'One time dream.', tier: 'one-time', dreamDate: '2026-12-20' }, { ip: '203.0.113.77' })
   assert(unpaid.status === 402, `unpaid one-time should 402, got ${unpaid.status}`)
 
   const sessionId = `cs_test_${stamp}`
@@ -393,19 +393,19 @@ async function main() {
   const oneTimeCookie = `dream_realm_onetime=${sessionId}`
   const oneTime = await postJson(
     '/api/interpret',
-    { dream: 'One time purchased dream.', tier: 'one-time' },
+    { dream: 'One time purchased dream.', tier: 'one-time', dreamDate: '2026-12-20' },
     { cookie: oneTimeCookie, ip: '203.0.113.78' },
   )
   assert(oneTime.status === 200 && oneTime.data.result, `paid one-time should succeed, got ${oneTime.status} ${oneTime.data.error}`)
   const oneTimeReplay = await postJson(
     '/api/interpret',
-    { dream: 'One time purchased dream.', tier: 'one-time' },
+    { dream: 'One time purchased dream.', tier: 'one-time', dreamDate: '2026-12-20' },
     { cookie: oneTimeCookie, ip: '203.0.113.78' },
   )
   assert(oneTimeReplay.status === 200 && oneTimeReplay.data.result, `retry of the same one-time dream should reuse the report, got ${oneTimeReplay.status}`)
   const oneTimeAgain = await postJson(
     '/api/interpret',
-    { dream: 'One time purchased dream again.', tier: 'one-time' },
+    { dream: 'One time purchased dream again.', tier: 'one-time', dreamDate: '2026-12-20' },
     { cookie: oneTimeCookie, ip: '203.0.113.78' },
   )
   assert(oneTimeAgain.status === 402, `second one-time use should 402, got ${oneTimeAgain.status}`)
@@ -413,7 +413,7 @@ async function main() {
 
   const replayFree = await postJson(
     '/api/interpret',
-    { dream: 'Free dream number 0 about a river.', tier: 'free' },
+    { dream: 'Free dream number 0 about a river.', tier: 'free', dreamDate: '2026-12-20' },
     { ip: freeIp },
   )
   assert(replayFree.status === 200 && replayFree.data.result, `repeat free submit should reuse the recent result, got ${replayFree.status}`)

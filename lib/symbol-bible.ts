@@ -1,6 +1,9 @@
 import { canonicalSymbolName } from './patterns'
 import { currentSynonymGroups } from './patterns'
+import { linkCache, versesCache } from './biblical-cache'
 import { kjvVerseByReference, kjvVerses, type KjvVerse } from './kjv-corpus'
+
+export { clearBiblicalCaches } from './biblical-cache'
 
 export type BiblicalLink = {
   reference: string
@@ -79,14 +82,6 @@ function variantsByCanonical(): Map<string, string[]> {
     currentSynonymGroups().map((group) => [group.canonical.toLowerCase(), group.variants.map((item) => item.toLowerCase())]),
   )
 }
-
-export function clearBiblicalCaches() {
-  linkCache.clear()
-  versesCache.clear()
-}
-
-const linkCache = new Map<string, BiblicalLink | null>()
-const versesCache = new Map<string, BiblicalVerseList>()
 
 export type VerseMatch = {
   start: number

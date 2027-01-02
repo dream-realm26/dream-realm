@@ -26,7 +26,7 @@ After the database is connected, load the local Scripture backup once:
 npm run import:bible
 ```
 
-That command needs `DATABASE_URL`. It does not need a Bible Graphe key. The tables are also created automatically the first time the site uses Postgres. If you prefer to apply them yourself, run `migrations/011_bible_lookup.sql`.
+That command needs `DATABASE_URL`. It does not need a Bible Graphe key. Schema changes are applied by `npm run migrate`, which also runs during `npm run build` when `DATABASE_URL` is set. Page requests do not create tables.
 
 ## 3. Add a sign-in secret
 

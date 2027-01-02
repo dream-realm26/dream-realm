@@ -1,6 +1,5 @@
 import { isOwnerEmail } from '@/lib/marketing'
 import { getCurrentUser } from '@/lib/session'
-import { Providers } from './Providers'
 import { MemberSidebar } from './MemberSidebar'
 import { SiteHeader } from './SiteHeader'
 import { OwnerFooter } from './SiteChrome'
@@ -14,8 +13,7 @@ export async function MemberShell({
 }) {
   const user = await getCurrentUser()
   return (
-    <Providers>
-      <div className="site-frame">
+    <div className="site-frame">
         <div className="member-desktop-header">
           <SiteHeader signedIn={Boolean(user)} />
         </div>
@@ -31,7 +29,6 @@ export async function MemberShell({
         <div className="member-desktop-footer">
           <OwnerFooter />
         </div>
-      </div>
-    </Providers>
+    </div>
   )
 }

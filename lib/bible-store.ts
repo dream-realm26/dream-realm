@@ -51,67 +51,8 @@ function memory(): MemoryBible {
   return globalBible.__dreamRealmBible
 }
 
-let bibleSchemaReady: Promise<void> | null = null
-
 export async function ensureBibleSchema(): Promise<void> {
-  if (!hasDatabase()) return
-  if (!bibleSchemaReady) {
-    bibleSchemaReady = (async () => {
-      const db = await getSql()
-      if (!db) return
-      await db`
-        CREATE TABLE IF NOT EXISTS bible_lookup_cache (
-          cache_key TEXT PRIMARY KEY,
-          tool TEXT NOT NULL,
-          translation TEXT NOT NULL DEFAULT 'kjv',
-          payload JSONB NOT NULL,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        )
-      `
-      await db`
-        CREATE TABLE IF NOT EXISTS bible_kjv_verses (
-          book_code TEXT NOT NULL,
-          chapter INTEGER NOT NULL,
-          verse INTEGER NOT NULL,
-          text TEXT NOT NULL,
-          PRIMARY KEY (book_code, chapter, verse)
-        )
-      `
-      await db`
-        CREATE TABLE IF NOT EXISTS bible_lexicon (
-          id TEXT PRIMARY KEY,
-          strongs TEXT NOT NULL,
-          lang TEXT NOT NULL,
-          lemma TEXT NOT NULL,
-          transliteration TEXT NOT NULL,
-          gloss TEXT NOT NULL,
-          definition TEXT NOT NULL
-        )
-      `
-      await db`CREATE INDEX IF NOT EXISTS bible_lexicon_strongs_idx ON bible_lexicon (strongs)`
-      await db`CREATE INDEX IF NOT EXISTS bible_lexicon_translit_idx ON bible_lexicon (lower(transliteration))`
-      await db`
-        CREATE TABLE IF NOT EXISTS bible_cross_references (
-          from_osis TEXT NOT NULL,
-          to_osis TEXT NOT NULL,
-          votes INTEGER NOT NULL,
-          PRIMARY KEY (from_osis, to_osis)
-        )
-      `
-      await db`
-        CREATE INDEX IF NOT EXISTS bible_cross_references_from_idx
-        ON bible_cross_references (from_osis, votes DESC)
-      `
-      await db`
-        CREATE TABLE IF NOT EXISTS bible_import_meta (
-          source TEXT PRIMARY KEY,
-          imported_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-          row_count INTEGER NOT NULL DEFAULT 0
-        )
-      `
-    })()
-  }
-  await bibleSchemaReady
+  return
 }
 
 export function resetBibleMemoryForTests(): void {

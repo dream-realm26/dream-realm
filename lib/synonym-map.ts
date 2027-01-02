@@ -1,6 +1,6 @@
 import { createId } from './ids'
 import { applySynonymGroups, currentSynonymGroups } from './patterns'
-import { clearBiblicalCaches } from './symbol-bible'
+import { clearBiblicalCaches } from './biblical-cache'
 import {
   SYMBOL_GROUP_PRIORITY,
   SYMBOL_SYNONYM_GROUPS,
@@ -28,7 +28,6 @@ function memoryState(): MemorySynonymState {
 }
 
 let loadedVersion = ''
-let synonymSchemaReady: Promise<void> | null = null
 
 export function defaultSynonymMap(): SynonymMapDocument {
   return {
@@ -198,35 +197,7 @@ function applyDocument(document: SynonymMapDocument, version: string) {
 }
 
 async function ensureSynonymSchema() {
-  const db = await getSql()
-  if (!db) return null
-  if (!synonymSchemaReady) {
-    synonymSchemaReady = (async () => {
-      await db`
-        CREATE TABLE IF NOT EXISTS symbol_synonym_current (
-          id TEXT PRIMARY KEY,
-          version TEXT NOT NULL,
-          groups JSONB NOT NULL,
-          priority JSONB NOT NULL,
-          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-          updated_by TEXT NOT NULL DEFAULT ''
-        )
-      `
-      await db`
-        CREATE TABLE IF NOT EXISTS symbol_synonym_history (
-          id TEXT PRIMARY KEY,
-          version TEXT NOT NULL,
-          groups JSONB NOT NULL,
-          priority JSONB NOT NULL,
-          summary TEXT NOT NULL,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-          created_by TEXT NOT NULL DEFAULT ''
-        )
-      `
-    })()
-  }
-  await synonymSchemaReady
-  return db
+  return getSql()
 }
 
 function parseGroups(value: unknown): SymbolSynonymGroup[] {
