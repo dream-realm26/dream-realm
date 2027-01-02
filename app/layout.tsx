@@ -1,6 +1,7 @@
 import './globals.css'
 import './owner.css'
 import type { Metadata, Viewport } from 'next'
+import { Analytics } from '@vercel/analytics/next'
 import { Cormorant_Garamond } from 'next/font/google'
 
 const cormorant = Cormorant_Garamond({
@@ -46,7 +47,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${cormorant.variable} bg-background`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   )
 }
