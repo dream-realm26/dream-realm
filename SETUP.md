@@ -180,7 +180,8 @@ After the variables are saved, open **Deployments** and redeploy the latest vers
 
 - **Free**: no account. The mapping is not saved.
 - **Seeker ($16/month or $160/year)**: account, saved dreams, journal, Strong’s numbers. Yearly billing gives 2 months free.
-- **Disciple ($29/month or $290/year)**: everything in Seeker, plus full original-language notes, recurring journal patterns, and 10 Dream Images per month. Yearly billing gives 2 months free.
+- **Disciple ($29/month or $290/year)**: everything in Seeker, plus full original-language notes, recurring journal patterns, and printable mappings. Yearly billing gives 2 months free.
+- **Dream Images (coming soon)**: Seeker and Disciple members can buy image credit packs: 5 for $4, 12 for $8, 30 for $15.
 - **One-time ($20)**: one Disciple-level report. It is not saved. The buyer can email it or download the PDF.
 
 ## If something is missing

@@ -21,11 +21,12 @@ function readDocument(body: { groups?: unknown; priority?: unknown }): SynonymMa
   const groups: SymbolSynonymGroup[] = []
   for (const item of body.groups) {
     if (!item || typeof item !== 'object') return null
-    const row = item as { canonical?: unknown; variants?: unknown }
+    const row = item as { canonical?: unknown; variants?: unknown; wordStudy?: SymbolSynonymGroup['wordStudy'] }
     if (typeof row.canonical !== 'string' || !Array.isArray(row.variants)) return null
     groups.push({
       canonical: row.canonical,
       variants: row.variants.filter((word): word is string => typeof word === 'string'),
+      wordStudy: row.wordStudy,
     })
   }
   const priority = Array.isArray(body.priority)

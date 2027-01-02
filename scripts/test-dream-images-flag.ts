@@ -17,8 +17,8 @@ assert(
   'Disabled button label must say Coming soon',
 )
 assert(
-  DREAM_IMAGES_COMING_SOON === 'Dream Images are coming soon for Disciple members.',
-  'Quota line must be replaced with the coming-soon Disciple message',
+  DREAM_IMAGES_COMING_SOON === 'Dream Images are coming soon.',
+  'Quota line must be replaced with the coming-soon message',
 )
 
 const views = readFileSync(new URL('../components/owner/ResultViews.tsx', import.meta.url), 'utf8')

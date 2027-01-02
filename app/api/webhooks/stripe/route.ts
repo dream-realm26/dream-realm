@@ -1,4 +1,5 @@
 import { headers } from 'next/headers'
+import { checkoutEmail, fulfillDreamImageCreditSession, fulfillOneTimeDreamImageAddon } from '@/lib/dream-image-fulfillment'
 import { createId } from '@/lib/ids'
 import { findUserByStripeCustomer, saveOneTimePass, updateUser } from '@/lib/store'
 import { getStripe, resolvePaidPlan, resolveSubscriptionInterval, resolveSubscriptionPlan } from '@/lib/stripe'
@@ -24,12 +25,26 @@ export async function POST(req: Request) {
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object
     if (session.mode === 'payment' && session.id) {
-      await saveOneTimePass({
-        id: createId('otp_'),
-        stripeSessionId: session.id,
-        used: false,
-        createdAt: new Date().toISOString(),
-      })
+      if (session.metadata?.kind === 'dream-image-credits') {
+        const userId = session.metadata.userId
+        const packId = session.metadata.packId
+        if (userId && packId && session.payment_status === 'paid') {
+          await fulfillDreamImageCreditSession({ sessionId: session.id, userId, packId })
+        }
+      } else {
+        await saveOneTimePass({
+          id: createId('otp_'),
+          stripeSessionId: session.id,
+          used: false,
+          dreamImageCredits: 0,
+          dreamImageDreamHash: null,
+          buyerEmail: null,
+          createdAt: new Date().toISOString(),
+        })
+        if (session.metadata?.dreamImageCredits === '5' && session.payment_status === 'paid') {
+          await fulfillOneTimeDreamImageAddon(session.id, checkoutEmail(session))
+        }
+      }
     }
     if (session.mode === 'subscription') {
       const subscriptionId = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id
@@ -76,8 +91,18 @@ export async function POST(req: Request) {
           billingInterval: active ? interval : null,
           stripeSubscriptionId: subscription.id,
         })
+        if (!active) {
+          const { recordBillingEvent } = await import('@/lib/monitor-log')
+          await recordBillingEvent('cancellation', subscription.status)
+        }
       }
     }
+  }
+
+  if (event.type === 'invoice.payment_failed') {
+    const { recordBillingEvent, recordSiteError } = await import('@/lib/monitor-log')
+    await recordBillingEvent('payment_failed', event.type)
+    await recordSiteError('payment', 'Stripe invoice payment failed.')
   }
 
   return Response.json({ received: true })

@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs'
-import { createUser, findUserByEmail } from '@/lib/store'
+import { claimDreamImageCreditsForEmail, createUser, findUserByEmail } from '@/lib/store'
 import { hasAuthSecret } from '@/lib/auth'
 import { clientIp } from '@/lib/request'
 import { redeemSignupTesterCode, validateSignupTesterCode } from '@/lib/signup-tester'
@@ -35,6 +35,7 @@ export async function POST(req: Request) {
       passwordHash: await bcrypt.hash(password, 10),
       marketingOptIn: body.marketingOptIn === true,
     })
+    await claimDreamImageCreditsForEmail(user.id, user.email)
     if (tester.code) {
       const redeemed = await redeemSignupTesterCode({
         userId: user.id,

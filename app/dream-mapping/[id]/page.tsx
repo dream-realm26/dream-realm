@@ -4,13 +4,13 @@ import { DeleteMappingButton } from '@/components/owner/DeleteMappingButton'
 import { DiscipleResultView, SeekerResultView } from '@/components/owner/ResultViews'
 import { MemberShell } from '@/components/owner/MemberShell'
 import { requireMember } from '@/lib/require-member'
-import { getAiLimits } from '@/lib/limits'
 import { pageMetadata } from '@/lib/page-metadata'
 import type { RouteParams, SearchParamsInput } from '@/lib/page-props'
 import { pathWithQuery } from '@/lib/safe-next'
 import { DREAM_MAPPING_LIST_PATH, dreamMappingPath } from '@/lib/site-copy'
+import { dreamImageCreditsOpen } from '@/lib/dream-image-credits'
 import { isDreamImagesEnabled } from '@/lib/dream-images'
-import { countDreamImagesThisMonth, getDream, listDreamImages } from '@/lib/store'
+import { getDream, getDreamImageCredits, listDreamImages } from '@/lib/store'
 import { audienceFromPlan } from '@/lib/features'
 import type { DiscipleResult } from '@/lib/types'
 
@@ -30,9 +30,10 @@ export default async function DreamMappingDetailPage({
   const dream = await getDream(user.id, id)
   if (!dream) notFound()
 
-  const images = dream.tier === 'disciple' ? await listDreamImages(user.id, dream.id) : []
-  const used = user.effectivePlan === 'disciple' ? await countDreamImagesThisMonth(user.id) : 0
-  const imageLimit = getAiLimits().imageMonthly
+  const images = await listDreamImages(user.id, dream.id)
+  const creditsLeft = await getDreamImageCredits(user.id)
+  const dreamImagesEnabled = isDreamImagesEnabled()
+  const creditsOpen = dreamImageCreditsOpen()
 
   return (
     <MemberShell active={DREAM_MAPPING_LIST_PATH}>
@@ -40,7 +41,15 @@ export default async function DreamMappingDetailPage({
         <Link href={DREAM_MAPPING_LIST_PATH} className="list-link">Back to Dream Mapping</Link>
       </p>
       {dream.tier === 'seeker' ? (
-        <SeekerResultView dream={dream} audience={audienceFromPlan(user.effectivePlan)} accountName={user.name} />
+        <SeekerResultView
+          dream={dream}
+          audience={audienceFromPlan(user.effectivePlan)}
+          accountName={user.name}
+          creditsLeft={creditsLeft}
+          dreamImagesEnabled={dreamImagesEnabled}
+          creditsOpen={creditsOpen}
+          existingImage={images[0]?.imageDataUrl ?? null}
+        />
       ) : (
         <DiscipleResultView
           dreamText={dream.dreamText}
@@ -48,9 +57,9 @@ export default async function DreamMappingDetailPage({
           createdAt={dream.createdAt}
           dreamDate={dream.dreamDate}
           dreamId={dream.id}
-          imagesLeft={Math.max(0, imageLimit - used)}
-          imageLimit={imageLimit}
-          dreamImagesEnabled={isDreamImagesEnabled()}
+          imagesLeft={creditsLeft}
+          dreamImagesEnabled={dreamImagesEnabled}
+          creditsOpen={creditsOpen}
           existingImage={images[0]?.imageDataUrl ?? null}
           unfoldNote={dream.unfoldNote ?? ''}
           audience={audienceFromPlan(user.effectivePlan)}

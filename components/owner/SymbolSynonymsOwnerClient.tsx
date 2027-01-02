@@ -10,7 +10,17 @@ type PendingChange = {
 
 function cloneMap(map: SynonymMapDocument): SynonymMapDocument {
   return {
-    groups: map.groups.map((group) => ({ canonical: group.canonical, variants: [...group.variants] })),
+    groups: map.groups.map((group) => ({
+      canonical: group.canonical,
+      variants: [...group.variants],
+      wordStudy: group.wordStudy
+        ? {
+            related: group.wordStudy.related,
+            hebrew: group.wordStudy.hebrew.map((entry) => ({ ...entry })),
+            greek: group.wordStudy.greek.map((entry) => ({ ...entry })),
+          }
+        : undefined,
+    })),
     priority: [...map.priority],
   }
 }
@@ -43,6 +53,8 @@ export function SymbolSynonymsOwnerClient({
   const [wordDrafts, setWordDrafts] = useState<Record<string, string>>({})
   const [renameDrafts, setRenameDrafts] = useState<Record<string, string>>({})
   const [moveTargets, setMoveTargets] = useState<Record<string, string>>({})
+  const [splitPrompt, setSplitPrompt] = useState('')
+  const [studyDrafts, setStudyDrafts] = useState<Record<string, { related: string; hebrew: string; greek: string }>>({})
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -137,7 +149,39 @@ export function SymbolSynonymsOwnerClient({
     if (!from || !to) return
     from.variants = from.variants.filter((item) => item !== word)
     to.variants.push(word)
+    setSplitPrompt(
+      `You moved "${word}" from ${group.canonical} to ${destination}. If these are different original words in both Hebrew and Greek, add the Hebrew and Greek words for the note. Keep them merged, with no note, when they are the same original word or when one is just a modern term for the same thing.`,
+    )
     propose(`Move "${word}" from ${group.canonical} to ${destination}.`, next)
+  }
+
+  function studyLines(value: string) {
+    return value
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [transliteration = '', strongs = '', ...meaning] = line.split('|').map((part) => part.trim())
+        return { transliteration, strongs, meaning: meaning.join(' | ') }
+      })
+  }
+
+  function reviewWordStudy(group: SymbolSynonymGroup) {
+    const draft = studyDrafts[group.canonical] ?? {
+      related: group.wordStudy?.related ?? '',
+      hebrew: (group.wordStudy?.hebrew ?? []).map((entry) => `${entry.transliteration} | ${entry.strongs} | ${entry.meaning}`).join('\n'),
+      greek: (group.wordStudy?.greek ?? []).map((entry) => `${entry.transliteration} | ${entry.strongs} | ${entry.meaning}`).join('\n'),
+    }
+    const next = cloneMap(map)
+    const target = next.groups.find((item) => item.canonical === group.canonical)
+    if (!target) return
+    const hebrew = studyLines(draft.hebrew)
+    const greek = studyLines(draft.greek)
+    target.wordStudy = hebrew.length || greek.length
+      ? { related: draft.related.trim(), hebrew, greek }
+      : undefined
+    setSplitPrompt('')
+    propose(`Update the word-study note for ${group.canonical}.`, next)
   }
 
   function deleteGroup(group: SymbolSynonymGroup) {
@@ -170,6 +214,7 @@ export function SymbolSynonymsOwnerClient({
       </section>
 
       {message ? <p className="synonym-message">{message}</p> : null}
+      {splitPrompt ? <p className="synonym-message" role="status">{splitPrompt}</p> : null}
 
       <div className="synonym-groups">
         {visible.map((group) => (
@@ -223,6 +268,60 @@ export function SymbolSynonymsOwnerClient({
               />
               <button type="button" className="outline-btn" onClick={() => addWord(group)}>
                 Review word
+              </button>
+            </div>
+            <div className="synonym-word-study">
+              <p>Word-study note. Leave blank when the words stay merged.</p>
+              <label>
+                Related symbol
+                <input
+                  value={studyDrafts[group.canonical]?.related ?? group.wordStudy?.related ?? ''}
+                  onChange={(event) =>
+                    setStudyDrafts((current) => ({
+                      ...current,
+                      [group.canonical]: {
+                        related: event.target.value,
+                        hebrew: current[group.canonical]?.hebrew ?? (group.wordStudy?.hebrew ?? []).map((entry) => `${entry.transliteration} | ${entry.strongs} | ${entry.meaning}`).join('\n'),
+                        greek: current[group.canonical]?.greek ?? (group.wordStudy?.greek ?? []).map((entry) => `${entry.transliteration} | ${entry.strongs} | ${entry.meaning}`).join('\n'),
+                      },
+                    }))
+                  }
+                />
+              </label>
+              <label>
+                Hebrew words, one per line: transliteration | Strong&apos;s | meaning
+                <textarea
+                  value={studyDrafts[group.canonical]?.hebrew ?? (group.wordStudy?.hebrew ?? []).map((entry) => `${entry.transliteration} | ${entry.strongs} | ${entry.meaning}`).join('\n')}
+                  onChange={(event) =>
+                    setStudyDrafts((current) => ({
+                      ...current,
+                      [group.canonical]: {
+                        related: current[group.canonical]?.related ?? group.wordStudy?.related ?? '',
+                        hebrew: event.target.value,
+                        greek: current[group.canonical]?.greek ?? (group.wordStudy?.greek ?? []).map((entry) => `${entry.transliteration} | ${entry.strongs} | ${entry.meaning}`).join('\n'),
+                      },
+                    }))
+                  }
+                />
+              </label>
+              <label>
+                Greek words, one per line: transliteration | Strong&apos;s | meaning
+                <textarea
+                  value={studyDrafts[group.canonical]?.greek ?? (group.wordStudy?.greek ?? []).map((entry) => `${entry.transliteration} | ${entry.strongs} | ${entry.meaning}`).join('\n')}
+                  onChange={(event) =>
+                    setStudyDrafts((current) => ({
+                      ...current,
+                      [group.canonical]: {
+                        related: current[group.canonical]?.related ?? group.wordStudy?.related ?? '',
+                        hebrew: current[group.canonical]?.hebrew ?? (group.wordStudy?.hebrew ?? []).map((entry) => `${entry.transliteration} | ${entry.strongs} | ${entry.meaning}`).join('\n'),
+                        greek: event.target.value,
+                      },
+                    }))
+                  }
+                />
+              </label>
+              <button type="button" className="outline-btn" onClick={() => reviewWordStudy(group)}>
+                Review word-study note
               </button>
             </div>
             <button type="button" className="outline-btn" onClick={() => deleteGroup(group)}>

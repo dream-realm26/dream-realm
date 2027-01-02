@@ -6,7 +6,9 @@ import type { TesterCodeRecord, TesterGrant, TesterRedemptionRecord } from './te
 import type { TestimonyRecord, TestimonyStatus } from './testimonies'
 import { isDisplayNameChoice, isMatchRating, isTestimonyStatus } from './testimonies'
 import type {
+  DreamImagePurchase,
   DreamImageRecord,
+  DreamImageSalesSummary,
   DreamRecord,
   JournalRecord,
   OneTimePass,
@@ -20,6 +22,10 @@ type MemoryDb = {
   journal: JournalRecord[]
   images: DreamImageRecord[]
   oneTime: OneTimePass[]
+  dreamImageCredits: Record<string, number>
+  dreamImageEmailCredits: Record<string, number>
+  dreamImagePurchases: DreamImagePurchase[]
+  emailSendLog: Array<{ sentAt: string; success: boolean }>
   testerCodes: TesterCodeRecord[]
   testerRedemptions: TesterRedemptionRecord[]
   testimonies: TestimonyRecord[]
@@ -60,6 +66,10 @@ function memory(): MemoryDb {
       journal: [],
       images: [],
       oneTime: [],
+      dreamImageCredits: {},
+      dreamImageEmailCredits: {},
+      dreamImagePurchases: [],
+      emailSendLog: [],
       testerCodes: [],
       testerRedemptions: [],
       testimonies: [],
@@ -72,6 +82,10 @@ function memory(): MemoryDb {
   if (!globalStore.__dreamRealmDb.passwordResetTokens) globalStore.__dreamRealmDb.passwordResetTokens = []
   if (!globalStore.__dreamRealmDb.passwordResetAttempts) globalStore.__dreamRealmDb.passwordResetAttempts = []
   if (!globalStore.__dreamRealmDb.testerCodeAttempts) globalStore.__dreamRealmDb.testerCodeAttempts = []
+  if (!globalStore.__dreamRealmDb.dreamImageCredits) globalStore.__dreamRealmDb.dreamImageCredits = {}
+  if (!globalStore.__dreamRealmDb.dreamImagePurchases) globalStore.__dreamRealmDb.dreamImagePurchases = []
+  if (!globalStore.__dreamRealmDb.dreamImageEmailCredits) globalStore.__dreamRealmDb.dreamImageEmailCredits = {}
+  if (!globalStore.__dreamRealmDb.emailSendLog) globalStore.__dreamRealmDb.emailSendLog = []
   return globalStore.__dreamRealmDb
 }
 
@@ -127,6 +141,7 @@ async function ensureSchema() {
       await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS unsubscribe_token TEXT`
       await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS billing_interval TEXT`
       await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ`
+      await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS dream_image_credits INTEGER NOT NULL DEFAULT 0`
       const missingTokens = await db`SELECT id FROM users WHERE unsubscribe_token IS NULL OR unsubscribe_token = ''`
       for (const row of missingTokens) {
         await db`UPDATE users SET unsubscribe_token = ${createId('unsub_')} WHERE id = ${String(row.id)}`
@@ -205,9 +220,92 @@ async function ensureSchema() {
           id TEXT PRIMARY KEY,
           stripe_session_id TEXT UNIQUE NOT NULL,
           used BOOLEAN NOT NULL DEFAULT FALSE,
+          dream_image_credits INTEGER NOT NULL DEFAULT 0,
+          dream_image_dream_hash TEXT,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `
+      await db`ALTER TABLE one_time_passes ADD COLUMN IF NOT EXISTS dream_image_credits INTEGER NOT NULL DEFAULT 0`
+      await db`ALTER TABLE one_time_passes ADD COLUMN IF NOT EXISTS dream_image_dream_hash TEXT`
+      await db`ALTER TABLE one_time_passes ADD COLUMN IF NOT EXISTS buyer_email TEXT`
+      await db`
+        CREATE TABLE IF NOT EXISTS dream_image_email_credits (
+          email TEXT PRIMARY KEY,
+          credits INTEGER NOT NULL DEFAULT 0,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS dream_image_purchases (
+          id TEXT PRIMARY KEY,
+          stripe_session_id TEXT UNIQUE NOT NULL,
+          user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+          one_time_session_id TEXT,
+          pack_id TEXT NOT NULL,
+          credits INTEGER NOT NULL,
+          amount_cents INTEGER NOT NULL,
+          credits_used INTEGER NOT NULL DEFAULT 0,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS dream_image_purchases_user_id_idx ON dream_image_purchases (user_id)`
+      await db`
+        CREATE TABLE IF NOT EXISTS email_send_log (
+          id TEXT PRIMARY KEY,
+          sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          email_type TEXT NOT NULL,
+          success BOOLEAN NOT NULL,
+          recipient_hash TEXT
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS email_send_log_sent_at_idx ON email_send_log (sent_at)`
+      await db`
+        CREATE TABLE IF NOT EXISTS ai_call_log (
+          id TEXT PRIMARY KEY,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          kind TEXT NOT NULL,
+          model TEXT NOT NULL,
+          success BOOLEAN NOT NULL,
+          input_tokens INTEGER,
+          output_tokens INTEGER,
+          estimated_usd NUMERIC NOT NULL DEFAULT 0
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS ai_call_log_created_at_idx ON ai_call_log (created_at)`
+      await db`
+        CREATE TABLE IF NOT EXISTS site_errors (
+          id TEXT PRIMARY KEY,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          kind TEXT NOT NULL,
+          message TEXT NOT NULL
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS site_errors_created_at_idx ON site_errors (created_at)`
+      await db`
+        CREATE TABLE IF NOT EXISTS page_views (
+          id TEXT PRIMARY KEY,
+          viewed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          path TEXT NOT NULL,
+          device TEXT NOT NULL
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS page_views_viewed_at_idx ON page_views (viewed_at)`
+      await db`
+        CREATE TABLE IF NOT EXISTS admin_settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS billing_events (
+          id TEXT PRIMARY KEY,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          kind TEXT NOT NULL,
+          detail TEXT
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS billing_events_created_at_idx ON billing_events (created_at)`
       await db`
         CREATE TABLE IF NOT EXISTS ai_usage_counters (
           subject_key TEXT NOT NULL,
@@ -863,7 +961,12 @@ export async function saveOneTimePass(pass: OneTimePass): Promise<OneTimePass> {
   if (!hasDatabase()) {
     const existing = memory().oneTime.find((p) => p.stripeSessionId === pass.stripeSessionId)
     if (existing) return existing
-    memory().oneTime.push(pass)
+    memory().oneTime.push({
+      ...pass,
+      dreamImageCredits: pass.dreamImageCredits ?? 0,
+      dreamImageDreamHash: pass.dreamImageDreamHash ?? null,
+      buyerEmail: pass.buyerEmail ?? null,
+    })
     return pass
   }
   await ensureSchema()
@@ -877,16 +980,30 @@ export async function saveOneTimePass(pass: OneTimePass): Promise<OneTimePass> {
 
 export async function getOneTimePassBySession(sessionId: string): Promise<OneTimePass | null> {
   if (!hasDatabase()) {
-    return memory().oneTime.find((p) => p.stripeSessionId === sessionId) ?? null
+    const pass = memory().oneTime.find((p) => p.stripeSessionId === sessionId)
+    if (!pass) return null
+    return {
+      ...pass,
+      dreamImageCredits: pass.dreamImageCredits ?? 0,
+      dreamImageDreamHash: pass.dreamImageDreamHash ?? null,
+      buyerEmail: pass.buyerEmail ?? null,
+    }
   }
   await ensureSchema()
   const rows = await sql()`SELECT * FROM one_time_passes WHERE stripe_session_id = ${sessionId} LIMIT 1`
   const row = rows[0]
   if (!row) return null
+  return mapOneTimePass(row as Record<string, unknown>)
+}
+
+function mapOneTimePass(row: Record<string, unknown>): OneTimePass {
   return {
     id: String(row.id),
     stripeSessionId: String(row.stripe_session_id),
     used: Boolean(row.used),
+    dreamImageCredits: Number(row.dream_image_credits ?? 0),
+    dreamImageDreamHash: row.dream_image_dream_hash ? String(row.dream_image_dream_hash) : null,
+    buyerEmail: row.buyer_email ? String(row.buyer_email) : null,
     createdAt: new Date(String(row.created_at)).toISOString(),
   }
 }
@@ -1403,4 +1520,340 @@ export async function countPasswordResetAttempts(input: {
 
 export function readingDay(dream: DreamRecord): string {
   return dayFromTimestamp(dream.createdAt)
+}
+
+export async function getDreamImageCredits(userId: string): Promise<number> {
+  if (!hasDatabase()) return memory().dreamImageCredits[userId] ?? 0
+  await ensureSchema()
+  const rows = await sql()`SELECT dream_image_credits FROM users WHERE id = ${userId} LIMIT 1`
+  return Number(rows[0]?.dream_image_credits ?? 0)
+}
+
+export async function spendDreamImageCredit(userId: string): Promise<number | null> {
+  if (!hasDatabase()) {
+    const current = memory().dreamImageCredits[userId] ?? 0
+    if (current < 1) return null
+    memory().dreamImageCredits[userId] = current - 1
+    return current - 1
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    UPDATE users
+    SET dream_image_credits = dream_image_credits - 1
+    WHERE id = ${userId} AND dream_image_credits > 0
+    RETURNING dream_image_credits
+  `
+  if (!rows[0]) return null
+  return Number(rows[0].dream_image_credits)
+}
+
+export async function refundDreamImageCredit(userId: string): Promise<void> {
+  if (!hasDatabase()) {
+    memory().dreamImageCredits[userId] = (memory().dreamImageCredits[userId] ?? 0) + 1
+    return
+  }
+  await ensureSchema()
+  await sql()`
+    UPDATE users
+    SET dream_image_credits = dream_image_credits + 1
+    WHERE id = ${userId}
+  `
+}
+
+export async function spendOneTimeDreamImageCredit(sessionId: string, dreamHash: string): Promise<number | null> {
+  if (!hasDatabase()) {
+    const pass = memory().oneTime.find((item) => item.stripeSessionId === sessionId)
+    if (!pass || pass.dreamImageCredits < 1) return null
+    if (pass.dreamImageDreamHash && pass.dreamImageDreamHash !== dreamHash) return null
+    pass.dreamImageDreamHash = dreamHash
+    pass.dreamImageCredits -= 1
+    return pass.dreamImageCredits
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    UPDATE one_time_passes
+    SET dream_image_credits = dream_image_credits - 1,
+        dream_image_dream_hash = ${dreamHash}
+    WHERE stripe_session_id = ${sessionId}
+      AND dream_image_credits > 0
+      AND (dream_image_dream_hash IS NULL OR dream_image_dream_hash = ${dreamHash})
+    RETURNING dream_image_credits
+  `
+  if (!rows[0]) return null
+  return Number(rows[0].dream_image_credits)
+}
+
+export async function refundOneTimeDreamImageCredit(sessionId: string): Promise<void> {
+  if (!hasDatabase()) {
+    const pass = memory().oneTime.find((item) => item.stripeSessionId === sessionId)
+    if (pass) pass.dreamImageCredits += 1
+    return
+  }
+  await ensureSchema()
+  await sql()`
+    UPDATE one_time_passes
+    SET dream_image_credits = dream_image_credits + 1
+    WHERE stripe_session_id = ${sessionId}
+  `
+}
+
+export async function recordDreamImagePurchase(input: {
+  id: string
+  stripeSessionId: string
+  userId: string | null
+  oneTimeSessionId: string | null
+  packId: string
+  credits: number
+  amountCents: number
+}): Promise<boolean> {
+  if (!hasDatabase()) {
+    if (memory().dreamImagePurchases.some((item) => item.stripeSessionId === input.stripeSessionId)) return false
+    memory().dreamImagePurchases.push({
+      ...input,
+      creditsUsed: 0,
+      createdAt: new Date().toISOString(),
+    })
+    if (input.userId) {
+      memory().dreamImageCredits[input.userId] = (memory().dreamImageCredits[input.userId] ?? 0) + input.credits
+    }
+    if (input.oneTimeSessionId) {
+      const pass = memory().oneTime.find((item) => item.stripeSessionId === input.oneTimeSessionId)
+      if (pass) pass.dreamImageCredits += input.credits
+    }
+    return true
+  }
+  await ensureSchema()
+  const inserted = await sql()`
+    INSERT INTO dream_image_purchases (
+      id, stripe_session_id, user_id, one_time_session_id, pack_id, credits, amount_cents, credits_used, created_at
+    )
+    VALUES (
+      ${input.id}, ${input.stripeSessionId}, ${input.userId}, ${input.oneTimeSessionId},
+      ${input.packId}, ${input.credits}, ${input.amountCents}, 0, NOW()
+    )
+    ON CONFLICT (stripe_session_id) DO NOTHING
+    RETURNING id
+  `
+  if (!inserted[0]) return false
+  if (input.userId) {
+    await sql()`
+      UPDATE users
+      SET dream_image_credits = dream_image_credits + ${input.credits}
+      WHERE id = ${input.userId}
+    `
+  }
+  if (input.oneTimeSessionId) {
+    await sql()`
+      UPDATE one_time_passes
+      SET dream_image_credits = dream_image_credits + ${input.credits}
+      WHERE stripe_session_id = ${input.oneTimeSessionId}
+    `
+  }
+  return true
+}
+
+export async function markDreamImageCreditUsed(input: { userId?: string | null; oneTimeSessionId?: string | null }): Promise<void> {
+  if (!hasDatabase()) {
+    const purchase = [...memory().dreamImagePurchases]
+      .reverse()
+      .find((item) =>
+        input.userId ? item.userId === input.userId && item.creditsUsed < item.credits : item.oneTimeSessionId === input.oneTimeSessionId && item.creditsUsed < item.credits,
+      )
+    if (purchase) purchase.creditsUsed += 1
+    return
+  }
+  await ensureSchema()
+  if (input.userId) {
+    await sql()`
+      UPDATE dream_image_purchases
+      SET credits_used = credits_used + 1
+      WHERE id = (
+        SELECT id FROM dream_image_purchases
+        WHERE user_id = ${input.userId} AND credits_used < credits
+        ORDER BY created_at ASC
+        LIMIT 1
+      )
+    `
+    return
+  }
+  if (input.oneTimeSessionId) {
+    await sql()`
+      UPDATE dream_image_purchases
+      SET credits_used = credits_used + 1
+      WHERE one_time_session_id = ${input.oneTimeSessionId} AND credits_used < credits
+    `
+  }
+}
+
+export async function unmarkDreamImageCreditUsed(input: { userId?: string | null; oneTimeSessionId?: string | null }): Promise<void> {
+  if (!hasDatabase()) {
+    const purchase = memory().dreamImagePurchases.find((item) =>
+      input.userId ? item.userId === input.userId && item.creditsUsed > 0 : item.oneTimeSessionId === input.oneTimeSessionId && item.creditsUsed > 0,
+    )
+    if (purchase) purchase.creditsUsed -= 1
+    return
+  }
+  await ensureSchema()
+  if (input.userId) {
+    await sql()`
+      UPDATE dream_image_purchases
+      SET credits_used = credits_used - 1
+      WHERE id = (
+        SELECT id FROM dream_image_purchases
+        WHERE user_id = ${input.userId} AND credits_used > 0
+        ORDER BY created_at DESC
+        LIMIT 1
+      )
+    `
+    return
+  }
+  if (input.oneTimeSessionId) {
+    await sql()`
+      UPDATE dream_image_purchases
+      SET credits_used = GREATEST(credits_used - 1, 0)
+      WHERE one_time_session_id = ${input.oneTimeSessionId}
+    `
+  }
+}
+
+export async function getDreamImageSalesSummary(): Promise<DreamImageSalesSummary> {
+  if (!hasDatabase()) {
+    const purchases = memory().dreamImagePurchases
+    return {
+      packsSold: purchases.length,
+      creditsSold: purchases.reduce((sum, item) => sum + item.credits, 0),
+      creditsUsed: purchases.reduce((sum, item) => sum + item.creditsUsed, 0),
+      revenueCents: purchases.reduce((sum, item) => sum + item.amountCents, 0),
+    }
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT
+      COUNT(*)::int AS packs_sold,
+      COALESCE(SUM(credits), 0)::int AS credits_sold,
+      COALESCE(SUM(credits_used), 0)::int AS credits_used,
+      COALESCE(SUM(amount_cents), 0)::int AS revenue_cents
+    FROM dream_image_purchases
+  `
+  return {
+    packsSold: Number(rows[0]?.packs_sold ?? 0),
+    creditsSold: Number(rows[0]?.credits_sold ?? 0),
+    creditsUsed: Number(rows[0]?.credits_used ?? 0),
+    revenueCents: Number(rows[0]?.revenue_cents ?? 0),
+  }
+}
+
+export async function addDreamImageEmailCredits(email: string, credits: number): Promise<void> {
+  const key = email.trim().toLowerCase()
+  if (!key || credits <= 0) return
+  if (!hasDatabase()) {
+    memory().dreamImageEmailCredits[key] = (memory().dreamImageEmailCredits[key] ?? 0) + credits
+    return
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO dream_image_email_credits (email, credits, updated_at)
+    VALUES (${key}, ${credits}, NOW())
+    ON CONFLICT (email) DO UPDATE
+    SET credits = dream_image_email_credits.credits + ${credits}, updated_at = NOW()
+  `
+}
+
+export async function spendDreamImageEmailCredit(email: string): Promise<void> {
+  const key = email.trim().toLowerCase()
+  if (!key) return
+  if (!hasDatabase()) {
+    const current = memory().dreamImageEmailCredits[key] ?? 0
+    memory().dreamImageEmailCredits[key] = Math.max(0, current - 1)
+    return
+  }
+  await ensureSchema()
+  await sql()`
+    UPDATE dream_image_email_credits
+    SET credits = GREATEST(credits - 1, 0), updated_at = NOW()
+    WHERE email = ${key}
+  `
+}
+
+export async function setOneTimeBuyerEmail(sessionId: string, email: string): Promise<void> {
+  const key = email.trim().toLowerCase()
+  if (!sessionId || !key) return
+  if (!hasDatabase()) {
+    const pass = memory().oneTime.find((item) => item.stripeSessionId === sessionId)
+    if (pass) pass.buyerEmail = key
+    return
+  }
+  await ensureSchema()
+  await sql()`UPDATE one_time_passes SET buyer_email = ${key} WHERE stripe_session_id = ${sessionId}`
+}
+
+export async function claimDreamImageCreditsForEmail(userId: string, email: string): Promise<number> {
+  const key = email.trim().toLowerCase()
+  if (!userId || !key) return 0
+  if (!hasDatabase()) {
+    const credits = memory().dreamImageEmailCredits[key] ?? 0
+    if (credits > 0) {
+      memory().dreamImageCredits[userId] = (memory().dreamImageCredits[userId] ?? 0) + credits
+      memory().dreamImageEmailCredits[key] = 0
+      for (const pass of memory().oneTime) {
+        if (pass.buyerEmail === key) pass.dreamImageCredits = 0
+      }
+    }
+    return credits
+  }
+  await ensureSchema()
+  const existing = await sql()`SELECT credits FROM dream_image_email_credits WHERE email = ${key} LIMIT 1`
+  const credits = Number(existing[0]?.credits ?? 0)
+  if (credits > 0) {
+    await sql()`
+      UPDATE dream_image_email_credits
+      SET credits = 0, updated_at = NOW()
+      WHERE email = ${key}
+    `
+  }
+  if (credits > 0) {
+    await sql()`
+      UPDATE users
+      SET dream_image_credits = dream_image_credits + ${credits}
+      WHERE id = ${userId}
+    `
+    await sql()`
+      UPDATE one_time_passes
+      SET dream_image_credits = 0
+      WHERE buyer_email = ${key}
+    `
+  }
+  return credits
+}
+
+export async function recordEmailSend(input: {
+  id: string
+  emailType: string
+  success: boolean
+  recipientHash: string | null
+  sentAt?: string
+}): Promise<void> {
+  const sentAt = input.sentAt ?? new Date().toISOString()
+  if (!hasDatabase()) {
+    memory().emailSendLog.push({ sentAt, success: input.success })
+    return
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO email_send_log (id, sent_at, email_type, success, recipient_hash)
+    VALUES (${input.id}, ${sentAt}, ${input.emailType}, ${input.success}, ${input.recipientHash})
+  `
+}
+
+export async function countSuccessfulEmailsSince(since: Date): Promise<number> {
+  if (!hasDatabase()) {
+    return memory().emailSendLog.filter((item) => item.success && new Date(item.sentAt) >= since).length
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT COUNT(*)::int AS count
+    FROM email_send_log
+    WHERE success = TRUE AND sent_at >= ${since.toISOString()}
+  `
+  return Number(rows[0]?.count ?? 0)
 }

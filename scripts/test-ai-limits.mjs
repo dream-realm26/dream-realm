@@ -243,7 +243,10 @@ async function main() {
   assert(noneSeeker.status === 403, `none plan seeker should 403, got ${noneSeeker.status}`)
 
   const seekerImage = await postJson('/api/dream-image', { dreamId: seekerDreamId }, { jar: seekerJar })
-  assert(seekerImage.status === 403, `seeker image should 403, got ${seekerImage.status} ${seekerImage.data.error}`)
+  assert(
+    seekerImage.status === 503 || seekerImage.status === 402,
+    `seeker image should stay closed or need credits, got ${seekerImage.status} ${seekerImage.data.error}`,
+  )
 
   const discipleOnSeekerDream = await postJson(
     '/api/dream-image',
@@ -355,16 +358,8 @@ async function main() {
     const imageCapId = await seedUser(imageCapEmail, 'disciple')
     const imageCapJar = await signIn(imageCapEmail)
     const imageCapDream = await seedDream(imageCapId, 'disciple')
-    for (let i = 0; i < 10; i += 1) {
-      await sql`
-        INSERT INTO dream_images (id, user_id, dream_id, image_data_url, created_at)
-        VALUES (${id('img_')}, ${imageCapId}, ${imageCapDream}, ${'data:image/png;base64,aaa'}, NOW() - INTERVAL '2 minutes')
-      `
-    }
     const imageCap = await postJson('/api/dream-image', { dreamId: imageCapDream }, { jar: imageCapJar })
-    assert(imageCap.status === 429, `11th image should 429, got ${imageCap.status} ${imageCap.data.error}`)
-    assert(String(imageCap.data.error).includes('10 dream images'), `image cap message: ${imageCap.data.error}`)
-    assert(String(imageCap.data.error).includes(nextMonthLabel()), `image reset date missing: ${imageCap.data.error}`)
+    assert(imageCap.status === 402, `image with no credits should 402, got ${imageCap.status} ${imageCap.data.error}`)
 
     const imageRateEmail = `image-rate-${stamp}@example.com`
     const imageRateId = await seedUser(imageRateEmail, 'disciple')

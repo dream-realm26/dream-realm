@@ -167,6 +167,16 @@ export const LEGACY_POSSIBLE_MEANINGS_TITLE = 'Possible Meanings: Suggestions On
 export const STORY_CLOSING =
   'These are only possibilities for prayerful reflection. Please bring them to the Lord and to trusted biblical counsel.'
 
+/**
+ * Standing rule for related symbol words.
+ * Split only when Hebrew and Greek both use different original words.
+ * Keep words merged, with no word-study note, in either of these cases:
+ * 1. They are the same original word.
+ * 2. One is just a modern term for the same thing.
+ */
+export const SPLIT_SYMBOL_RULE =
+  'When two related words for a symbol use different original words in both Hebrew and Greek, keep them as separate symbols. The Dream Mapping must then include a note listing both sets of words with their meanings, with Hebrew first and Greek below it. Include Strong\'s numbers where available. Use tentative wording such as may or possibly. Example for Stone vs Rock: Hebrew: eben (H68) a stone; tsur (H6697) rock, cliff, used as a title for God; sela (H5553) crag, cliff. Greek: lithos (G3037) a stone; petra (G4073) a rock mass, bedrock. Keep words merged, with no word-study note, when they are the same original word, or when one is just a modern term for the same thing, for example snake and serpent, baby and infant, ocean and sea, or car and truck with cart and wagon. If a symbol group uses the same word in both languages, or the general scholarly consensus treats them as the same, keep it merged and add no note. Add the note whenever a dream uses one of these split symbols or a near-synonym.'
+
 /** Short field descriptions used by the structured mapping schemas. */
 export const INTERPRETATION_FIELD_DESCRIPTIONS = {
   meaning:
@@ -217,7 +227,8 @@ Call the dream result a Dream Mapping or Dream Mappings. Never call it a ${quote
 Never use ${quotedList(AVOIDED_INTERPRETATION_WORDS)} for the dream result. Do not say a dream is "open to multiple interpretations". Never call the result a reading.
 Where guidance would naturally appear, do not give it. Instead: ${PRAYER_AND_COUNSEL_ENCOURAGEMENT}
 This prayer and biblical-counsel encouragement is allowed.
-Before finalizing, rewrite any sentence that reads as a directive, recommendation, counseling, unhedged certainty, or meta-instruction into tentative possibility language.`
+Before finalizing, rewrite any sentence that reads as a directive, recommendation, counseling, unhedged certainty, or meta-instruction into tentative possibility language.
+${SPLIT_SYMBOL_RULE}`
 }
 
 /**

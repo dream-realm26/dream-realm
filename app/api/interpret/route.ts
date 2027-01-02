@@ -179,10 +179,14 @@ export async function POST(req: Request) {
           : await interpretDisciple(dream, 'one-time')
         const payload = { result, dreamDate }
         await writeIdempotentResponse(idempotencyKey(['one-time', sessionId, dream]), payload)
+        const { recordAiCall } = await import('@/lib/monitor-log')
+        await recordAiCall({ kind: 'mapping', success: true })
         return Response.json(payload)
       } catch (error) {
         await refundUsage(`pass:${sessionId}`, 'interpret_onetime', 'once')
         await releaseOneTimePass(sessionId)
+        const { recordAiCall } = await import('@/lib/monitor-log')
+        await recordAiCall({ kind: 'mapping', success: false })
         throw error
       } finally {
         await releaseInflight(lockKey)
@@ -231,9 +235,13 @@ async function handleMeteredInterpret(input: {
     try {
       const payload = await input.run()
       await writeIdempotentResponse(idemKey, payload)
+      const { recordAiCall } = await import('@/lib/monitor-log')
+      await recordAiCall({ kind: 'mapping', success: true })
       return Response.json(toPublic(payload))
     } catch (error) {
       await refundUsage(input.subjectKey, input.usageKind, input.usagePeriod)
+      const { recordAiCall } = await import('@/lib/monitor-log')
+      await recordAiCall({ kind: 'mapping', success: false })
       throw error
     }
   } finally {

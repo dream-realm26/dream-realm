@@ -3,15 +3,17 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { DREAM_IMAGE_CREDITS_COMING_SOON, DREAM_IMAGE_PLANS_LINE, ONE_TIME_DREAM_IMAGE_ADDON } from '@/lib/dream-image-credits'
 
 type BillingInterval = 'month' | 'year'
 
-export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
+export function Page2Plans({ paymentsReady, creditsOpen }: { paymentsReady: boolean; creditsOpen: boolean }) {
   const router = useRouter()
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [billingInterval, setBillingInterval] = useState<BillingInterval>('month')
   const [acked, setAcked] = useState(false)
+  const [addDreamImages, setAddDreamImages] = useState(false)
   const planLocked = !acked
   const messageRef = useRef<HTMLParagraphElement>(null)
 
@@ -35,7 +37,7 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(kind === 'one-time' ? { kind } : { kind, interval: billingInterval }),
+        body: JSON.stringify(kind === 'one-time' ? { kind, addDreamImages: creditsOpen && addDreamImages } : { kind, interval: billingInterval }),
       })
       const data = await res.json()
       if (data.url) {
@@ -122,11 +124,21 @@ export function Page2Plans({ paymentsReady }: { paymentsReady: boolean }) {
         <div className="plan">
           <h3>One-Time Disciple Report</h3>
           <p>$20.00 — Full Hebrew & Greek insights for a single dream. Not saved to an account.</p>
+          <label className="account-opt-in">
+            <input
+              type="checkbox"
+              checked={creditsOpen && addDreamImages}
+              disabled={!creditsOpen}
+              onChange={(e) => setAddDreamImages(e.target.checked)}
+            />
+            {creditsOpen ? ONE_TIME_DREAM_IMAGE_ADDON.label : `${ONE_TIME_DREAM_IMAGE_ADDON.label} — Coming soon`}
+          </label>
           <button disabled={planLocked || busy !== null} id="btn-onetime" onClick={() => goPaid('one-time')}>
             Get One-Time Report
           </button>
         </div>
       </section>
+      <p className="dream-image-plans-line">{DREAM_IMAGE_PLANS_LINE}</p>
 
       {message ? <p className="setup-note page2-plan-message" role="status" ref={messageRef}>{message}</p> : null}
 

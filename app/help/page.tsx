@@ -222,7 +222,7 @@ export default function HelpPage() {
           <ul>
             <li>Open a saved mapping, change its dream date, or search titles, dream text, dates, and symbols.</li>
             <li>On a mapping, Seeker and Disciple members can save “What came of this dream?”</li>
-            <li>Disciple mappings also offer private sharing and Download PDF. Dream Images are coming soon.</li>
+            <li>Disciple mappings also offer private sharing and Download PDF. Dream Images (coming soon): available to all members as credit packs: 5 for $4, 12 for $8, 30 for $15. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.</li>
           </ul>
         </AreaSection>
 
@@ -298,6 +298,7 @@ export default function HelpPage() {
           <ul>
             <li>Start a free mapping, or choose Seeker, Disciple, or the one-time report.</li>
             <li>Yearly billing is shown as 2 months free. Seeker is $16 a month or $160 a year. Disciple is $29 a month or $290 a year.</li>
+            <li>Dream Images (coming soon): available to all members as credit packs: 5 for $4, 12 for $8, 30 for $15. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.</li>
           </ul>
         </AreaSection>
 

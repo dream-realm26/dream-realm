@@ -86,9 +86,10 @@ export const FAQ_GROUPS: FaqGroup[] = [
           '- Fuller original-language notes',
           '- Your Patterns',
           '- Private share links and printable mappings',
-          '- Dream Images (coming soon): up to 10 a month that turn your words into a picture. Images may not be exact.',
           '',
           'One-time report, $20: One Disciple-level mapping with similar passages, a prayer prompt and printing. It isn\'t saved to an account.',
+          '',
+          'Dream Images (coming soon): available to all members as credit packs: 5 for $4, 12 for $8, 30 for $15. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.',
         ].join('\n'),
         plans: [
           {
@@ -112,7 +113,6 @@ export const FAQ_GROUPS: FaqGroup[] = [
               'Fuller original-language notes',
               'Your Patterns',
               'Private share links and printable mappings',
-              'Dream Images (coming soon): up to 10 a month that turn your words into a picture. Images may not be exact.',
             ],
           },
           {
