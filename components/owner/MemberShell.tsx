@@ -1,3 +1,4 @@
+import { isOwnerEmail } from '@/lib/marketing'
 import { getCurrentUser } from '@/lib/session'
 import { Providers } from './Providers'
 import { MemberSidebar } from './MemberSidebar'
@@ -19,7 +20,12 @@ export async function MemberShell({
           <SiteHeader signedIn={Boolean(user)} />
         </div>
         <div className="sidebar-shell">
-          <MemberSidebar active={active} plan={user?.effectivePlan ?? 'none'} signedIn={Boolean(user)} />
+          <MemberSidebar
+            active={active}
+            plan={user?.effectivePlan ?? 'none'}
+            signedIn={Boolean(user)}
+            showAdmin={Boolean(user && isOwnerEmail(user.email))}
+          />
           <main className="sidebar-main">{children}</main>
         </div>
         <div className="member-desktop-footer">

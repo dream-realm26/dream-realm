@@ -295,13 +295,15 @@
 .owner-container { max-width: 800px; margin: 2.5rem auto; padding: 0 1.5rem; }
 .owner-container.wide { max-width: 840px; }
 .owner-container.seeker { max-width: 820px; }
-.owner-page h1.page-title {
+.owner-page h1.page-title,
+.sidebar-main h1.page-title {
   color: var(--gold);
   font-weight: 400;
   text-align: center;
   margin-bottom: 0.5rem;
   font-size: 2rem;
 }
+.sidebar-main .owner-container { margin-top: 0; }
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -1629,6 +1631,40 @@
 .recent a { color: var(--gold); text-decoration: none; font-size: 0.8rem; }
 
 .account-main { max-width: 720px; }
+.admin-lead {
+  margin: 0 0 0.4rem;
+  opacity: 0.9;
+}
+.admin-card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.admin-card {
+  display: block;
+  background: #111111;
+  border: 1px solid rgba(201, 184, 150, 0.28);
+  border-radius: 10px;
+  padding: 1.1rem 1.2rem;
+  text-decoration: none;
+  color: inherit;
+}
+.admin-card h2 {
+  color: #c9b896;
+  font-size: 1.05rem;
+  font-weight: 400;
+  margin: 0 0 0.4rem;
+}
+.admin-card p {
+  margin: 0;
+  color: #f3ead7;
+  font-size: 0.92rem;
+}
+.admin-card:hover { border-color: #c9b896; }
+@media (min-width: 760px) {
+  .admin-card-grid { grid-template-columns: 1fr 1fr; }
+}
 .account-owner-link {
   max-width: 720px;
   margin: 0 0 1.2rem;
@@ -2658,6 +2694,88 @@ input[type='radio'] {
   .result-title, .section-title, .note-card h4, .dreamed-chip {
     color: #4a3810 !important;
   }
+}
+
+.synonym-editor { display: grid; gap: 1.2rem; }
+.synonym-search,
+.synonym-add label,
+.synonym-rename,
+.synonym-add-word {
+  display: grid;
+  gap: 0.4rem;
+}
+.synonym-editor input,
+.synonym-editor select {
+  width: 100%;
+  background: #111111;
+  color: #f3ead7;
+  border: 1px solid rgba(201, 184, 150, 0.35);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+}
+.synonym-add,
+.synonym-group,
+.synonym-history {
+  background: #111111;
+  border: 1px solid rgba(201, 184, 150, 0.22);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.synonym-add h2,
+.synonym-group h2,
+.synonym-history h2,
+.synonym-confirm-card h2 {
+  color: #c9b896;
+  font-size: 1.05rem;
+  font-weight: 400;
+  margin: 0 0 0.7rem;
+}
+.synonym-groups { display: grid; gap: 1rem; }
+.synonym-group ul,
+.synonym-history ul { list-style: none; padding: 0; margin: 0.8rem 0; display: grid; gap: 0.7rem; }
+.synonym-group li,
+.synonym-history li {
+  display: grid;
+  gap: 0.45rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid rgba(201, 184, 150, 0.12);
+}
+.synonym-history li span {
+  display: block;
+  margin-top: 0.25rem;
+  color: #c9b896;
+  font-size: 0.85rem;
+}
+.synonym-message { color: #c9b896; }
+.synonym-confirm {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 7, 7, 0.78);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 40;
+}
+.synonym-confirm-card {
+  width: min(520px, 100%);
+  background: #111111;
+  border: 1px solid #c9b896;
+  border-radius: 12px;
+  padding: 1.2rem;
+}
+.synonym-confirm-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; }
+@media (min-width: 760px) {
+  .synonym-rename,
+  .synonym-add-word,
+  .synonym-group li,
+  .synonym-history li {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    align-items: center;
+  }
+  .synonym-history li { grid-template-columns: minmax(0, 1fr) auto; }
+  .synonym-rename { grid-template-columns: minmax(0, 1fr) auto; }
+  .synonym-add-word { grid-template-columns: minmax(0, 1fr) auto; }
 }
 
 button.nav-item.sign-out {

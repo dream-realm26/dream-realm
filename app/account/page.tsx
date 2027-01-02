@@ -21,11 +21,7 @@ export default async function AccountPage({
     <MemberShell active="/account">
       {isOwner ? (
         <p className="account-owner-link">
-          <Link href="/owner/tester-codes">Tester code generator</Link>
-          {' · '}
-          <Link href="/owner/testimonies">Shared Dreams review</Link>
-          {' · '}
-          <Link href="/owner/marketing-export">Marketing opt-in export</Link>
+          <Link href="/admin">Go to Admin</Link>
         </p>
       ) : null}
       <AccountClient

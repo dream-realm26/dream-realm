@@ -1,6 +1,7 @@
 import { audienceFromPlan, canUseFeature } from '@/lib/features'
 import { getCurrentUser } from '@/lib/session'
 import { biblicalVersesForSymbol } from '@/lib/symbol-bible'
+import { ensureSynonymMapLoaded } from '@/lib/synonym-map'
 
 const PAGE_SIZE = 20
 
@@ -19,6 +20,7 @@ export async function GET(req: Request) {
 
   const offsetRaw = Number(url.searchParams.get('offset') ?? '0')
   const offset = Number.isFinite(offsetRaw) ? Math.max(0, Math.floor(offsetRaw)) : 0
+  await ensureSynonymMapLoaded()
   const list = biblicalVersesForSymbol(symbol)
   if (!list) return Response.json({ error: 'No King James verses were found for that symbol.' }, { status: 404 })
 
