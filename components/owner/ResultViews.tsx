@@ -25,6 +25,7 @@ import {
 } from '@/lib/story-mapping'
 import { shortenExcerpt } from '@/lib/testimonies'
 import type { DiscipleResult, DreamRecord, FreeResult, SeekerResult, StoryHighlight } from '@/lib/types'
+import { DreamImageCreditNote } from './DreamImageCreditNote'
 import { DreamImageCredits } from './DreamImageCredits'
 import { EphemeralDreamImage } from './EphemeralDreamImage'
 import { PrayerBox, ReadingActions, SimilarDreamsBox, UnfoldNote } from './ReadingExtras'
@@ -337,7 +338,8 @@ export function SeekerResultView({
             </button>
           )}
           {!dreamImagesEnabled ? <p className="footer-note">{DREAM_IMAGES_COMING_SOON}</p> : null}
-          <DreamImageCredits credits={credits} canBuy creditsOpen={creditsOpen} />
+          <DreamImageCreditNote credits={credits} plan="seeker" />
+          <DreamImageCredits credits={credits} canBuy creditsOpen={creditsOpen} showBalance={false} />
           {imageNotice ? <p className="calm-notice" role="status">{imageNotice}</p> : null}
           {imageError ? <p className="form-error">{imageError}</p> : null}
           {image ? <img src={image} alt="Dream image" /> : null}
@@ -526,7 +528,8 @@ export function DiscipleResultView({
               <p className="footer-note">{DREAM_IMAGES_COMING_SOON}</p>
             </>
           )}
-          <DreamImageCredits credits={left} canBuy creditsOpen={creditsOpen} />
+          <DreamImageCreditNote credits={left} plan="disciple" />
+          <DreamImageCredits credits={left} canBuy creditsOpen={creditsOpen} showBalance={false} />
           {notice ? <p className="calm-notice" role="status">{notice}</p> : null}
           {error ? <p className="form-error">{error}</p> : null}
           {image ? <img src={image} alt="Dream image" /> : null}

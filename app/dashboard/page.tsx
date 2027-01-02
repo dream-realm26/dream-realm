@@ -7,7 +7,8 @@ import type { SearchParamsInput } from '@/lib/page-props'
 import { requireMember } from '@/lib/require-member'
 import { pathWithQuery } from '@/lib/safe-next'
 import { buildScriptureIndex } from '@/lib/scripture-history'
-import { listDreams, listJournal } from '@/lib/store'
+import { DreamImageCreditNote } from '@/components/owner/DreamImageCreditNote'
+import { getDreamImageCredits, listDreams, listJournal } from '@/lib/store'
 import { interpretationPath } from '@/lib/tester'
 import type { DiscipleResult, SeekerResult } from '@/lib/types'
 
@@ -21,7 +22,11 @@ export default async function DashboardPage({
 }) {
   const user = await requireMember(pathWithQuery('/dashboard', await searchParams))
   const newReadingHref = interpretationPath(user.effectivePlan)
-  const [dreams, journal] = await Promise.all([listDreams(user.id), listJournal(user.id)])
+  const [dreams, journal, imageCredits] = await Promise.all([
+    listDreams(user.id),
+    listJournal(user.id),
+    getDreamImageCredits(user.id),
+  ])
   const scriptures = buildScriptureIndex(dreams, journal)
   let hebrew = 0
   let greek = 0
@@ -43,6 +48,7 @@ export default async function DashboardPage({
           </p>
         ) : null}
         <p className="welcome">Welcome back. Here is a quick view of your account.</p>
+        <DreamImageCreditNote credits={imageCredits} plan={user.effectivePlan} />
         <div className="cards">
           <Link href="/dream-mapping" className="card"><div className="num">{dreams.length}</div><div className="label">Dream Mapping</div></Link>
           <Link href="/journal" className="card"><div className="num">{journal.length}</div><div className="label">Journal Entries</div></Link>

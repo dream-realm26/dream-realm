@@ -3,6 +3,7 @@
 import { signOut } from 'next-auth/react'
 import { useState } from 'react'
 import type { Plan } from '@/lib/types'
+import { DreamImageCreditNote } from './DreamImageCreditNote'
 import { DreamImageCredits } from './DreamImageCredits'
 import { EphemeralDreamImage } from './EphemeralDreamImage'
 
@@ -117,10 +118,12 @@ export function AccountClient({
       {canBuyDreamImageCredits ? (
         <div className="account-section">
           <h3>Dream Images</h3>
+          <DreamImageCreditNote credits={dreamImageCredits} plan={effectivePlan} />
           <DreamImageCredits
             credits={dreamImageCredits}
             canBuy
             creditsOpen={dreamImageCreditsOpen}
+            showBalance={false}
           />
           {freeDreamImages ? (
             <>

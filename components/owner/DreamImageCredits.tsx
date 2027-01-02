@@ -10,10 +10,12 @@ export function DreamImageCredits({
   credits,
   canBuy,
   creditsOpen,
+  showBalance = true,
 }: {
   credits: number
   canBuy: boolean
   creditsOpen: boolean
+  showBalance?: boolean
 }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
@@ -43,7 +45,9 @@ export function DreamImageCredits({
 
   return (
     <div className="dream-image-credits">
-      <p className="footer-note">{credits} Dream Image {credits === 1 ? 'credit' : 'credits'}</p>
+      {showBalance ? (
+        <p className="footer-note">{credits} Dream Image {credits === 1 ? 'credit' : 'credits'}</p>
+      ) : null}
       {creditsOpen ? (
         <div className="dream-image-pack-row">
           {DREAM_IMAGE_PACKS.map((pack) => (

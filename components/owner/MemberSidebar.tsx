@@ -10,6 +10,7 @@ import { SignOutButton } from './SignOutButton'
 const MOBILE_DREAM_LINKS = [
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/dream-mapping', label: 'Dream Mapping' },
+  { href: '/dream-images', label: 'Dream Images' },
   { href: '/journal', label: 'Journal' },
   { href: '/scripture', label: 'Scripture Index' },
   { href: '/shared-dreams', label: 'Shared Dreams' },
