@@ -18,6 +18,8 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/dream-mapping': ['./data/kjv-vpl.json.gz'],
     '/dream-mapping/page': ['./data/kjv-vpl.json.gz'],
+    '/api/pattern-verses': ['./data/kjv-vpl.json.gz'],
+    '/api/pattern-verses/route': ['./data/kjv-vpl.json.gz'],
   },
   async headers() {
     return [
