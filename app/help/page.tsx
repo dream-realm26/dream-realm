@@ -59,9 +59,9 @@ const FAQ = [
       'A Seeker or Disciple member can offer a saved mapping from the Shared Dreams page, or from the mapping after “What came of this dream?” is saved. The dream stays private until it is reviewed and approved. It can be withdrawn from the mapping page.',
   },
   {
-    question: 'What does No biblical link mean?',
+    question: 'What does No biblical reference mean?',
     answer:
-      'It means that symbol was not found in the King James Version, so the site does not show a verse for it. The symbol still appears in Your Patterns, with its count, so a personal pattern can still be seen.',
+      'It means that symbol was not found in the King James Version, so the site does not show a verse for it. The symbol still appears in Your Patterns as a small pill with its count, so a personal pattern can still be seen.',
   },
   {
     question: 'Why does a member page send me to Plans or Sign In?',
@@ -270,8 +270,8 @@ export default function HelpPage() {
           goLabel="Go to Dream Mapping"
         >
           <ul>
-            <li>See Scripture-linked symbols first, with a KJV verse where that image appears.</li>
-            <li>See other symbols under No biblical link, with their counts.</li>
+            <li>See symbols with a biblical reference first, as cards with a KJV verse, most frequent first.</li>
+            <li>See other symbols under No biblical reference, as small pills with their counts.</li>
             <li>Choose a symbol to open the mappings where it appears.</li>
           </ul>
         </AreaSection>
@@ -436,20 +436,22 @@ export default function HelpPage() {
             On Your Patterns, symbols are shown in two groups. The labels describe whether a
             matching word or image was found in the King James Version.
           </p>
-          <h3>Scripture-linked</h3>
+          <h3>Symbols with a biblical reference</h3>
           <p>
-            A Scripture-linked symbol appears in the KJV Bible. The site shows a verse where
-            that image appears. Choose the verse to see the KJV text. Choose the symbol to open
+            A symbol with a biblical reference appears in the KJV Bible. Each such symbol is a
+            card, whether it appeared once or more than once. The card shows the symbol name, a
+            verse where that image appears, and how many dreams include it. The cards are listed
+            most frequent first. Choose the verse to see the KJV text. Choose the symbol to open
             the mappings where it appears.
           </p>
-          <h3>No biblical link</h3>
+          <h3>No biblical reference</h3>
           <p>
-            A No biblical link symbol was not found in Scripture. A laptop or a smartphone is
+            A No biblical reference symbol was not found in Scripture. A laptop or a smartphone is
             one kind of example: those words are not in the King James Version, so the site does
             not show a verse for them. That does not mean the dream is unimportant. It means
-            there is no definite biblical link for that symbol. The symbol still keeps its count
-            and still opens the dreams where it appears, so a personal pattern can still be
-            noticed and taken to prayer.
+            there is no definite biblical reference for that symbol. The symbol still appears as
+            a small pill with its count and still opens the dreams where it appears, so a
+            personal pattern can still be noticed and taken to prayer.
           </p>
         </section>
 
