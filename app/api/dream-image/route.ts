@@ -63,6 +63,8 @@ export async function POST(req: Request) {
     await markDreamImageCreditUsed({ userId: user.id })
     try {
       const imageDataUrl = aiMockEnabled() ? await mockCreateDreamImage() : await createDreamImage(dreamText)
+      const { recordAiCall } = await import('@/lib/monitor-log')
+      await recordAiCall({ kind: 'dream-image', success: true })
       const emailed = await emailDreamImage({ to: user.email, imageDataUrl })
       return Response.json({
         imageDataUrl,
@@ -75,6 +77,8 @@ export async function POST(req: Request) {
       await refundDreamImageCredit(user.id)
       await unmarkDreamImageCreditUsed({ userId: user.id })
       logAiError('dream-image', error)
+      const { recordAiCall } = await import('@/lib/monitor-log')
+      await recordAiCall({ kind: 'dream-image', success: false })
       if (isAiCreditsError(error)) {
         return Response.json({ notice: 'Coming soon feature' }, { status: 503 })
       }
@@ -123,6 +127,8 @@ export async function POST(req: Request) {
 
     try {
       const imageDataUrl = aiMockEnabled() ? await mockCreateDreamImage() : await createDreamImage(dream.dreamText)
+      const { recordAiCall } = await import('@/lib/monitor-log')
+      await recordAiCall({ kind: 'dream-image', success: true })
       await saveDreamImage({
         id: createId('img_'),
         userId: user.id,
@@ -135,6 +141,8 @@ export async function POST(req: Request) {
       await refundDreamImageCredit(user.id)
       await unmarkDreamImageCreditUsed({ userId: user.id })
       logAiError('dream-image', error)
+      const { recordAiCall } = await import('@/lib/monitor-log')
+      await recordAiCall({ kind: 'dream-image', success: false })
       if (isAiCreditsError(error)) {
         return Response.json({ notice: 'Coming soon feature' }, { status: 503 })
       }

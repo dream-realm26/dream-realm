@@ -91,8 +91,18 @@ export async function POST(req: Request) {
           billingInterval: active ? interval : null,
           stripeSubscriptionId: subscription.id,
         })
+        if (!active) {
+          const { recordBillingEvent } = await import('@/lib/monitor-log')
+          await recordBillingEvent('cancellation', subscription.status)
+        }
       }
     }
+  }
+
+  if (event.type === 'invoice.payment_failed') {
+    const { recordBillingEvent, recordSiteError } = await import('@/lib/monitor-log')
+    await recordBillingEvent('payment_failed', event.type)
+    await recordSiteError('payment', 'Stripe invoice payment failed.')
   }
 
   return Response.json({ received: true })

@@ -11,6 +11,8 @@ import {
 } from '@/lib/dream-images'
 import { audienceFromPlan, canUseFeature, type FeatureAudience } from '@/lib/features'
 import { redactFreeResultForClient } from '@/lib/free-result-privacy'
+import { canonicalSymbolName } from '@/lib/patterns'
+import { splitWordStudyNote } from '@/lib/symbol-synonyms'
 import {
   LEGACY_POSSIBLE_MEANINGS_TITLE,
   STORY_SECTION_TITLE,
@@ -67,6 +69,7 @@ export function FreeResultView({
           <div className="free-symbol">
             <strong>{firstSymbol.name}</strong>
             {firstSymbol.meaning}
+            <WordStudyNote name={firstSymbol.name} />
           </div>
         </div>
       ) : null}
@@ -125,6 +128,12 @@ function SourceLink({ href, label }: { href?: string; label: string }) {
       {label}
     </a>
   )
+}
+
+function WordStudyNote({ name }: { name: string }) {
+  const note = splitWordStudyNote(canonicalSymbolName(name))
+  if (!note) return null
+  return <p className="word-study-note">{note}</p>
 }
 
 function OriginalLanguageLines({
@@ -292,6 +301,7 @@ export function SeekerResultView({
             <h4>{symbol.name.toUpperCase()}</h4>
             <OriginalLanguageLines symbol={symbol} />
             <div className="meaning">{symbol.meaning}</div>
+            <WordStudyNote name={symbol.name} />
             <div className="possibilities">Possibilities: {symbol.possibilities}</div>
           </div>
         ))}
@@ -442,6 +452,7 @@ export function DiscipleResultView({
             <h4>{symbol.name.toUpperCase()}</h4>
             <OriginalLanguageLines symbol={symbol} />
             <div className="meaning">{symbol.meaning}</div>
+            <WordStudyNote name={symbol.name} />
             <ul className="scripture-list">
               {symbol.scriptures.map((item) => (
                 <li key={item.reference}>

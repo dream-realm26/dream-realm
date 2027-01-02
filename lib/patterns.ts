@@ -187,7 +187,7 @@ function titleCase(value: string): string {
 function silenceMeaning(name: string, tokens: string[]): boolean {
   const lower = cleanSymbolLabel(name).toLowerCase()
   if (tokens.includes('silence')) return true
-  if (/\bnot\s+answer/.test(lower) || /\bno\s+answer/.test(lower) || /\bwithheld\b/.test(lower)) return true
+  if (/\bno\s+answer/.test(lower) || /\bwithheld\b/.test(lower)) return true
   return false
 }
 

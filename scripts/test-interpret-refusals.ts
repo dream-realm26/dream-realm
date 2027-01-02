@@ -113,6 +113,9 @@ const style = interpretationStyleRules()
 if (!style.includes('Call the dream result a Dream Mapping')) {
   throw new Error('AI wording rules must call the result a Dream Mapping')
 }
+if (!style.includes('same original word') || !style.includes('modern term for the same thing')) {
+  throw new Error('AI wording rules must state both merge conditions next to the split rule')
+}
 if (!style.includes('"reading"')) {
   throw new Error('AI wording rules must still forbid calling the result a reading')
 }

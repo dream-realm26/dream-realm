@@ -11,14 +11,16 @@ assert(kjvCorpusSize() === 31102, 'The bundled King James text must contain the 
 assert(canonicalSymbolName('Pull Up') === 'Pull', 'Pull Up must become Pull')
 assert(canonicalSymbolName('Pulling Up') === 'Pull', 'Pulling Up must become Pull')
 assert(canonicalSymbolKey('Pull Up') === canonicalSymbolKey('Pulling Up'), 'Pull Up and Pulling Up must share one key')
-assert(canonicalSymbolName('Root / Uproot') === 'Root', 'Root / Uproot must become Root')
-assert(canonicalSymbolName('Uproot') === 'Root', 'Uproot must become Root')
+assert(canonicalSymbolName('Root') === 'Root', 'Root must stay Root')
+assert(canonicalSymbolName('Uproot') === 'Uproot', 'Uproot must stay Uproot')
+assert(canonicalSymbolName('Root / Uproot') === 'Uproot', 'A mixed Root / Uproot label follows Uproot priority')
 assert(canonicalSymbolName('Walking') === 'Walk', 'Walking must become Walk')
 assert(canonicalSymbolName('Reaping') === 'Reap', 'Reaping must become Reap')
 assert(canonicalSymbolName('Serving') === 'Serve', 'Serving must become Serve')
 assert(canonicalSymbolName('Colors') === 'Color', 'Colors must become Color')
 assert(canonicalSymbolName('Fine Linen') === 'Fine Linen', 'Fine Linen must stay intact')
-assert(canonicalSymbolName('Silence / Not answering') === 'Silence', 'Silence / Not answering must become Silence')
+assert(canonicalSymbolName('Silence / Not answering') === 'Answer', 'Not answering must become Answer')
+assert(canonicalSymbolName('Quiet') === 'Silence', 'Quiet must stay with Silence')
 assert(canonicalSymbolName('Garment / suit') === 'Garment', 'Garment / suit must become Garment')
 assert(canonicalSymbolName('Business-like Garments') === 'Garment', 'Business-like Garments must become Garment')
 
@@ -39,7 +41,8 @@ const screenshotSymbols = [
   'Pull Up',
   'Pulling Up',
   'Reaping',
-  'Root / Uproot',
+  'Root',
+  'Uproot',
   'Royal',
   'Seat',
   'Serve',
@@ -58,6 +61,7 @@ const expected: Record<string, string> = {
   Pull: 'Ezekiel 17:9',
   Reap: 'Galatians 6:7',
   Root: 'Isaiah 11:10',
+  Uproot: 'Matthew 15:13',
   Royal: 'Esther 8:15',
   Seat: 'Psalm 1:1',
   Serve: 'Joshua 24:15',

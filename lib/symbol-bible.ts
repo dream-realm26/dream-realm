@@ -24,16 +24,20 @@ const PREFERRED_REFERENCES: Record<string, string> = {
   pull: 'Ezekiel 17:9',
   reap: 'Galatians 6:7',
   root: 'Isaiah 11:10',
+  uproot: 'Matthew 15:13',
   royal: 'Esther 8:15',
   'royal blue': 'Esther 8:15',
   seat: 'Psalm 1:1',
   serve: 'Joshua 24:15',
   stolen: 'Genesis 30:33',
   walk: 'Genesis 5:24',
-  vehicle: 'Genesis 41:43',
+  'cart/wagon': 'Genesis 45:19',
+  chariot: 'Genesis 41:43',
   garment: 'Genesis 39:12',
+  robe: 'Exodus 28:4',
   silence: 'Psalm 39:2',
   door: 'Genesis 4:7',
+  gate: 'Genesis 22:17',
   water: 'Genesis 1:2',
   wheat: 'Genesis 30:14',
   wisdom: 'Proverbs 4:7',
@@ -45,10 +49,12 @@ const PREFERRED_REFERENCES: Record<string, string> = {
   lamp: 'Genesis 15:17',
   sword: 'Genesis 3:24',
   mountain: 'Genesis 8:4',
+  hill: 'Genesis 7:19',
   sea: 'Genesis 1:10',
   river: 'Genesis 2:10',
   fire: 'Genesis 19:24',
   crown: '2 Samuel 1:10',
+  diadem: 'Isaiah 62:3',
   key: 'Isaiah 22:22',
   book: 'Exodus 17:14',
   horse: 'Genesis 47:17',
@@ -56,6 +62,7 @@ const PREFERRED_REFERENCES: Record<string, string> = {
   dove: 'Genesis 8:8',
   tree: 'Genesis 1:11',
   stone: 'Genesis 28:18',
+  rock: 'Exodus 17:6',
   bread: 'Genesis 3:19',
   wine: 'Genesis 9:21',
   cup: 'Genesis 40:11',
@@ -128,13 +135,21 @@ function inflections(word: string): string[] {
   return Array.from(forms)
 }
 
+/** Dream-label synonyms that must not pull unrelated King James verses. */
+const KJV_EXCLUDED_VARIANTS: Record<string, string[]> = {
+  child: ['kid', 'kids'],
+}
+
 function searchTerms(canonical: string): string[] {
   const key = canonical.toLowerCase()
   const terms = new Set<string>()
+  const excluded = new Set(KJV_EXCLUDED_VARIANTS[key] ?? [])
   const add = (value: string) => {
     const trimmed = value.trim().toLowerCase()
-    if (!trimmed) return
-    for (const form of inflections(trimmed)) terms.add(form)
+    if (!trimmed || excluded.has(trimmed)) return
+    for (const form of inflections(trimmed)) {
+      if (!excluded.has(form)) terms.add(form)
+    }
   }
   add(key)
   for (const variant of variantsByCanonical().get(key) ?? []) add(variant)

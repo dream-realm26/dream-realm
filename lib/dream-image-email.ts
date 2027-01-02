@@ -26,8 +26,12 @@ export async function emailDreamImage(input: {
         attachments: [{ filename: `dream-image.${extension}`, content }],
       }),
     })
+    const { logEmailSend } = await import('./email-log')
+    await logEmailSend({ type: 'dream-image', success: response.ok, recipient: input.to })
     return response.ok
   } catch {
+    const { logEmailSend } = await import('./email-log')
+    await logEmailSend({ type: 'dream-image', success: false, recipient: input.to })
     return false
   }
 }

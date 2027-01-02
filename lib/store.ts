@@ -25,6 +25,7 @@ type MemoryDb = {
   dreamImageCredits: Record<string, number>
   dreamImageEmailCredits: Record<string, number>
   dreamImagePurchases: DreamImagePurchase[]
+  emailSendLog: Array<{ sentAt: string; success: boolean }>
   testerCodes: TesterCodeRecord[]
   testerRedemptions: TesterRedemptionRecord[]
   testimonies: TestimonyRecord[]
@@ -68,6 +69,7 @@ function memory(): MemoryDb {
       dreamImageCredits: {},
       dreamImageEmailCredits: {},
       dreamImagePurchases: [],
+      emailSendLog: [],
       testerCodes: [],
       testerRedemptions: [],
       testimonies: [],
@@ -83,6 +85,7 @@ function memory(): MemoryDb {
   if (!globalStore.__dreamRealmDb.dreamImageCredits) globalStore.__dreamRealmDb.dreamImageCredits = {}
   if (!globalStore.__dreamRealmDb.dreamImagePurchases) globalStore.__dreamRealmDb.dreamImagePurchases = []
   if (!globalStore.__dreamRealmDb.dreamImageEmailCredits) globalStore.__dreamRealmDb.dreamImageEmailCredits = {}
+  if (!globalStore.__dreamRealmDb.emailSendLog) globalStore.__dreamRealmDb.emailSendLog = []
   return globalStore.__dreamRealmDb
 }
 
@@ -246,6 +249,63 @@ async function ensureSchema() {
         )
       `
       await db`CREATE INDEX IF NOT EXISTS dream_image_purchases_user_id_idx ON dream_image_purchases (user_id)`
+      await db`
+        CREATE TABLE IF NOT EXISTS email_send_log (
+          id TEXT PRIMARY KEY,
+          sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          email_type TEXT NOT NULL,
+          success BOOLEAN NOT NULL,
+          recipient_hash TEXT
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS email_send_log_sent_at_idx ON email_send_log (sent_at)`
+      await db`
+        CREATE TABLE IF NOT EXISTS ai_call_log (
+          id TEXT PRIMARY KEY,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          kind TEXT NOT NULL,
+          model TEXT NOT NULL,
+          success BOOLEAN NOT NULL,
+          input_tokens INTEGER,
+          output_tokens INTEGER,
+          estimated_usd NUMERIC NOT NULL DEFAULT 0
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS ai_call_log_created_at_idx ON ai_call_log (created_at)`
+      await db`
+        CREATE TABLE IF NOT EXISTS site_errors (
+          id TEXT PRIMARY KEY,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          kind TEXT NOT NULL,
+          message TEXT NOT NULL
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS site_errors_created_at_idx ON site_errors (created_at)`
+      await db`
+        CREATE TABLE IF NOT EXISTS page_views (
+          id TEXT PRIMARY KEY,
+          viewed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          path TEXT NOT NULL,
+          device TEXT NOT NULL
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS page_views_viewed_at_idx ON page_views (viewed_at)`
+      await db`
+        CREATE TABLE IF NOT EXISTS admin_settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await db`
+        CREATE TABLE IF NOT EXISTS billing_events (
+          id TEXT PRIMARY KEY,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          kind TEXT NOT NULL,
+          detail TEXT
+        )
+      `
+      await db`CREATE INDEX IF NOT EXISTS billing_events_created_at_idx ON billing_events (created_at)`
       await db`
         CREATE TABLE IF NOT EXISTS ai_usage_counters (
           subject_key TEXT NOT NULL,
@@ -1764,4 +1824,36 @@ export async function claimDreamImageCreditsForEmail(userId: string, email: stri
     `
   }
   return credits
+}
+
+export async function recordEmailSend(input: {
+  id: string
+  emailType: string
+  success: boolean
+  recipientHash: string | null
+  sentAt?: string
+}): Promise<void> {
+  const sentAt = input.sentAt ?? new Date().toISOString()
+  if (!hasDatabase()) {
+    memory().emailSendLog.push({ sentAt, success: input.success })
+    return
+  }
+  await ensureSchema()
+  await sql()`
+    INSERT INTO email_send_log (id, sent_at, email_type, success, recipient_hash)
+    VALUES (${input.id}, ${sentAt}, ${input.emailType}, ${input.success}, ${input.recipientHash})
+  `
+}
+
+export async function countSuccessfulEmailsSince(since: Date): Promise<number> {
+  if (!hasDatabase()) {
+    return memory().emailSendLog.filter((item) => item.success && new Date(item.sentAt) >= since).length
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT COUNT(*)::int AS count
+    FROM email_send_log
+    WHERE success = TRUE AND sent_at >= ${since.toISOString()}
+  `
+  return Number(rows[0]?.count ?? 0)
 }

@@ -9,17 +9,18 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message)
 }
 
-assert(canonicalSymbolName('Car / chariot-like vehicle') === 'Vehicle', 'Car / chariot-like vehicle must become Vehicle')
-assert(canonicalSymbolName('Chariot / vehicle') === 'Vehicle', 'Chariot / vehicle must become Vehicle')
-assert(canonicalSymbolKey('Car / chariot-like vehicle') === canonicalSymbolKey('Chariot / vehicle'), 'Car and chariot labels must share one key')
+assert(canonicalSymbolName('Car') === 'Cart/Wagon', 'Car must become Cart/Wagon')
+assert(canonicalSymbolName('Chariot') === 'Chariot', 'Chariot must stay its own symbol')
+assert(canonicalSymbolKey('Car') !== canonicalSymbolKey('Chariot'), 'Car and chariot labels must use separate keys')
 assert(canonicalSymbolName('Answer / Silence') === 'Silence', 'Answer / Silence must become Silence')
 assert(canonicalSymbolName('Answer / withheld reply') === 'Silence', 'Answer / withheld reply must become Silence')
-assert(canonicalSymbolName('Silence / Not answering') === 'Silence', 'Silence / Not answering must become Silence')
+assert(canonicalSymbolName('Silence / Not answering') === 'Answer', 'Not answering must become Answer')
 assert(canonicalSymbolName('Garment / suit') === 'Garment', 'Garment / suit must become Garment')
 assert(canonicalSymbolName('Business-like Garments') === 'Garment', 'Business-like Garments must become Garment')
+assert(canonicalSymbolName('Robe') === 'Robe', 'Robe must stay its own symbol')
 assert(
-  canonicalSymbolName("Chariot / Vehicle (as the dream's car imagery)") === 'Vehicle',
-  'Parenthetical chariot labels must become Vehicle',
+  canonicalSymbolName("Chariot (as the dream's car imagery)") === 'Chariot',
+  'Parenthetical chariot labels must become Chariot',
 )
 assert(canonicalSymbolName('Royal Blue') === 'Royal Blue', 'Clean multi-word labels must stay short and intact')
 assert(canonicalSymbolName('Doors') === 'Door', 'Plural labels must resolve to the canonical singular')
@@ -27,10 +28,10 @@ assert(canonicalSymbolName('Pulling Up') === 'Pull', 'Pulling Up must resolve to
 assert(canonicalSymbolName('Walking') === 'Walk', 'Walking must resolve to Walk')
 
 const merged = canonicalizeSymbols([
-  { name: 'Car / chariot-like vehicle', meaning: 'A vehicle' },
-  { name: 'Chariot / vehicle', meaning: 'A chariot' },
+  { name: 'Car', meaning: 'A vehicle' },
+  { name: 'Truck', meaning: 'A vehicle' },
 ])
-assert(merged.length === 1 && merged[0]?.name === 'Vehicle', 'Same-meaning symbols in one mapping must collapse to one card')
+assert(merged.length === 1 && merged[0]?.name === 'Cart/Wagon', 'Car and truck must collapse to Cart/Wagon')
 
 function dream(partial: Partial<DreamRecord> & Pick<DreamRecord, 'id' | 'title' | 'dreamText' | 'dreamDate'>): DreamRecord {
   return {
@@ -46,7 +47,7 @@ function dream(partial: Partial<DreamRecord> & Pick<DreamRecord, 'id' | 'title' 
       highlightWords: ['water'],
       symbols: [
         {
-          name: 'Car / chariot-like vehicle',
+          name: 'Car',
           language: 'Hebrew',
           originalWord: 'רֶכֶב',
           transliteration: 'rekeb',
@@ -75,7 +76,7 @@ const dreams = [
       highlightWords: ['chariot'],
       symbols: [
         {
-          name: 'Chariot / vehicle',
+          name: 'Chariot',
           language: 'Hebrew',
           originalWord: 'רֶכֶב',
           transliteration: 'rekeb',
@@ -89,15 +90,16 @@ const dreams = [
 ]
 
 const patterns = buildSymbolPatterns(dreams)
-assert(patterns.length === 1, 'Patterns must show one entry for car and chariot labels')
-assert(patterns[0]?.name === 'Vehicle', 'The grouped pattern must use the canonical name Vehicle')
-assert(patterns[0]?.count === 2, 'The grouped pattern must count both mappings')
+assert(patterns.length === 2, 'Patterns must keep car and chariot as separate symbols')
+assert(patterns.some((item) => item.name === 'Cart/Wagon'), 'The car pattern must use Cart/Wagon')
+assert(patterns.some((item) => item.name === 'Chariot'), 'The chariot pattern must use Chariot')
 
 assert(parseSearchDate('January 15, 2026')?.kind === 'day', 'Month-name dates must parse')
 assert(parseSearchDate('1/15/2026')?.value === '2026-01-15', 'US dates must parse')
 assert(searchDreamMappings(dreams, 'january 15').some((item) => item.dream.id === 'd1'), 'Displayed dates must match search')
 assert(searchDreamMappings(dreams, 'CAR').some((item) => item.dream.id === 'd1'), 'Symbol search must be case-insensitive')
-assert(searchDreamMappings(dreams, 'chariot').length === 2, 'Synonym search must find grouped vehicle symbols')
+assert(searchDreamMappings(dreams, 'chariot').length === 1, 'Chariot search must find the chariot mapping only')
+assert(searchDreamMappings(dreams, 'car').length === 1, 'Car search must find the cart mapping only')
 assert(searchDreamMappings(dreams, 'quiet').some((item) => item.dream.id === 'd1'), 'Partial dream-text search must match')
 assert(searchDreamMappings(dreams, 'zzzz').length === 0, 'Unknown queries must return no mappings')
 

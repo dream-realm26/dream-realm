@@ -210,6 +210,7 @@ export function logAiError(scope: string, error: unknown): void {
   if (finishReason) details.finishReason = finishReason
 
   console.error(`[dream-realm] ${scope} failed: ${name}: ${message}`, details)
+  void import('./monitor-log').then(({ recordSiteError }) => recordSiteError('ai', `${scope}: ${message}`)).catch(() => undefined)
 }
 
 function finishReasonFromError(error: unknown): string {
