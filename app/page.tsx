@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { SiteHeader } from '@/components/owner/SiteHeader'
+import { OwnerFooter } from '@/components/owner/SiteChrome'
 import { getCurrentUser } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
@@ -7,18 +9,8 @@ export default async function Home() {
   const user = await getCurrentUser()
 
   return (
-    <main className="home-shell relative flex min-h-screen flex-col items-center px-5 text-center sm:px-8">
-      <nav className="home-auth" aria-label="Account">
-        <Link href="/about">About</Link>
-        {user ? (
-          <Link href="/dashboard">Dashboard</Link>
-        ) : (
-          <>
-            <Link href="/sign-in">Sign In</Link>
-            <Link href="/sign-up">Sign Up</Link>
-          </>
-        )}
-      </nav>
+    <main className="home-shell relative flex min-h-screen flex-col items-center text-center">
+      <SiteHeader signedIn={Boolean(user)} />
 
       <section className="home-hero">
         <h1 className="max-w-full font-serif text-[clamp(2.4rem,10vw,5.15rem)] font-normal leading-[1.05] tracking-[0.03em] text-foreground [text-shadow:var(--shadow-glow)]">
@@ -60,20 +52,7 @@ export default async function Home() {
         <Link href="/about" className="why-story">Read our story →</Link>
       </section>
 
-      <footer className="home-footer">
-        <Link href="/about">About</Link>
-        {' · '}
-        <Link href="/shared-dreams">Shared Dreams</Link>
-        {' · '}
-        <Link href="/help">Help</Link>
-        {' · '}
-        <Link href="/about#faq">FAQ</Link>
-        {' · '}
-        <Link href="/privacy">Privacy Policy</Link>
-        {' · '}
-        <Link href="/terms">Terms of Service</Link>
-        <p>© {new Date().getFullYear()} Dream Realm. All rights reserved.</p>
-      </footer>
+      <OwnerFooter />
     </main>
   )
 }

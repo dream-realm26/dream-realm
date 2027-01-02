@@ -7,18 +7,6 @@ import { interpretationPath } from '@/lib/tester'
 import type { Plan } from '@/lib/types'
 import { SignOutButton } from './SignOutButton'
 
-const NAV = [
-  { href: '/', label: 'Home' },
-  { href: '/about', label: 'About' },
-  { href: '/page2', label: 'Plans' },
-  { href: '/dashboard', label: 'Dashboard' },
-  { href: '/journal', label: 'Journal' },
-  { href: '/dream-mapping', label: 'Dream Mapping' },
-  { href: '/scripture', label: 'Scripture Index' },
-  { href: '/account', label: 'Account' },
-  { href: '/help', label: 'Help' },
-]
-
 const MOBILE_DREAM_LINKS = [
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/dream-mapping', label: 'Dream Mapping' },
@@ -131,46 +119,66 @@ export function MemberSidebar({
       </div>
       <div className="sidebar-panel" id={menuId}>
         <div className="sidebar-desktop-menu">
-          <LogoLink onNavigate={onMenuNavigate} />
-          <nav className="sidebar-nav" aria-label="Member">
-            {NAV.map((item) => (
-              <span key={item.href} className="sidebar-nav-group">
-                <Link
-                  href={item.href}
-                  className={`nav-item${active === item.href ? ' active' : ''}`}
-                  onClick={() => onMenuNavigate(item.href)}
-                >
-                  {item.label}
-                </Link>
-                {item.href === '/dream-mapping' && newReadingHref ? (
+          {signedIn && newReadingHref ? (
+            <Link
+              href={newReadingHref}
+              className={`desktop-menu-new${pathname === newReadingHref ? ' active' : ''}`}
+              onClick={() => onMenuNavigate(newReadingHref)}
+            >
+              + New Mapping
+            </Link>
+          ) : null}
+          <nav className="desktop-menu-nav" aria-label="Member">
+            {signedIn ? (
+              <>
+                <p className="desktop-menu-label">YOUR DREAMS</p>
+                {MOBILE_DREAM_LINKS.map((item) => (
                   <Link
-                    href={newReadingHref}
-                    className={`nav-item${active === newReadingHref ? ' active' : ''}`}
-                    onClick={() => onMenuNavigate(newReadingHref)}
+                    key={item.href}
+                    href={item.href}
+                    className={`desktop-menu-row${active === item.href ? ' active' : ''}`}
+                    onClick={() => onMenuNavigate(item.href)}
                   >
-                    New Mapping
+                    <span>{item.label}</span>
+                    <span className="desktop-menu-chevron" aria-hidden="true">
+                      ›
+                    </span>
                   </Link>
-                ) : null}
-              </span>
-            ))}
-            <SignOutButton onClick={() => setMenuOpen(false)} />
+                ))}
+              </>
+            ) : null}
           </nav>
-          <div className="sidebar-legal">
-            <Link href="/about" onClick={() => onMenuNavigate('/about')}>About</Link>
-            <br />
-            <Link href="/shared-dreams" onClick={() => onMenuNavigate('/shared-dreams')}>Shared Dreams</Link>
-            <br />
-            <Link href="/help" onClick={() => onMenuNavigate('/help')}>Help</Link>
-            <br />
-            <Link href="/about#faq" onClick={() => onMenuNavigate('/about#faq')}>FAQ</Link>
-            <br />
-            <Link href="/privacy" onClick={() => onMenuNavigate('/privacy')}>Privacy Policy</Link>
-            <br />
-            <Link href="/terms" onClick={() => onMenuNavigate('/terms')}>Terms of Service</Link>
-          </div>
-          <div className="sidebar-quote">
-            “For God speaks in one way, and in two, though man does not perceive it.”
-            <br />— Job 33:14
+          <div className="desktop-menu-bottom">
+            {signedIn ? (
+              <>
+                <Link
+                  href="/account"
+                  className={`desktop-menu-row${active === '/account' ? ' active' : ''}`}
+                  onClick={() => onMenuNavigate('/account')}
+                >
+                  <span>Account</span>
+                  <span className="desktop-menu-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </Link>
+                <SignOutButton className="desktop-menu-signout" onClick={() => setMenuOpen(false)} />
+              </>
+            ) : (
+              <>
+                <Link href="/sign-in" className="desktop-menu-row" onClick={() => onMenuNavigate('/sign-in')}>
+                  <span>Sign In</span>
+                  <span className="desktop-menu-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </Link>
+                <Link href="/sign-up" className="desktop-menu-row" onClick={() => onMenuNavigate('/sign-up')}>
+                  <span>Sign Up</span>
+                  <span className="desktop-menu-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </Link>
+              </>
+            )}
           </div>
         </div>
 

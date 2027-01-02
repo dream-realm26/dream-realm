@@ -16,6 +16,94 @@
 
 .owner-page a { color: inherit; }
 
+.site-header,
+.owner-header {
+  background: #070707;
+  padding: 0.85rem 1.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(201, 184, 150, 0.22);
+  width: 100%;
+}
+.site-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: #c9b896;
+  min-width: 0;
+}
+.site-logo-crescent {
+  color: #c9b896;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.site-logo-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.site-logo-name {
+  color: #c9b896;
+  font-family: Georgia, serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.16em;
+  line-height: 1.1;
+}
+.site-logo-sub {
+  display: block;
+  margin-top: 0.15rem;
+  color: #9a9184;
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+}
+.site-header-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem 1.15rem;
+}
+.site-header-nav a {
+  color: #c9b896;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.site-header-nav a:hover { color: #d9ccb0; }
+.site-account-btn {
+  border: 1px solid #c9b896;
+  border-radius: 6px;
+  padding: 0.35rem 0.85rem;
+  color: #c9b896;
+}
+.member-desktop-header,
+.member-desktop-footer {
+  display: block;
+}
+@media (min-width: 901px) {
+  .member-desktop-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .sidebar {
+    position: sticky;
+    top: 72px;
+    height: calc(100vh - 72px);
+    overflow-y: auto;
+  }
+}
+.site-frame {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #070707;
+  font-family: Georgia, serif;
+  color: var(--foreground);
+}
+
 .owner-header {
   background: var(--header-bg);
   padding: 1rem 2rem;
@@ -53,20 +141,27 @@
 .owner-header nav a:hover { color: var(--gold); }
 
 .owner-footer {
-  background: var(--surface);
-  padding: 2rem 1.5rem 1.5rem;
+  background: #070707;
+  padding: 1.6rem 1.5rem 1.8rem;
   text-align: center;
   font-size: 0.8rem;
   color: var(--muted-foreground);
 }
 .owner-footer a {
-  color: var(--gold);
+  color: #c9b896;
   text-decoration: none;
 }
 .owner-footer a:hover { text-decoration: underline; }
 .owner-footer-links {
-  margin-top: 0.7rem;
   letter-spacing: 0.04em;
+  font-size: 0.82rem;
+}
+.owner-footer-quote {
+  margin: 0.85rem 0 0;
+  color: #d8d0c2;
+  font-size: 0.82rem;
+  font-style: italic;
+  line-height: 1.55;
 }
 
 .page2-verse {
@@ -927,17 +1022,107 @@
 
 .sidebar-shell {
   display: flex;
-  min-height: 100vh;
+  flex: 1;
+  min-height: 0;
   font-family: Georgia, serif;
   color: var(--foreground);
   background: var(--background);
 }
 .sidebar {
-  width: 240px;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  padding: 2rem 1.2rem;
+  width: 260px;
+  background: #111111;
+  border-right: 1px solid rgba(201, 184, 150, 0.35);
+  padding: 1.1rem 0 1rem;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+.sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 100%;
+}
+.sidebar-desktop-menu {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 100%;
+}
+.desktop-menu-nav { flex: 1; }
+.desktop-menu-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 28px);
+  margin: 0 14px 1rem;
+  min-height: 44px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #c9b896;
+  border-radius: 8px;
+  background: rgba(201, 184, 150, 0.14);
+  color: #c9b896;
+  text-decoration: none;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+}
+.desktop-menu-new.active,
+.desktop-menu-new:hover {
+  background: rgba(201, 184, 150, 0.22);
+}
+.desktop-menu-nav { display: block; flex: 1; }
+.desktop-menu-label {
+  margin: 0.35rem 18px 0.2rem;
+  color: #9a9184;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+}
+.desktop-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0 18px;
+  border-bottom: 1px solid rgba(201, 184, 150, 0.18);
+  border-left: 3px solid transparent;
+  color: var(--foreground);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.desktop-menu-row.active {
+  background: rgba(201, 184, 150, 0.12);
+  border-left-color: #c9b896;
+  color: #c9b896;
+}
+.desktop-menu-row:hover { color: #c9b896; }
+.desktop-menu-chevron {
+  color: #c9b896;
+  font-size: 1.15rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.desktop-menu-bottom {
+  margin-top: auto;
+  padding-top: 1.2rem;
+}
+.desktop-menu-signout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 28px);
+  margin: 0.9rem 14px 0;
+  min-height: 42px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(201, 184, 150, 0.38);
+  border-radius: 8px;
+  background: transparent;
+  color: #9a9184;
+  font: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
 }
 .logo-area { display: block; text-align: center; margin-bottom: 2.5rem; text-decoration: none; color: inherit; }
 .logo-area .crescent { font-size: 2.2rem; color: var(--gold); }
@@ -1942,6 +2127,8 @@
 }
 @media (max-width: 900px) {
   .plans { grid-template-columns: 1fr 1fr; }
+  .member-desktop-header,
+  .member-desktop-footer { display: none; }
   .sidebar-shell { flex-direction: column; }
   .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 0.8rem; background: #111111; }
   .sidebar-mobile-bar {
@@ -1957,7 +2144,7 @@
   .sidebar-mobile-bar .logo-area h1,
   .sidebar-mobile-bar .logo-area .logo-name { font-size: 0.95rem; }
   .sidebar-panel { display: none; }
-  .sidebar-open .sidebar-panel { display: block; padding: 0; }
+  .sidebar-open .sidebar-panel { display: block; padding: 0; min-height: 0; }
   .sidebar-desktop-menu { display: none; }
   .sidebar-open .sidebar-mobile-menu {
     display: block;
@@ -2091,6 +2278,13 @@
   .share-story-panels {
     grid-template-columns: 1fr;
   }
+}
+@media (max-width: 720px) {
+  .site-header {
+    flex-wrap: wrap;
+    padding: 0.8rem 1rem;
+  }
+  .site-header-nav { margin-left: auto; }
 }
 @media (max-width: 560px) {
   .unfolded-story {
@@ -2316,6 +2510,7 @@
   .help-flow li { flex: 0 0 auto; }
 }
 
+.site-header-nav a,
 .owner-header nav a,
 .home-auth a,
 .home-footer a,
