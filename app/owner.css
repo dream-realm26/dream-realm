@@ -3053,3 +3053,67 @@ button.nav-item.sign-out:hover {
   background: var(--gold-wash);
   color: var(--gold);
 }
+
+.your-shared-dreams {
+  margin: 1.2rem 0 1.6rem;
+}
+.your-shared-dreams .page-heading {
+  margin-bottom: 0.35rem;
+}
+.your-shared-dream-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.8rem;
+}
+.your-shared-dream-title {
+  margin: 0;
+  color: var(--gold);
+  font-size: 1.05rem;
+  font-weight: 400;
+}
+.your-shared-dream-meta {
+  margin: 0.35rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+.shared-dream-status {
+  display: inline-block;
+  padding: 0.22rem 0.7rem;
+  border: 1px solid rgba(201, 184, 150, 0.45);
+  border-radius: 999px;
+  background: rgba(201, 184, 150, 0.12);
+  color: var(--gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+.your-shared-dream .outline-btn {
+  margin-top: 0.85rem;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.your-shared-dream-confirm {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(201, 184, 150, 0.22);
+}
+.your-shared-dream-confirm p {
+  margin: 0 0 0.7rem;
+  color: var(--foreground);
+}
+.your-shared-dream-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.your-shared-dream-actions .outline-btn {
+  margin-top: 0;
+}
+@media (max-width: 640px) {
+  .your-shared-dream .outline-btn,
+  .your-shared-dream-actions .outline-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

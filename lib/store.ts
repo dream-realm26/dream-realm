@@ -1378,6 +1378,21 @@ export async function listTestimonies(): Promise<TestimonyRecord[]> {
   return rows.map((row) => mapTestimony(row as Record<string, unknown>))
 }
 
+export async function listTestimoniesForUser(userId: string): Promise<TestimonyRecord[]> {
+  if (!hasDatabase()) {
+    return memory()
+      .testimonies.filter((item) => item.userId === userId)
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+  }
+  await ensureSchema()
+  const rows = await sql()`
+    SELECT * FROM testimonies
+    WHERE user_id = ${userId}
+    ORDER BY created_at DESC
+  `
+  return rows.map((row) => mapTestimony(row as Record<string, unknown>))
+}
+
 export async function listApprovedTestimonies(): Promise<TestimonyRecord[]> {
   if (!hasDatabase()) {
     return memory()

@@ -8,12 +8,19 @@ import {
 import {
   createUser,
   listApprovedTestimonies,
+  listTestimoniesForUser,
   saveDream,
   updateDreamUnfoldNote,
   updateUser,
+  withdrawTestimony,
 } from '../lib/store.ts'
 import { reviewTestimony, submitTestimony, withdrawMemberTestimony } from '../lib/testimony-actions.ts'
-import { publicDisplayName, storyShareMailto } from '../lib/testimonies.ts'
+import {
+  canMemberUnpublish,
+  memberTestimonyStatusLabel,
+  publicDisplayName,
+  storyShareMailto,
+} from '../lib/testimonies.ts'
 import type { DreamRecord } from '../lib/types.ts'
 
 if (!process.env.DATABASE_URL) {
@@ -191,6 +198,69 @@ if ((await listApprovedTestimonies()).some((item) => item.dreamId === dream.id))
   throw new Error('A withdrawn testimony stayed in public view')
 }
 
+if (memberTestimonyStatusLabel('pending') !== 'Waiting for review') {
+  throw new Error('Pending status label is wrong')
+}
+if (memberTestimonyStatusLabel('approved') !== 'Published') {
+  throw new Error('Published status label is wrong')
+}
+if (memberTestimonyStatusLabel('unpublished') !== 'Unpublished by owner') {
+  throw new Error('Unpublished status label is wrong')
+}
+if (memberTestimonyStatusLabel('withdrawn') !== 'Withdrawn') {
+  throw new Error('Withdrawn status label is wrong')
+}
+if (memberTestimonyStatusLabel('rejected') !== 'Not approved') {
+  throw new Error('Rejected status label is wrong')
+}
+if (!canMemberUnpublish('approved') || !canMemberUnpublish('pending')) {
+  throw new Error('Published and waiting dreams should be unpublishable')
+}
+if (canMemberUnpublish('withdrawn') || canMemberUnpublish('rejected') || canMemberUnpublish('unpublished')) {
+  throw new Error('Closed dreams should not show the unpublish button')
+}
+
+const owner = await makeMember('seeker', 'Owner Member')
+const ownerDream = await makeDream(owner.id, 'A door opened the next day.')
+const ownerSubmit = await submitTestimony({
+  userId: owner.id,
+  plan: 'seeker',
+  accountName: owner.name,
+  dreamId: ownerDream.id,
+  whatHappened: 'A door opened the next day.',
+  matchRating: 4,
+  displayChoice: 'anonymous',
+  consent: true,
+})
+if (!ownerSubmit.ok) throw new Error(`Owner submit failed: ${ownerSubmit.error}`)
+const ownerApproved = await reviewTestimony(ownerSubmit.testimony.id, 'approve')
+if (!ownerApproved.ok) throw new Error('Owner approve failed')
+
+const stranger = await makeMember('seeker', 'Other Member')
+const strangerWithdraw = await withdrawMemberTestimony(stranger.id, ownerDream.id, 'seeker')
+if (strangerWithdraw.ok) throw new Error('Another member withdrew a story they do not own')
+if (await withdrawTestimony(stranger.id, ownerDream.id)) {
+  throw new Error('Store withdraw accepted a story owned by someone else')
+}
+if (!(await listApprovedTestimonies()).some((item) => item.id === ownerSubmit.testimony.id)) {
+  throw new Error('A story left public view after another member tried to withdraw it')
+}
+if ((await listTestimoniesForUser(stranger.id)).some((item) => item.id === ownerSubmit.testimony.id)) {
+  throw new Error('Another member could list a story they do not own')
+}
+if (!(await listTestimoniesForUser(owner.id)).some((item) => item.id === ownerSubmit.testimony.id && item.status === 'approved')) {
+  throw new Error('The owner list is missing their published story')
+}
+
+const ownerWithdraw = await withdrawMemberTestimony(owner.id, ownerDream.id, 'seeker')
+if (!ownerWithdraw.ok) throw new Error(`Owner withdraw failed: ${ownerWithdraw.error}`)
+if ((await listApprovedTestimonies()).some((item) => item.id === ownerSubmit.testimony.id)) {
+  throw new Error('The owner withdraw left the story in public view')
+}
+if ((await listTestimoniesForUser(owner.id)).find((item) => item.id === ownerSubmit.testimony.id)?.status !== 'withdrawn') {
+  throw new Error('The owner list did not mark the story withdrawn')
+}
+
 const submitForm = [
   readFileSync(new URL('../components/owner/SharedDreamsSubmit.tsx', import.meta.url), 'utf8'),
   readFileSync(new URL('../components/owner/MatchRatingPicker.tsx', import.meta.url), 'utf8'),
@@ -238,6 +308,48 @@ for (const phrase of [
   'Testimony pending',
 ]) {
   if (shareBox.includes(phrase)) throw new Error(`Share box still uses old wording: ${phrase}`)
+}
+
+const sharedPage = [
+  readFileSync(new URL('../app/shared-dreams/page.tsx', import.meta.url), 'utf8'),
+  readFileSync(new URL('../components/owner/SharedDreamsBoard.tsx', import.meta.url), 'utf8'),
+  readFileSync(new URL('../lib/testimonies.ts', import.meta.url), 'utf8'),
+].join('\n')
+for (const line of [
+  'Your shared dreams',
+  'You can remove a dream you shared at any time. It stays saved in your account.',
+  'You haven&apos;t shared any dreams yet.',
+  'Unpublish my dream',
+  'Remove this dream from Shared Dreams? Your dream and its mapping stay saved in your account.',
+  'Waiting for review',
+  'Published',
+  'Unpublished by owner',
+  'Withdrawn',
+  'Not approved',
+  'signedIn={Boolean(user)}',
+]) {
+  if (!sharedPage.includes(line)) throw new Error(`Shared Dreams page is missing copy: ${line}`)
+}
+
+const mappingList = readFileSync(new URL('../components/owner/ReadingsClient.tsx', import.meta.url), 'utf8')
+const mappingPage = readFileSync(new URL('../app/dream-mapping/page.tsx', import.meta.url), 'utf8')
+const mappingDetail = readFileSync(new URL('../app/dream-mapping/[id]/page.tsx', import.meta.url), 'utf8')
+for (const source of [mappingList, mappingPage, mappingDetail, shareBox]) {
+  if (source.includes('Shared publicly · Unpublish') || source.includes('/shared-dreams#your-shared-dreams')) {
+    throw new Error('Dream Mapping pages must not include a Shared Dreams unpublish link')
+  }
+  if (source.includes('Unpublish my dream') || source.includes('>Withdraw<')) {
+    throw new Error('Dream Mapping pages must not include a withdraw or unpublish control')
+  }
+}
+
+const help = readFileSync(new URL('../app/help/page.tsx', import.meta.url), 'utf8')
+const privacy = readFileSync(new URL('../app/privacy/page.tsx', import.meta.url), 'utf8')
+if (help.includes('withdrawn from the mapping page') || privacy.includes('from the mapping page, which removes it from')) {
+  throw new Error('Help or Privacy still says a shared dream is withdrawn from the mapping page')
+}
+if (!help.includes('withdrawn from the Shared Dreams page') || !privacy.includes('withdraw a shared dream from the Shared Dreams page')) {
+  throw new Error('Help and Privacy must say a shared dream is withdrawn from the Shared Dreams page')
 }
 
 const about = readFileSync(new URL('../app/about/page.tsx', import.meta.url), 'utf8')

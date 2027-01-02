@@ -150,7 +150,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
         id: 'faq-sharing',
         question: 'Can I share a mapping with my pastor or a friend?',
         answer:
-          'Disciple members can create a private share link for one mapping. After “What came of this dream?” is saved, Disciple members can also use Share this story, which opens the member’s own email app with that private link, or copy the link. The shared page shows the mapping and, when present, what actually happened. The link is marked noindex and can be revoked from the mapping page. A revoked link no longer opens the mapping. Seeker and Disciple members 18 and older can offer a saved dream and its mapping on Shared Dreams. The member chooses a display name and must give consent. The shared dream stays pending until it is reviewed. It can be withdrawn from the mapping page at any time, which removes it from public view.',
+          'Disciple members can create a private share link for one mapping. After “What came of this dream?” is saved, Disciple members can also use Share this story, which opens the member’s own email app with that private link, or copy the link. The shared page shows the mapping and, when present, what actually happened. The link is marked noindex and can be revoked from the mapping page. A revoked link no longer opens the mapping. Seeker and Disciple members 18 and older can offer a saved dream and its mapping on Shared Dreams. The member chooses a display name and must give consent. The shared dream stays pending until it is reviewed. It can be withdrawn from the Shared Dreams page at any time, which removes it from public view.',
       },
       {
         question: 'Can I download or print my mappings?',
