@@ -19,8 +19,11 @@ if (IMAGE_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
 if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
   throw new Error('Mapping calls must disallow prompt training')
 }
-if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'openai' || INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only.length !== 1) {
-  throw new Error('Mapping calls must route only to OpenAI')
+if (INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'xai' || INTERPRET_GATEWAY_PROVIDER_OPTIONS.gateway.only.length !== 1) {
+  throw new Error('Mapping calls must route only to xAI')
+}
+if (FALLBACK_GATEWAY_PROVIDER_OPTIONS.gateway.only[0] !== 'openai' || FALLBACK_GATEWAY_PROVIDER_OPTIONS.gateway.only.length !== 1) {
+  throw new Error('Fallback mapping calls must route only to OpenAI')
 }
 if (FALLBACK_GATEWAY_PROVIDER_OPTIONS.gateway.disallowPromptTraining !== true) {
   throw new Error('Fallback mapping calls must disallow prompt training')

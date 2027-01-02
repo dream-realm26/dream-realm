@@ -6,7 +6,9 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message)
 }
 
-assert(AI_PRICE_MODEL === 'gpt-5.4-nano', 'AI price model changed')
+assert(AI_PRICE_MODEL === 'grok-4.7', 'AI price model changed')
+assert(estimateMappingCostUsd(1_000_000, 0) === 2, 'Grok 4.7 input price must be $2 per 1M tokens')
+assert(estimateMappingCostUsd(0, 1_000_000) === 6, 'Grok 4.7 output price must be $6 per 1M tokens')
 assert(estimateMappingCostUsd() > 0, 'Mapping estimate must be positive')
 assert(estimateImageCostUsd() > 0, 'Image estimate must be positive')
 assert(deviceFromUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)') === 'phone', 'iPhone should be phone')
