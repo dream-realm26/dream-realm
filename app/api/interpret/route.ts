@@ -25,6 +25,7 @@ import {
 import { clientIp, hashSubject, idempotencyKey, readJsonBody } from '@/lib/request'
 import { getCurrentUser } from '@/lib/session'
 import { ensureSynonymMapLoaded } from '@/lib/synonym-map'
+import { recordExtractedSymbolWords } from '@/lib/symbol-review'
 import {
   claimOneTimePass,
   countDreamsThisMonth,
@@ -83,6 +84,7 @@ export async function POST(req: Request) {
         limitMessage: dailyFreeLimitMessage(limits.interpretFreeDaily),
         run: async () => {
           const result = aiMockEnabled() ? await mockInterpretFree(dream) : await interpretFree(dream)
+          await recordExtractedSymbolWords((result.symbols ?? []).map((symbol) => symbol.name))
           return { result, dreamDate }
         },
         toPublic: publicFreeInterpretPayload,
@@ -124,6 +126,7 @@ export async function POST(req: Request) {
               : aiMockEnabled()
                 ? await mockInterpretDisciple('disciple')
                 : await interpretDisciple(dream, 'disciple')
+          await recordExtractedSymbolWords((result.symbols ?? []).map((symbol) => symbol.name))
           const record = await saveDream({
             id: createId('drm_'),
             userId: user.id,
@@ -177,6 +180,7 @@ export async function POST(req: Request) {
         const result = aiMockEnabled()
           ? await mockInterpretDisciple('one-time')
           : await interpretDisciple(dream, 'one-time')
+        await recordExtractedSymbolWords((result.symbols ?? []).map((symbol) => symbol.name))
         const payload = { result, dreamDate }
         await writeIdempotentResponse(idempotencyKey(['one-time', sessionId, dream]), payload)
         const { recordAiCall } = await import('@/lib/monitor-log')

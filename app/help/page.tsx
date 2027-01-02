@@ -173,7 +173,7 @@ export default function HelpPage() {
           </p>
           <h3>Footer</h3>
           <p>
-            The footer includes Shared Dreams, FAQ, Privacy Policy, and Terms of Service, then
+            The footer includes FAQ, Privacy Policy, and Terms of Service, then
             Job 33:14.
           </p>
         </section>
@@ -276,7 +276,7 @@ export default function HelpPage() {
           id="shared-dreams"
           title="Shared Dreams"
           purpose="Shared Dreams is the public page of member dreams that have been approved for display."
-          howToGetThere="Shared Dreams under YOUR DREAMS in the member menu, or Shared Dreams in the footer."
+          howToGetThere="Shared Dreams under YOUR DREAMS in the member menu."
           planNote="Anyone can view approved shared dreams. Offering a saved dream needs Seeker or Disciple, and is for members 18 and older."
           goHref="/shared-dreams"
           goLabel="Go to Shared Dreams"

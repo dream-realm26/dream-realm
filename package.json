@@ -30,6 +30,7 @@
     "test:admin-monitor": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-admin-monitor.ts",
     "test:pattern-bible": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-pattern-bible.ts",
     "test:synonyms": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-synonym-map.ts",
+    "test:symbol-review": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-symbol-review.ts",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit"
   },

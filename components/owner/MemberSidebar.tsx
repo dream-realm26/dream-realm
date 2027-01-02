@@ -263,11 +263,8 @@ export function MemberSidebar({
           ) : null}
           <div className="mobile-menu-footer">
             <p>
-              <Link href="/shared-dreams" onClick={() => onMenuNavigate('/shared-dreams')}>Shared Dreams</Link>
-              <span aria-hidden="true"> · </span>
               <Link href="/about#faq" onClick={() => onMenuNavigate('/about#faq')}>FAQ</Link>
-            </p>
-            <p>
+              <span aria-hidden="true"> · </span>
               <Link href="/privacy" onClick={() => onMenuNavigate('/privacy')}>Privacy Policy</Link>
               <span aria-hidden="true"> · </span>
               <Link href="/terms" onClick={() => onMenuNavigate('/terms')}>Terms of Service</Link>
