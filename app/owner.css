@@ -2785,6 +2785,34 @@ input[type='radio'] {
 }
 .synonym-add,
 .synonym-group,
+.synonym-review {
+  background: #111111;
+  border: 1px solid rgba(201, 184, 150, 0.22);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.synonym-review h2 { color: #c9b896; font-size: 1.05rem; font-weight: 400; margin: 0 0 0.7rem; }
+.synonym-review-rule { color: #f3ead7; margin: 0 0 0.8rem; }
+.synonym-review ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9rem; }
+.synonym-review li {
+  display: grid;
+  gap: 0.55rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid rgba(201, 184, 150, 0.12);
+}
+.synonym-review li span { display: block; margin-top: 0.25rem; color: #c9b896; font-size: 0.85rem; }
+.synonym-review-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: flex-start; }
+.synonym-review-actions .gold-btn,
+.synonym-review-actions .outline-btn { margin: 0; }
+.admin-card p.admin-new-words {
+  display: inline-block;
+  margin-top: 0.45rem;
+  color: #070707;
+  background: #c9b896;
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.85rem;
+}
 .synonym-history {
   background: #111111;
   border: 1px solid rgba(201, 184, 150, 0.22);

@@ -2,10 +2,15 @@
 
 import { useMemo, useState } from 'react'
 import type { SymbolSynonymGroup, SynonymHistoryEntry, SynonymMapDocument } from '@/lib/symbol-synonyms'
+import type { SymbolWordReview } from '@/lib/symbol-review'
+
+const REVIEW_RULE =
+  'Keep a word merged when it is the same Hebrew or Greek word, or just a modern term for the same thing. Split it when Hebrew and Greek use different words, then add the Hebrew and Greek words with meanings for the word-study note.'
 
 type PendingChange = {
   summary: string
   next: SynonymMapDocument
+  review?: { action: 'approve-word' | 'new-symbol' | 'reject-word'; word: string; group?: string }
 }
 
 function cloneMap(map: SynonymMapDocument): SynonymMapDocument {
@@ -38,12 +43,16 @@ function formatWhen(iso: string): string {
 export function SymbolSynonymsOwnerClient({
   initialMap,
   initialHistory,
+  initialReviews,
 }: {
   initialMap: SynonymMapDocument
   initialHistory: SynonymHistoryEntry[]
+  initialReviews: SymbolWordReview[]
 }) {
   const [map, setMap] = useState(initialMap)
   const [history, setHistory] = useState(initialHistory)
+  const [reviews, setReviews] = useState(initialReviews)
+  const [reviewGroups, setReviewGroups] = useState<Record<string, string>>({})
   const [query, setQuery] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -91,8 +100,35 @@ export function SymbolSynonymsOwnerClient({
     }
     setMap(data.map)
     setHistory(data.history)
+    if (Array.isArray(data.reviews)) setReviews(data.reviews)
     setPending(null)
     setMessage('Saved. Your Patterns will use this map now.')
+  }
+
+  async function reviewAction(action: 'approve-word' | 'new-symbol' | 'reject-word', word: string, group?: string) {
+    setBusy(true)
+    setMessage('')
+    const res = await fetch('/api/owner/symbol-synonyms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, word, group }),
+    })
+    const data = await res.json()
+    setBusy(false)
+    if (!res.ok) {
+      setMessage(data.error || 'That word could not be updated.')
+      return
+    }
+    setMap(data.map)
+    setHistory(data.history)
+    setReviews(data.reviews ?? [])
+    if (action === 'new-symbol') {
+      setSplitPrompt(
+        `You added ${word} as its own symbol. If Hebrew and Greek use different words from a related symbol, add the Hebrew and Greek words with meanings for the word-study note. Keep it merged, with no note, when it is the same original word or just a modern term for the same thing.`,
+      )
+    }
+    setPending(null)
+    setMessage(action === 'reject-word' ? 'That word is hidden from the review list.' : 'Saved. Your Patterns will use this map now.')
   }
 
   function addGroup() {
@@ -215,6 +251,88 @@ export function SymbolSynonymsOwnerClient({
 
       {message ? <p className="synonym-message">{message}</p> : null}
       {splitPrompt ? <p className="synonym-message" role="status">{splitPrompt}</p> : null}
+
+      <section className="synonym-review">
+        <h2>New words to review</h2>
+        <p className="synonym-review-rule">{REVIEW_RULE}</p>
+        {reviews.length === 0 ? <p>No new words are waiting for review.</p> : null}
+        <ul>
+          {reviews.map((item) => {
+            const chosen = reviewGroups[item.word] ?? item.suggestedGroup ?? ''
+            return (
+              <li key={item.word}>
+                <div>
+                  <strong>{item.word}</strong>
+                  <span>
+                    Seen {item.count} {item.count === 1 ? 'time' : 'times'}.
+                    {item.kjvMatch ? ' The KJV has this word.' : ' The KJV does not have this word.'}
+                    {item.suggestedGroup ? ` Suggested symbol: ${item.suggestedGroup}.` : ' No suggested symbol.'}
+                  </span>
+                </div>
+                <label>
+                  Add to symbol
+                  <select
+                    value={chosen}
+                    onChange={(event) => setReviewGroups((current) => ({ ...current, [item.word]: event.target.value }))}
+                    aria-label={`Choose a symbol for ${item.word}`}
+                  >
+                    <option value="">Choose a symbol</option>
+                    {map.groups.map((group) => (
+                      <option key={group.canonical} value={group.canonical}>
+                        {group.canonical}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="synonym-review-actions">
+                  <button
+                    type="button"
+                    className="gold-btn"
+                    disabled={busy || !chosen}
+                    onClick={() =>
+                      setPending({
+                        summary: `Add "${item.word}" to ${chosen}.`,
+                        next: map,
+                        review: { action: 'approve-word', word: item.word, group: chosen },
+                      })
+                    }
+                  >
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    className="outline-btn"
+                    disabled={busy}
+                    onClick={() =>
+                      setPending({
+                        summary: `Make "${item.word}" its own symbol.`,
+                        next: map,
+                        review: { action: 'new-symbol', word: item.word },
+                      })
+                    }
+                  >
+                    New symbol
+                  </button>
+                  <button
+                    type="button"
+                    className="outline-btn"
+                    disabled={busy}
+                    onClick={() =>
+                      setPending({
+                        summary: `Hide "${item.word}" from the review list.`,
+                        next: map,
+                        review: { action: 'reject-word', word: item.word },
+                      })
+                    }
+                  >
+                    Reject
+                  </button>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
 
       <div className="synonym-groups">
         {visible.map((group) => (
@@ -367,9 +485,26 @@ export function SymbolSynonymsOwnerClient({
           <div className="synonym-confirm-card">
             <h2 id="synonym-confirm-title">Confirm this change</h2>
             <p>{pending.summary}</p>
-            <p>{pending.next.groups.length} groups will be saved.</p>
+            <p>
+              {pending.review?.action === 'reject-word'
+                ? 'The word will be hidden from this list. The synonym map will stay the same.'
+                : pending.review
+                  ? 'This changes the synonym map only after you save.'
+                  : `${pending.next.groups.length} groups will be saved.`}
+            </p>
             <div className="synonym-confirm-actions">
-              <button type="button" className="gold-btn" disabled={busy} onClick={savePending}>
+              <button
+                type="button"
+                className="gold-btn"
+                disabled={busy}
+                onClick={() => {
+                  if (pending.review) {
+                    void reviewAction(pending.review.action, pending.review.word, pending.review.group)
+                    return
+                  }
+                  void savePending()
+                }}
+              >
                 Save change
               </button>
               <button type="button" className="outline-btn" disabled={busy} onClick={() => setPending(null)}>

@@ -28,6 +28,7 @@ import { pageMetadata } from '@/lib/page-metadata'
 import { requireOwnerOrNotFound } from '@/lib/require-owner'
 import { getCurrentUser } from '@/lib/session'
 import { countSuccessfulEmailsSince, getDreamImageSalesSummary } from '@/lib/store'
+import { countOpenSymbolWordReviews } from '@/lib/symbol-review'
 
 const OWNER_PAGES = [
   { href: '/owner/tester-codes', title: 'Tester Codes', description: 'Create and review codes for pre-launch testers.' },
@@ -57,7 +58,7 @@ function formatBytes(bytes: number): string {
 export default async function AdminPage() {
   await requireOwnerOrNotFound()
   const now = new Date()
-  const [sales, emailsToday, emailsMonth, ai, members, credits, activity, errors, stories, symbols, database, traffic] =
+  const [sales, emailsToday, emailsMonth, ai, members, credits, activity, errors, stories, symbols, database, traffic, newWords] =
     await Promise.all([
       safeLoad(() => getDreamImageSalesSummary()),
       safeLoad(() => countSuccessfulEmailsSince(chicagoPeriodStart(now, 'day'))),
@@ -71,6 +72,7 @@ export default async function AdminPage() {
       safeLoad(loadTopSymbols),
       safeLoad(loadDatabaseSize),
       safeLoad(loadTraffic),
+      safeLoad(countOpenSymbolWordReviews),
     ])
 
   const showEmailAlert = emailsToday != null && emailsMonth != null && emailUsageAlert(emailsToday, emailsMonth)
@@ -201,6 +203,7 @@ export default async function AdminPage() {
               <p>No biblical reference</p>
               <ul>{symbols.withoutReference.map((item) => <li key={item.name}>{item.name}: {item.count}</li>)}</ul>
               <p><Link href="/owner/symbol-synonyms">Open Symbol Synonyms</Link></p>
+              {newWords != null ? <p className="admin-new-words">New words: {newWords}</p> : null}
             </>
           )}
         </section>
@@ -236,6 +239,9 @@ export default async function AdminPage() {
           <Link key={page.href} href={page.href} className="admin-card">
             <h2>{page.title}</h2>
             <p>{page.description}</p>
+            {page.href === '/owner/symbol-synonyms' && newWords != null ? (
+              <p className="admin-new-words">New words: {newWords}</p>
+            ) : null}
           </Link>
         ))}
       </div>
