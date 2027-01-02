@@ -1916,6 +1916,7 @@
   text-decoration: none;
 }
 .sidebar-legal a:hover { text-decoration: underline; }
+.sidebar-mobile-menu { display: none; }
 .sidebar-mobile-bar { display: none; }
 .sidebar-menu-toggle {
   flex-shrink: 0;
@@ -1942,7 +1943,7 @@
 @media (max-width: 900px) {
   .plans { grid-template-columns: 1fr 1fr; }
   .sidebar-shell { flex-direction: column; }
-  .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 0.8rem; }
+  .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 0.8rem; background: #111111; }
   .sidebar-mobile-bar {
     display: flex;
     align-items: center;
@@ -1956,22 +1957,127 @@
   .sidebar-mobile-bar .logo-area h1,
   .sidebar-mobile-bar .logo-area .logo-name { font-size: 0.95rem; }
   .sidebar-panel { display: none; }
-  .sidebar-open .sidebar-panel { display: block; padding-top: 0.8rem; }
-  .sidebar-panel .logo-area { display: none; }
-  .logo-area { margin-bottom: 0.8rem; }
-  .sidebar-nav {
+  .sidebar-open .sidebar-panel { display: block; padding: 0; }
+  .sidebar-desktop-menu { display: none; }
+  .sidebar-open .sidebar-mobile-menu {
+    display: block;
+    background: #111111;
+    color: var(--foreground);
+    padding: 1.15rem 0 1.35rem;
+    overflow-x: hidden;
+  }
+  .sidebar-mobile-menu .logo-area {
+    display: block;
+    margin: 0 22px 1.05rem;
+    text-align: center;
+  }
+  .sidebar-mobile-menu .logo-area .crescent {
+    font-size: 1.35rem;
+    color: #c9b896;
+    line-height: 1;
+  }
+  .sidebar-mobile-menu .logo-area .logo-name {
+    margin: 0.35rem 0 0;
+    color: #c9b896;
+    font-size: 1.02rem;
+    letter-spacing: 0.16em;
+    font-weight: 400;
+  }
+  .sidebar-mobile-menu .logo-area span {
+    display: block;
+    margin-top: 0.2rem;
+    color: #9a9184;
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    opacity: 1;
+  }
+  .mobile-menu-new {
     display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 0.15rem;
+    align-items: center;
+    justify-content: center;
+    width: calc(100% - 44px);
+    margin: 0 22px 1.05rem;
+    min-height: 48px;
+    padding: 0.7rem 1rem;
+    border: 1px solid #c9b896;
+    border-radius: 8px;
+    background: rgba(201, 184, 150, 0.14);
+    color: #c9b896;
+    text-decoration: none;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    box-sizing: border-box;
   }
-  .nav-item {
-    margin-bottom: 0;
-    padding: 0.7rem 0.85rem;
+  .mobile-menu-nav { display: block; }
+  .mobile-menu-label {
+    margin: 0.85rem 22px 0.15rem;
+    color: #9a9184;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
   }
-  button.nav-item.sign-out { width: 100%; }
-  .sidebar-legal { margin-top: 0.7rem; }
-  .sidebar-quote { display: none; }
+  .mobile-menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0 22px;
+    border-bottom: 1px solid rgba(201, 184, 150, 0.18);
+    color: var(--foreground);
+    text-decoration: none;
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+  .mobile-menu-row.active,
+  .mobile-menu-row:hover { color: #c9b896; }
+  .mobile-menu-chevron {
+    color: #c9b896;
+    font-size: 1.25rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .mobile-menu-signout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(100% - 44px);
+    margin: 1.15rem 22px 0;
+    min-height: 48px;
+    padding: 0.65rem 1rem;
+    border: 1px solid rgba(201, 184, 150, 0.38);
+    border-radius: 8px;
+    background: transparent;
+    color: #9a9184;
+    font: inherit;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  .mobile-menu-footer {
+    margin: 1.15rem 22px 0;
+    text-align: center;
+  }
+  .mobile-menu-footer p {
+    margin: 0.2rem 0;
+    line-height: 1.6;
+  }
+  .mobile-menu-footer a {
+    color: #c9b896;
+    text-decoration: none;
+    font-size: 0.82rem;
+  }
+  .mobile-menu-footer a:hover { text-decoration: underline; }
+  .mobile-menu-quote {
+    margin: 1.05rem 22px 0;
+    padding: 0 0.15rem;
+    color: #d8d0c2;
+    font-size: 0.82rem;
+    font-style: italic;
+    line-height: 1.55;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
   .sidebar-main { padding: 1.5rem 1.1rem; }
   .owner-header { padding: 1rem; flex-wrap: wrap; gap: 0.6rem; }
   .owner-header nav { margin-left: auto; }
