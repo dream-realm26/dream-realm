@@ -1533,6 +1533,36 @@
 .faq-item p a {
   color: var(--gold);
 }
+.faq-item .faq-plans {
+  margin: 0 0 0.85rem;
+}
+.faq-item .faq-plan {
+  margin: 0 0 1rem;
+}
+.faq-item .faq-plan:last-child {
+  margin-bottom: 0;
+}
+.faq-item .faq-plan-title {
+  margin: 0 0 0.3rem;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+.faq-item .faq-plan p {
+  margin: 0 0 0.35rem;
+}
+.faq-item .faq-plan ul {
+  margin: 0.15rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--muted-foreground);
+  font-size: 1.02rem;
+  line-height: 1.7;
+  list-style: disc;
+}
+.faq-item .faq-plan li {
+  margin: 0.12rem 0;
+}
 #humble-by-design {
   scroll-margin-top: 1.2rem;
 }

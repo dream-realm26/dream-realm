@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { FaqHashOpen } from '@/components/owner/FaqHashOpen'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
-import { FAQ_GROUPS, faqJsonLd } from '@/lib/faq'
+import { FAQ_GROUPS, faqJsonLd, type FaqPlanBlock } from '@/lib/faq'
 
 export const metadata: Metadata = {
   title: 'About Dream Realm',
@@ -19,6 +19,26 @@ export const metadata: Metadata = {
 }
 
 const FAQ_LINK = /\[([^\]]+)\]\(([^)]+)\)/g
+
+function FaqPlanBlocks({ plans }: { plans: FaqPlanBlock[] }) {
+  return (
+    <div className="faq-plans">
+      {plans.map((plan) => (
+        <div className="faq-plan" key={plan.title}>
+          <p className="faq-plan-title">{plan.title}</p>
+          {plan.intro ? <p>{plan.intro}</p> : null}
+          {plan.items ? (
+            <ul>
+              {plan.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  )
+}
 
 function FaqAnswer({ text }: { text: string }) {
   const parts: Array<string | { label: string; href: string }> = []
@@ -226,7 +246,7 @@ export default function AboutPage() {
               {group.items.map((item) => (
                 <details className="faq-item" id={item.id} key={item.question}>
                   <summary>{item.question}</summary>
-                  <FaqAnswer text={item.answer} />
+                  {item.plans ? <FaqPlanBlocks plans={item.plans} /> : <FaqAnswer text={item.answer} />}
                 </details>
               ))}
             </div>
