@@ -1,5 +1,4 @@
-import { OwnerHeader } from '@/components/owner/OwnerHeader'
-import { OwnerFooter } from '@/components/owner/SiteChrome'
+import { MemberShell } from '@/components/owner/MemberShell'
 import { SymbolSynonymsOwnerClient } from '@/components/owner/SymbolSynonymsOwnerClient'
 import { pageMetadata } from '@/lib/page-metadata'
 import { requireOwner } from '@/lib/require-owner'
@@ -15,8 +14,7 @@ export default async function SymbolSynonymsPage() {
   const history = await listSynonymHistory()
 
   return (
-    <div className="owner-page">
-      <OwnerHeader back={false} />
+    <MemberShell active="/admin">
       <div className="owner-container wide">
         <h1 className="page-title">Symbol synonym map</h1>
         <p className="lead">
@@ -24,7 +22,6 @@ export default async function SymbolSynonymsPage() {
         </p>
         <SymbolSynonymsOwnerClient initialMap={map} initialHistory={history} />
       </div>
-      <OwnerFooter />
-    </div>
+    </MemberShell>
   )
 }

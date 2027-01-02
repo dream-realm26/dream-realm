@@ -1,5 +1,4 @@
-import { OwnerHeader } from '@/components/owner/OwnerHeader'
-import { OwnerFooter } from '@/components/owner/SiteChrome'
+import { MemberShell } from '@/components/owner/MemberShell'
 import { TesterCodesClient } from '@/components/owner/TesterCodesClient'
 import { pageMetadata } from '@/lib/page-metadata'
 import { requireOwner } from '@/lib/require-owner'
@@ -14,14 +13,12 @@ export default async function TesterCodesPage() {
   const codes = await listTesterCodes()
 
   return (
-    <div className="owner-page">
-      <OwnerHeader back={false} />
+    <MemberShell active="/admin">
       <div className="owner-container">
         <h1 className="page-title">Tester codes</h1>
         <p className="lead">Create a code for a pre-launch tester. Each redemption lasts 14 days.</p>
         <TesterCodesClient initialCodes={codes} />
       </div>
-      <OwnerFooter />
-    </div>
+    </MemberShell>
   )
 }

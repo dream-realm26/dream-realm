@@ -1,5 +1,4 @@
-import { OwnerHeader } from '@/components/owner/OwnerHeader'
-import { OwnerFooter } from '@/components/owner/SiteChrome'
+import { MemberShell } from '@/components/owner/MemberShell'
 import { pageMetadata } from '@/lib/page-metadata'
 import { requireOwner } from '@/lib/require-owner'
 import { listMarketingOptIns } from '@/lib/store'
@@ -13,8 +12,7 @@ export default async function MarketingExportPage() {
   const count = (await listMarketingOptIns()).length
 
   return (
-    <div className="owner-page">
-      <OwnerHeader back={false} />
+    <MemberShell active="/admin">
       <div className="owner-container">
         <h1 className="page-title">Marketing opt-in export</h1>
         <p className="lead">
@@ -24,7 +22,6 @@ export default async function MarketingExportPage() {
           <a className="gold-btn" href="/api/owner/marketing-export">Download CSV</a>
         </p>
       </div>
-      <OwnerFooter />
-    </div>
+    </MemberShell>
   )
 }

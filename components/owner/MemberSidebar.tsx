@@ -72,13 +72,16 @@ export function MemberSidebar({
   active,
   plan,
   signedIn,
+  showAdmin = false,
 }: {
   active: string
   plan: Plan
   signedIn: boolean
+  showAdmin?: boolean
 }) {
   const newReadingHref = interpretationPath(plan)
   const pathname = usePathname()
+  const adminActive = pathname === '/admin' || pathname.startsWith('/owner/')
   const [menuOpen, setMenuOpen] = useState(false)
   const menuId = useId()
 
@@ -152,6 +155,18 @@ export function MemberSidebar({
           <div className="desktop-menu-bottom">
             {signedIn ? (
               <>
+                {showAdmin ? (
+                  <Link
+                    href="/admin"
+                    className={`desktop-menu-row${adminActive ? ' active' : ''}`}
+                    onClick={() => onMenuNavigate('/admin')}
+                  >
+                    <span>Admin</span>
+                    <span className="desktop-menu-chevron" aria-hidden="true">
+                      ›
+                    </span>
+                  </Link>
+                ) : null}
                 <Link
                   href="/account"
                   className={`desktop-menu-row${active === '/account' ? ' active' : ''}`}
@@ -220,12 +235,17 @@ export function MemberSidebar({
               />
             ))}
             {signedIn ? (
-              <MobileMenuRow
-                href="/account"
-                label="Account"
-                active={active === '/account'}
-                onNavigate={onMenuNavigate}
-              />
+              <>
+                {showAdmin ? (
+                  <MobileMenuRow href="/admin" label="Admin" active={adminActive} onNavigate={onMenuNavigate} />
+                ) : null}
+                <MobileMenuRow
+                  href="/account"
+                  label="Account"
+                  active={active === '/account'}
+                  onNavigate={onMenuNavigate}
+                />
+              </>
             ) : (
               MOBILE_GUEST_LINKS.map((item) => (
                 <MobileMenuRow
