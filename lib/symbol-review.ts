@@ -29,7 +29,6 @@ function memoryReviews(): Map<string, MemoryReview> {
   return globalReviews.__dreamRealmWordReviews
 }
 
-let reviewSchemaReady: Promise<void> | null = null
 let verseTexts: string[] | null = null
 
 function corpusTexts(): string[] {
@@ -119,24 +118,7 @@ export function suggestSymbolGroup(word: string, groups: SymbolSynonymGroup[]): 
 }
 
 async function ensureReviewSchema() {
-  const db = await getSql()
-  if (!db) return null
-  if (!reviewSchemaReady) {
-    reviewSchemaReady = (async () => {
-      await db`
-        CREATE TABLE IF NOT EXISTS symbol_word_reviews (
-          word TEXT PRIMARY KEY,
-          count INTEGER NOT NULL,
-          first_seen TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-          last_seen TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-          kjv_match BOOLEAN NOT NULL DEFAULT FALSE,
-          status TEXT NOT NULL DEFAULT 'open'
-        )
-      `
-    })()
-  }
-  await reviewSchemaReady
-  return db
+  return getSql()
 }
 
 function extractedWords(names: string[]): string[] {

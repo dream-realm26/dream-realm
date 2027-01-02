@@ -49,11 +49,12 @@ async function sendEmail(message: { to: string; subject: string; text: string; h
   sent.push(message)
 }
 
+const testIp = `127.0.0.${Math.floor(Math.random() * 200) + 20}`
 const invalid = await requestOneTimeMappingEmail({
   email: 'bad',
   payload,
   sessionId: `sess_test_${Date.now()}`,
-  ip: '127.0.0.1',
+  ip: testIp,
   sendEmail,
 })
 assert(!invalid.ok && invalid.status === 400, 'Invalid email must be rejected before sending')
@@ -63,7 +64,7 @@ const first = await requestOneTimeMappingEmail({
   email: 'Guest@Example.com',
   payload,
   sessionId: emailSession,
-  ip: '127.0.0.1',
+  ip: testIp,
   sendEmail,
 })
 assert(first.ok, 'A valid one-time mapping email must send')
@@ -75,16 +76,27 @@ for (let i = 0; i < 2; i += 1) {
     email: 'guest@example.com',
     payload,
     sessionId: emailSession,
-    ip: '127.0.0.1',
+    ip: testIp,
     sendEmail,
   })
   assert(again.ok, 'A one-time result may be emailed a few times')
 }
+const limitSession = `sess_limit_${Date.now()}`
+for (let i = 0; i < 3; i += 1) {
+  const allowed = await requestOneTimeMappingEmail({
+    email: 'guest@example.com',
+    payload,
+    sessionId: limitSession,
+    ip: testIp,
+    sendEmail,
+  })
+  assert(allowed.ok, 'A one-time result may be emailed a few times')
+}
 const limited = await requestOneTimeMappingEmail({
   email: 'guest@example.com',
   payload,
-  sessionId: 'sess_test',
-  ip: '127.0.0.1',
+  sessionId: limitSession,
+  ip: testIp,
   sendEmail,
 })
 assert(!limited.ok && limited.status === 429, 'Email sends must be rate-limited per result')

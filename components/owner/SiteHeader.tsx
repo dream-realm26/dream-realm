@@ -1,6 +1,11 @@
-import Link from 'next/link'
+'use client'
 
-export function SiteHeader({ signedIn }: { signedIn: boolean }) {
+import Link from 'next/link'
+import { useSession } from 'next-auth/react'
+
+export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
+  const { status } = useSession()
+  const isSignedIn = signedIn ?? status === 'authenticated'
   return (
     <header className="site-header">
       <Link href="/" className="site-logo">
@@ -17,7 +22,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         <Link href="/page2">Plans</Link>
         <Link href="/about">About</Link>
         <Link href="/help">Help</Link>
-        {signedIn ? (
+        {isSignedIn ? (
           <Link href="/account" className="site-account-btn">
             Account
           </Link>

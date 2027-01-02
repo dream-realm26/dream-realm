@@ -6,11 +6,14 @@ import { DREAM_IMAGES_COMING_SOON, isDreamImagesEnabled } from '@/lib/dream-imag
 import { createId } from '@/lib/ids'
 import { getAiLimits, inFlightMessage, rateLimitMessage, utcMinuteKey } from '@/lib/limits'
 import { readJsonBody } from '@/lib/request'
+import { cookies } from 'next/headers'
 import { getCurrentUser } from '@/lib/session'
 import {
   getDream,
   getDreamImageCredits,
+  getOneTimePassBySession,
   listDreamImages,
+  listDreams,
   markDreamImageCreditUsed,
   refundDreamImageCredit,
   saveDreamImage,
@@ -23,12 +26,32 @@ export const maxDuration = 300
 
 export async function GET() {
   const user = await getCurrentUser()
-  if (!user) return Response.json({ signedIn: false, creditsLeft: 0, savesImages: false })
+  const sessionId = (await cookies()).get('dream_realm_onetime')?.value
+  const oneTimePass = Boolean(sessionId && (await getOneTimePassBySession(sessionId)))
+  if (!user) {
+    return Response.json({ signedIn: false, creditsLeft: 0, savesImages: false, dreams: [], oneTimePass })
+  }
+  const savesImages = savesDreamImages(user.effectivePlan)
+  const [creditsLeft, dreams, images] = await Promise.all([
+    getDreamImageCredits(user.id),
+    savesImages ? listDreams(user.id) : Promise.resolve([]),
+    savesImages ? listDreamImages(user.id) : Promise.resolve([]),
+  ])
   return Response.json({
     signedIn: true,
-    creditsLeft: await getDreamImageCredits(user.id),
-    savesImages: savesDreamImages(user.effectivePlan),
+    creditsLeft,
+    savesImages,
     plan: user.effectivePlan,
+    oneTimePass,
+    dreams: dreams
+      .slice()
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+      .map((dream) => ({
+        id: dream.id,
+        title: dream.title,
+        createdAt: dream.createdAt,
+        imageDataUrl: images.find((image) => image.dreamId === dream.id)?.imageDataUrl ?? null,
+      })),
   })
 }
 

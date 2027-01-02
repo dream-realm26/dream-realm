@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { getServerSession } from 'next-auth'
 import { authOptions, hasAuthSecret } from './auth'
 import { findUserById, getActiveTesterGrant } from './store'
@@ -9,7 +10,7 @@ export type SessionUser = UserRecord & {
   testerAccessEndsAt: string | null
 }
 
-export async function getCurrentUser(): Promise<SessionUser | null> {
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   if (!hasAuthSecret()) return null
   const session = await getServerSession(authOptions)
   const id = session?.user?.id
@@ -23,4 +24,4 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     effectivePlan: effectivePlan(user.plan, grantActive),
     testerAccessEndsAt: grantActive && grant ? grant.expiresAt : null,
   }
-}
+})

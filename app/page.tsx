@@ -1,16 +1,11 @@
 import Link from 'next/link'
 import { SiteHeader } from '@/components/owner/SiteHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
-import { getCurrentUser } from '@/lib/session'
 
-export const dynamic = 'force-dynamic'
-
-export default async function Home() {
-  const user = await getCurrentUser()
-
+export default function Home() {
   return (
     <main className="home-shell relative flex min-h-screen flex-col items-center text-center">
-      <SiteHeader signedIn={Boolean(user)} />
+      <SiteHeader />
 
       <section className="home-hero">
         <h1 className="max-w-full font-serif text-[clamp(2.4rem,10vw,5.15rem)] font-normal leading-[1.05] tracking-[0.03em] text-foreground [text-shadow:var(--shadow-glow)]">

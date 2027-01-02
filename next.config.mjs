@@ -20,6 +20,14 @@ const nextConfig = {
     '/dream-mapping/page': ['./data/kjv-vpl.json.gz'],
     '/api/pattern-verses': ['./data/kjv-vpl.json.gz'],
     '/api/pattern-verses/route': ['./data/kjv-vpl.json.gz'],
+    '/api/interpret': ['./data/kjv-vpl.json.gz'],
+    '/api/interpret/route': ['./data/kjv-vpl.json.gz'],
+    '/admin': ['./data/kjv-vpl.json.gz'],
+    '/admin/page': ['./data/kjv-vpl.json.gz'],
+    '/owner/symbol-synonyms': ['./data/kjv-vpl.json.gz'],
+    '/owner/symbol-synonyms/page': ['./data/kjv-vpl.json.gz'],
+    '/api/owner/symbol-synonyms': ['./data/kjv-vpl.json.gz'],
+    '/api/owner/symbol-synonyms/route': ['./data/kjv-vpl.json.gz'],
   },
   async headers() {
     return [

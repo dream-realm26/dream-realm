@@ -3,6 +3,7 @@ import './owner.css'
 import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import { PageViewBeacon } from '@/components/owner/PageViewBeacon'
+import { Providers } from '@/components/owner/Providers'
 import { Cormorant_Garamond } from 'next/font/google'
 
 const cormorant = Cormorant_Garamond({
@@ -49,7 +50,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${cormorant.variable} bg-background`}>
       <body>
-        {children}
+        <Providers>{children}</Providers>
         <PageViewBeacon />
         <Analytics />
       </body>

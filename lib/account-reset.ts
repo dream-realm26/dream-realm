@@ -51,7 +51,6 @@ export type StripeCancelResult = 'canceled' | 'already-canceled'
 type CancelSubscription = (subscriptionId: string) => Promise<StripeCancelResult>
 
 let cancelSubscriptionForTests: CancelSubscription | null = null
-let auditReady: Promise<void> | null = null
 
 export function setCancelSubscriptionForTests(fn: CancelSubscription | null): void {
   cancelSubscriptionForTests = fn
@@ -82,25 +81,7 @@ function countOf(rows: Array<{ count?: unknown }>): number {
 }
 
 async function ensureAuditTable(): Promise<void> {
-  if (!hasDatabase()) return
-  if (!auditReady) {
-    auditReady = (async () => {
-      const db = await getSql()
-      if (!db) return
-      await db`
-        CREATE TABLE IF NOT EXISTS account_reset_log (
-          id TEXT PRIMARY KEY,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-          actor_user_id TEXT NOT NULL,
-          actor_email TEXT NOT NULL,
-          target_user_id TEXT NOT NULL,
-          counts JSONB NOT NULL
-        )
-      `
-      await db`CREATE INDEX IF NOT EXISTS account_reset_log_created_at_idx ON account_reset_log (created_at)`
-    })()
-  }
-  await auditReady
+  return
 }
 
 async function cancelStripeSubscription(subscriptionId: string): Promise<StripeCancelResult> {
