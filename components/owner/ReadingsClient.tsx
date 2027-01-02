@@ -7,7 +7,7 @@ import { formatDay } from '@/lib/format'
 import { useLocalToday } from '@/lib/use-local-today'
 import { canUseFeature, featureUpsell } from '@/lib/features'
 import { mappingSearchEmptyMessage, searchDreamMappings } from '@/lib/mapping-search'
-import { buildPatternInsights, dreamHasSymbol, trendLabel, type SymbolPattern } from '@/lib/patterns'
+import { buildPatternInsights, dreamHasSymbol, type SymbolPattern } from '@/lib/patterns'
 import { interpretationPath } from '@/lib/tester'
 import type { DreamRecord } from '@/lib/types'
 
@@ -25,32 +25,12 @@ function monthLabel(month: string): string {
   return parsed.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
 
-function PatternVerse({
-  link,
-  open,
-  onToggle,
-}: {
-  link: BiblicalLink
-  open: boolean
-  onToggle: () => void
-}) {
-  return (
-    <span className="pattern-verse-wrap">
-      <button
-        type="button"
-        className="pattern-verse"
-        title={link.quote}
-        aria-expanded={open}
-        onClick={(event) => {
-          event.stopPropagation()
-          onToggle()
-        }}
-      >
-        {link.reference}
-      </button>
-      {open ? <span className="pattern-verse-quote">{link.quote}</span> : null}
-    </span>
-  )
+function sortPatterns(patterns: SymbolPattern[]): SymbolPattern[] {
+  return [...patterns].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+}
+
+function dreamCountLabel(count: number): string {
+  return count === 1 ? 'dream' : 'dreams'
 }
 
 export function ReadingsClient({
@@ -85,10 +65,8 @@ export function ReadingsClient({
 
   const insights = useMemo(() => buildPatternInsights(dreams), [dreams])
   const patternsAllowed = canUseFeature(plan, 'patterns')
-  const linkedSymbols = insights.symbols.filter((pattern) => biblicalLinks[pattern.key])
-  const unlinkedSymbols = insights.symbols.filter((pattern) => !biblicalLinks[pattern.key])
-  const recurringLinked = linkedSymbols.filter((pattern) => pattern.count >= 2)
-  const onceLinked = linkedSymbols.filter((pattern) => pattern.count < 2)
+  const linkedSymbols = sortPatterns(insights.symbols.filter((pattern) => biblicalLinks[pattern.key]))
+  const unlinkedSymbols = sortPatterns(insights.symbols.filter((pattern) => !biblicalLinks[pattern.key]))
 
   function viewSymbolDreams(key: string) {
     setSymbolFilter(key)
@@ -114,51 +92,40 @@ export function ReadingsClient({
     setDreams((current) => current.map((dream) => (dream.id === id ? { ...dream, dreamDate: data.dream.dreamDate } : dream)))
   }
 
-  function renderLinkedHighlight(pattern: SymbolPattern) {
+  function renderLinkedCard(pattern: SymbolPattern) {
     const link = biblicalLinks[pattern.key]
     if (!link) return null
+    const verseOpen = openVerseKey === pattern.key
     return (
-      <article className="pattern-highlight" key={pattern.key}>
-        <button type="button" className="pattern-highlight-main" onClick={() => viewSymbolDreams(pattern.key)}>
-          <span className="pattern-highlight-top">
-            <strong>{pattern.name}</strong>
-            <span className="pattern-count">{pattern.count}</span>
-          </span>
-          <span className="pattern-meta">First seen {formatDay(pattern.firstSeen)} · Last seen {formatDay(pattern.lastSeen)}</span>
-          <span className="pattern-meta">{trendLabel(pattern.trend)}</span>
+      <article className="pattern-symbol-card" key={pattern.key}>
+        <button type="button" className="pattern-symbol-name" onClick={() => viewSymbolDreams(pattern.key)}>
+          {pattern.name}
         </button>
-        <PatternVerse link={link} open={openVerseKey === pattern.key} onToggle={() => toggleVerse(pattern.key)} />
+        <div className="pattern-symbol-foot">
+          <button
+            type="button"
+            className="pattern-verse"
+            title={link.quote}
+            aria-expanded={verseOpen}
+            onClick={() => toggleVerse(pattern.key)}
+          >
+            {link.reference}
+          </button>
+          <span className="pattern-dream-count">
+            <span className="pattern-count">{pattern.count}</span>
+            {dreamCountLabel(pattern.count)}
+          </span>
+        </div>
+        {verseOpen ? <p className="pattern-verse-quote">{link.quote}</p> : null}
       </article>
     )
   }
 
-  function renderLinkedChip(pattern: SymbolPattern) {
-    const link = biblicalLinks[pattern.key]
-    if (!link) return null
-    return (
-      <span className="pattern-chip-wrap" key={pattern.key}>
-        <button type="button" className="pattern-chip" onClick={() => viewSymbolDreams(pattern.key)}>
-          {pattern.name}
-          <span className="pattern-count">{pattern.count}</span>
-        </button>
-        <button
-          type="button"
-          className="pattern-verse"
-          title={link.quote}
-          aria-expanded={openVerseKey === pattern.key}
-          onClick={() => toggleVerse(pattern.key)}
-        >
-          {link.reference}
-        </button>
-      </span>
-    )
-  }
-
-  function renderUnlinkedChip(pattern: SymbolPattern) {
+  function renderUnlinkedPill(pattern: SymbolPattern) {
     return (
       <button
         type="button"
-        className="pattern-chip pattern-chip-unlinked"
+        className="pattern-pill"
         key={pattern.key}
         onClick={() => viewSymbolDreams(pattern.key)}
       >
@@ -303,40 +270,26 @@ export function ReadingsClient({
                 </article>
               </div>
 
-              <h3 className="journal-panel-title">Scripture-linked symbols</h3>
-              <p className="sub">Each symbol with the same meaning appears once. A King James verse is shown where that word or image appears. Choose a symbol to open those dreams. Choose the verse to read the text.</p>
+              <div className="pattern-section-head">
+                <h3 className="journal-panel-title">Symbols with a biblical reference</h3>
+                <p className="pattern-section-note">Most frequent first</p>
+              </div>
               {linkedSymbols.length === 0 ? (
                 <p className="sub">No saved symbol has a verified King James match yet.</p>
               ) : (
-                <>
-                  {recurringLinked.length ? (
-                    <div className="pattern-highlights">
-                      {recurringLinked.map((pattern) => renderLinkedHighlight(pattern))}
-                    </div>
-                  ) : (
-                    <p className="sub">No Scripture-linked symbol has appeared more than once yet.</p>
-                  )}
-
-                  {onceLinked.length ? (
-                    <>
-                      <div className="pattern-chips pattern-chips-linked">
-                        {onceLinked.map((pattern) => renderLinkedChip(pattern))}
-                      </div>
-                      {onceLinked.some((pattern) => pattern.key === openVerseKey) && biblicalLinks[openVerseKey] ? (
-                        <p className="pattern-verse-quote pattern-verse-quote-panel">{biblicalLinks[openVerseKey]?.quote}</p>
-                      ) : null}
-                    </>
-                  ) : null}
-                </>
+                <div className="pattern-symbol-grid">
+                  {linkedSymbols.map((pattern) => renderLinkedCard(pattern))}
+                </div>
               )}
 
               {unlinkedSymbols.length ? (
-                <section className="no-biblical-link" aria-label="No biblical link">
-                  <h3 className="journal-panel-title">No biblical link</h3>
-                  <p className="sub">These symbols have no verified King James match. They still keep their counts and open the dreams where they appear.</p>
-                  <div className="pattern-chips">
-                    {unlinkedSymbols.map((pattern) => renderUnlinkedChip(pattern))}
+                <section className="no-biblical-link" aria-label="No biblical reference">
+                  <h3 className="journal-panel-title">No biblical reference</h3>
+                  <p className="pattern-muted-note">These words don't match a KJV verse, but you can still see how often they appear.</p>
+                  <div className="pattern-pills">
+                    {unlinkedSymbols.map((pattern) => renderUnlinkedPill(pattern))}
                   </div>
+                  <p className="pattern-count-note">Numbers show how many dreams include the word.</p>
                 </section>
               ) : null}
 
