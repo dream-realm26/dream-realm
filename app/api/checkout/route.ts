@@ -1,3 +1,9 @@
+import {
+  DREAM_IMAGE_CREDITS_COMING_SOON,
+  dreamImageCreditsOpen,
+  dreamImagePack,
+  ONE_TIME_DREAM_IMAGE_ADDON,
+} from '@/lib/dream-image-credits'
 import { getCurrentUser } from '@/lib/session'
 import { updateUser } from '@/lib/store'
 import {
@@ -22,29 +28,84 @@ export async function POST(req: Request) {
 
   let kind: string
   let intervalRaw: unknown
+  let packId: unknown
+  let addDreamImages: unknown
   try {
-    ;({ kind, interval: intervalRaw } = await req.json())
+    ;({ kind, interval: intervalRaw, packId, addDreamImages } = await req.json())
   } catch {
     return Response.json({ error: 'Invalid request.' }, { status: 400 })
   }
 
-  if (kind !== 'seeker' && kind !== 'disciple' && kind !== 'one-time') {
+  if (kind !== 'seeker' && kind !== 'disciple' && kind !== 'one-time' && kind !== 'dream-image-credits') {
     return Response.json({ error: 'Unknown plan.' }, { status: 400 })
   }
 
   const origin = appUrl()
 
   try {
+    if (kind === 'dream-image-credits') {
+      if (!dreamImageCreditsOpen()) {
+        return Response.json({ error: DREAM_IMAGE_CREDITS_COMING_SOON }, { status: 503 })
+      }
+      const pack = dreamImagePack(packId)
+      if (!pack) return Response.json({ error: 'Choose a Dream Image credit pack.' }, { status: 400 })
+      const user = await getCurrentUser()
+      if (!user) return Response.json({ redirect: '/sign-in?next=/account' })
+      const session = await stripe.checkout.sessions.create({
+        mode: 'payment',
+        customer_email: user.email,
+        success_url: `${origin}/account?credits=success`,
+        cancel_url: `${origin}/account`,
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: 'usd',
+              unit_amount: pack.amountCents,
+              product_data: { name: `Dream Images: ${pack.label}` },
+            },
+          },
+        ],
+        metadata: { kind: 'dream-image-credits', userId: user.id, packId: pack.id },
+      })
+      if (!session.url) {
+        return Response.json({ error: CHECKOUT_FAILED_MESSAGE }, { status: 502 })
+      }
+      return Response.json({ url: session.url })
+    }
+
     if (kind === 'one-time') {
       const priceId = stripePriceId(kind)
       if (!priceId) {
         return Response.json({ error: PAYMENTS_UNSET_MESSAGE }, { status: 503 })
       }
+      const wantsImages = addDreamImages === true
+      if (wantsImages && !dreamImageCreditsOpen()) {
+        return Response.json({ error: DREAM_IMAGE_CREDITS_COMING_SOON }, { status: 503 })
+      }
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
         success_url: `${origin}/one-time/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/page2`,
-        line_items: [{ quantity: 1, price: priceId }],
+        line_items: [
+          { quantity: 1, price: priceId },
+          ...(wantsImages
+            ? [
+                {
+                  quantity: 1,
+                  price_data: {
+                    currency: 'usd' as const,
+                    unit_amount: ONE_TIME_DREAM_IMAGE_ADDON.amountCents,
+                    product_data: { name: ONE_TIME_DREAM_IMAGE_ADDON.label },
+                  },
+                },
+              ]
+            : []),
+        ],
+        metadata: {
+          kind: 'one-time',
+          dreamImageCredits: wantsImages ? String(ONE_TIME_DREAM_IMAGE_ADDON.credits) : '0',
+        },
       })
       if (!session.url) {
         return Response.json({ error: CHECKOUT_FAILED_MESSAGE }, { status: 502 })

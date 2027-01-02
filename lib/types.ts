@@ -133,5 +133,26 @@ export type OneTimePass = {
   id: string
   stripeSessionId: string
   used: boolean
+  dreamImageCredits: number
+  dreamImageDreamHash: string | null
   createdAt: string
+}
+
+export type DreamImagePurchase = {
+  id: string
+  stripeSessionId: string
+  userId: string | null
+  oneTimeSessionId: string | null
+  packId: string
+  credits: number
+  amountCents: number
+  creditsUsed: number
+  createdAt: string
+}
+
+export type DreamImageSalesSummary = {
+  packsSold: number
+  creditsSold: number
+  creditsUsed: number
+  revenueCents: number
 }

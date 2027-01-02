@@ -1,34 +1,28 @@
 import { createDreamImage, isAiCreditsError, logAiError, publicAiError } from '@/lib/ai'
 import { aiMockEnabled, mockCreateDreamImage } from '@/lib/ai-mock'
+import { DREAM_IMAGE_NO_CREDITS } from '@/lib/dream-image-credits'
 import { DREAM_IMAGES_COMING_SOON, isDreamImagesEnabled } from '@/lib/dream-images'
 import { createId } from '@/lib/ids'
-import {
-  getAiLimits,
-  inFlightMessage,
-  monthlyImageLimitMessage,
-  rateLimitMessage,
-  utcMinuteKey,
-  utcMonthKey,
-} from '@/lib/limits'
+import { getAiLimits, inFlightMessage, rateLimitMessage, utcMinuteKey } from '@/lib/limits'
 import { readJsonBody } from '@/lib/request'
 import { getCurrentUser } from '@/lib/session'
-import { countDreamImagesThisMonth, getDream, listDreamImages, saveDreamImage } from '@/lib/store'
 import {
-  acquireInflight,
-  ensureUsageFloor,
-  refundUsage,
-  releaseInflight,
-  reserveUsage,
-} from '@/lib/usage'
+  getDream,
+  getDreamImageCredits,
+  listDreamImages,
+  markDreamImageCreditUsed,
+  refundDreamImageCredit,
+  saveDreamImage,
+  spendDreamImageCredit,
+  unmarkDreamImageCreditUsed,
+} from '@/lib/store'
+import { acquireInflight, releaseInflight, reserveUsage } from '@/lib/usage'
 
 export const maxDuration = 300
 
 export async function POST(req: Request) {
   const user = await getCurrentUser()
   if (!user) return Response.json({ error: 'Please sign in first.' }, { status: 401 })
-  if (user.effectivePlan !== 'disciple') {
-    return Response.json({ error: 'Dream Image is available on the Disciple Account.' }, { status: 403 })
-  }
   if (!isDreamImagesEnabled()) {
     return Response.json(
       { notice: DREAM_IMAGES_COMING_SOON, error: DREAM_IMAGES_COMING_SOON },
@@ -44,14 +38,12 @@ export async function POST(req: Request) {
   }
 
   const dream = await getDream(user.id, dreamId)
-  if (!dream || dream.tier !== 'disciple') {
-    return Response.json({ error: 'That Disciple mapping could not be found.' }, { status: 404 })
+  if (!dream) {
+    return Response.json({ error: 'That mapping could not be found.' }, { status: 404 })
   }
 
   const limits = getAiLimits()
   const subjectKey = `user:${user.id}`
-  const period = utcMonthKey()
-
   const rate = await reserveUsage(subjectKey, 'rate_image', utcMinuteKey(), limits.rateImagePerMinute)
   if (!rate.ok) {
     return Response.json({ error: rateLimitMessage('dream image') }, { status: 429 })
@@ -61,14 +53,11 @@ export async function POST(req: Request) {
     return Date.now() - new Date(image.createdAt).getTime() < 30_000
   })
   if (recent) {
-    const used = await countDreamImagesThisMonth(user.id)
     return Response.json({
       imageDataUrl: recent.imageDataUrl,
-      imagesLeft: Math.max(0, limits.imageMonthly - used),
+      creditsLeft: await getDreamImageCredits(user.id),
     })
   }
-
-  await ensureUsageFloor(subjectKey, 'image', period, await countDreamImagesThisMonth(user.id))
 
   const lockKey = `image:${user.id}:${dream.id}`
   const locked = await acquireInflight(lockKey)
@@ -77,13 +66,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    const usage = await reserveUsage(subjectKey, 'image', period, limits.imageMonthly)
-    if (!usage.ok) {
-      return Response.json(
-        { error: monthlyImageLimitMessage(limits.imageMonthly), imagesLeft: 0 },
-        { status: 429 },
-      )
+    const creditsLeft = await spendDreamImageCredit(user.id)
+    if (creditsLeft == null) {
+      return Response.json({ error: DREAM_IMAGE_NO_CREDITS, creditsLeft: 0 }, { status: 402 })
     }
+    await markDreamImageCreditUsed({ userId: user.id })
 
     try {
       const imageDataUrl = aiMockEnabled() ? await mockCreateDreamImage() : await createDreamImage(dream.dreamText)
@@ -94,12 +81,10 @@ export async function POST(req: Request) {
         imageDataUrl,
         createdAt: new Date().toISOString(),
       })
-      return Response.json({
-        imageDataUrl,
-        imagesLeft: Math.max(0, limits.imageMonthly - usage.count),
-      })
+      return Response.json({ imageDataUrl, creditsLeft })
     } catch (error) {
-      await refundUsage(subjectKey, 'image', period)
+      await refundDreamImageCredit(user.id)
+      await unmarkDreamImageCreditUsed({ userId: user.id })
       logAiError('dream-image', error)
       if (isAiCreditsError(error)) {
         return Response.json({ notice: 'Coming soon feature' }, { status: 503 })

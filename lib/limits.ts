@@ -3,7 +3,6 @@ export type LimitPeriod = 'day' | 'month' | 'once'
 export type AiLimits = {
   dreamTextMax: number
   requestBodyMaxBytes: number
-  imageMonthly: number
   interpretFreeDaily: number
   interpretSeekerMonthly: number
   interpretDiscipleMonthly: number
@@ -24,7 +23,6 @@ export function getAiLimits(): AiLimits {
   return {
     dreamTextMax: envInt('LIMIT_DREAM_TEXT_MAX', 4000),
     requestBodyMaxBytes: envInt('LIMIT_REQUEST_BODY_BYTES', 20000),
-    imageMonthly: envInt('LIMIT_IMAGE_MONTHLY', 10),
     interpretFreeDaily: envInt('LIMIT_INTERPRET_FREE_DAILY', 3),
     interpretSeekerMonthly: envInt('LIMIT_INTERPRET_SEEKER_MONTHLY', 30),
     interpretDiscipleMonthly: envInt('LIMIT_INTERPRET_DISCIPLE_MONTHLY', 60),
@@ -61,10 +59,6 @@ export function formatResetDate(date: Date): string {
     year: 'numeric',
     timeZone: 'UTC',
   })
-}
-
-export function monthlyImageLimitMessage(limit: number, now = new Date()): string {
-  return `You've used all ${limit} dream images for this month, which resets on ${formatResetDate(nextUtcMonth(now))}.`
 }
 
 export function monthlyInterpretLimitMessage(planLabel: string, limit: number, now = new Date()): string {

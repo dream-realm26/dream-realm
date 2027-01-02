@@ -1,9 +1,10 @@
 /**
  * Dream Images on/off switch.
  *
- * Default is OFF. Disciple members see a disabled
+ * Default is OFF. Signed-in members see a disabled
  * "Create Dream Image — Coming soon" button, and POST /api/dream-image
  * returns a coming-soon response without calling the image model.
+ * Credit packs stay closed while this flag is off.
  *
  * To turn Dream Images back on after AI Gateway credits are added:
  * 1. Set DREAM_IMAGES_ENABLED to true below, or
@@ -12,8 +13,7 @@
  */
 export const DREAM_IMAGES_ENABLED = false
 
-export const DREAM_IMAGES_COMING_SOON =
-  'Dream Images are coming soon for Disciple members.'
+export const DREAM_IMAGES_COMING_SOON = 'Dream Images are coming soon.'
 
 export const DREAM_IMAGES_COMING_SOON_BUTTON = 'Create Dream Image — Coming soon'
 

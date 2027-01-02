@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { fulfillOneTimeDreamImageAddon } from '@/lib/dream-image-fulfillment'
 import { createId } from '@/lib/ids'
 import { getOneTimePassBySession, saveOneTimePass } from '@/lib/store'
 import { getStripe } from '@/lib/stripe'
@@ -27,8 +28,13 @@ export async function GET(req: Request) {
       id: createId('otp_'),
       stripeSessionId: sessionId,
       used: false,
+      dreamImageCredits: 0,
+      dreamImageDreamHash: null,
       createdAt: new Date().toISOString(),
     })
+  }
+  if (session.metadata?.dreamImageCredits === '5') {
+    await fulfillOneTimeDreamImageAddon(sessionId)
   }
 
   const response = NextResponse.redirect(new URL('/one-time', url.origin))
