@@ -1700,6 +1700,39 @@
 }
 .admin-bar-track span { display: block; height: 100%; background: #c9b896; }
 .admin-settings { display: grid; gap: 0.35rem; margin-top: 0.6rem; }
+.admin-reset-card {
+  margin-top: 1.2rem;
+  display: grid;
+  gap: 0.45rem;
+}
+.admin-reset-card ul { margin: 0.2rem 0 0.4rem 1.1rem; padding: 0; }
+.admin-reset-card label, .admin-reset-card h3 { color: #c9b896; }
+.admin-reset-card h3 { margin: 0.6rem 0 0; font-size: 1rem; font-weight: 400; }
+.admin-reset-card input {
+  width: min(100%, 22rem);
+  background: #070707;
+  color: #f3ead7;
+  border: 1px solid #c9b896;
+  padding: 0.4rem;
+}
+.admin-reset-search { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.admin-reset-members, .admin-reset-audit { list-style: none; margin: 0.3rem 0; padding: 0; max-height: 14rem; overflow: auto; }
+.admin-reset-member {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.6rem;
+  text-align: left;
+  background: #070707;
+  color: #f3ead7;
+  border: 1px solid rgba(201, 184, 150, 0.28);
+  padding: 0.4rem 0.5rem;
+  margin-bottom: 0.3rem;
+}
+.admin-reset-preview { display: grid; gap: 0.4rem; }
+.admin-reset-card .gold-btn { justify-self: start; }
+.admin-reset-error, .admin-reset-warning { color: #c9b896; }
+.admin-reset-warning { font-weight: 700; }
 .admin-settings input, .admin-settings select {
   width: 100%;
   background: #070707;

@@ -31,6 +31,7 @@
     "test:pattern-bible": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-pattern-bible.ts",
     "test:synonyms": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-synonym-map.ts",
     "test:symbol-review": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-symbol-review.ts",
+    "test:account-reset": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-account-reset.ts",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit"
   },
