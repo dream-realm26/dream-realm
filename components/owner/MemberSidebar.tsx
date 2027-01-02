@@ -19,6 +19,25 @@ const NAV = [
   { href: '/help', label: 'Help' },
 ]
 
+const MOBILE_DREAM_LINKS = [
+  { href: '/dashboard', label: 'Dashboard' },
+  { href: '/dream-mapping', label: 'Dream Mapping' },
+  { href: '/journal', label: 'Journal' },
+  { href: '/scripture', label: 'Scripture Index' },
+]
+
+const MOBILE_SITE_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/page2', label: 'Plans' },
+  { href: '/about', label: 'About' },
+  { href: '/help', label: 'Help' },
+]
+
+const MOBILE_GUEST_LINKS = [
+  { href: '/sign-in', label: 'Sign In' },
+  { href: '/sign-up', label: 'Sign Up' },
+]
+
 function scrollChosenPageToTop(href: string) {
   if (href.includes('#')) return
   window.scrollTo(0, 0)
@@ -35,7 +54,40 @@ function LogoLink({ onNavigate }: { onNavigate: (href: string) => void }) {
   )
 }
 
-export function MemberSidebar({ active, plan }: { active: string; plan: Plan }) {
+function MobileMenuRow({
+  href,
+  label,
+  active,
+  onNavigate,
+}: {
+  href: string
+  label: string
+  active: boolean
+  onNavigate: (href: string) => void
+}) {
+  return (
+    <Link
+      href={href}
+      className={`mobile-menu-row${active ? ' active' : ''}`}
+      onClick={() => onNavigate(href)}
+    >
+      <span>{label}</span>
+      <span className="mobile-menu-chevron" aria-hidden="true">
+        ›
+      </span>
+    </Link>
+  )
+}
+
+export function MemberSidebar({
+  active,
+  plan,
+  signedIn,
+}: {
+  active: string
+  plan: Plan
+  signedIn: boolean
+}) {
   const newReadingHref = interpretationPath(plan)
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -78,46 +130,123 @@ export function MemberSidebar({ active, plan }: { active: string; plan: Plan }) 
         </button>
       </div>
       <div className="sidebar-panel" id={menuId}>
-        <LogoLink onNavigate={onMenuNavigate} />
-        <nav className="sidebar-nav" aria-label="Member">
-          {NAV.map((item) => (
-            <span key={item.href} className="sidebar-nav-group">
-              <Link
-                href={item.href}
-                className={`nav-item${active === item.href ? ' active' : ''}`}
-                onClick={() => onMenuNavigate(item.href)}
-              >
-                {item.label}
-              </Link>
-              {item.href === '/dream-mapping' && newReadingHref ? (
+        <div className="sidebar-desktop-menu">
+          <LogoLink onNavigate={onMenuNavigate} />
+          <nav className="sidebar-nav" aria-label="Member">
+            {NAV.map((item) => (
+              <span key={item.href} className="sidebar-nav-group">
                 <Link
-                  href={newReadingHref}
-                  className={`nav-item${active === newReadingHref ? ' active' : ''}`}
-                  onClick={() => onMenuNavigate(newReadingHref)}
+                  href={item.href}
+                  className={`nav-item${active === item.href ? ' active' : ''}`}
+                  onClick={() => onMenuNavigate(item.href)}
                 >
-                  New Mapping
+                  {item.label}
                 </Link>
-              ) : null}
-            </span>
-          ))}
-          <SignOutButton onClick={() => setMenuOpen(false)} />
-        </nav>
-        <div className="sidebar-legal">
-          <Link href="/about" onClick={() => onMenuNavigate('/about')}>About</Link>
-          <br />
-          <Link href="/shared-dreams" onClick={() => onMenuNavigate('/shared-dreams')}>Shared Dreams</Link>
-          <br />
-          <Link href="/help" onClick={() => onMenuNavigate('/help')}>Help</Link>
-          <br />
-          <Link href="/about#faq" onClick={() => onMenuNavigate('/about#faq')}>FAQ</Link>
-          <br />
-          <Link href="/privacy" onClick={() => onMenuNavigate('/privacy')}>Privacy Policy</Link>
-          <br />
-          <Link href="/terms" onClick={() => onMenuNavigate('/terms')}>Terms of Service</Link>
+                {item.href === '/dream-mapping' && newReadingHref ? (
+                  <Link
+                    href={newReadingHref}
+                    className={`nav-item${active === newReadingHref ? ' active' : ''}`}
+                    onClick={() => onMenuNavigate(newReadingHref)}
+                  >
+                    New Mapping
+                  </Link>
+                ) : null}
+              </span>
+            ))}
+            <SignOutButton onClick={() => setMenuOpen(false)} />
+          </nav>
+          <div className="sidebar-legal">
+            <Link href="/about" onClick={() => onMenuNavigate('/about')}>About</Link>
+            <br />
+            <Link href="/shared-dreams" onClick={() => onMenuNavigate('/shared-dreams')}>Shared Dreams</Link>
+            <br />
+            <Link href="/help" onClick={() => onMenuNavigate('/help')}>Help</Link>
+            <br />
+            <Link href="/about#faq" onClick={() => onMenuNavigate('/about#faq')}>FAQ</Link>
+            <br />
+            <Link href="/privacy" onClick={() => onMenuNavigate('/privacy')}>Privacy Policy</Link>
+            <br />
+            <Link href="/terms" onClick={() => onMenuNavigate('/terms')}>Terms of Service</Link>
+          </div>
+          <div className="sidebar-quote">
+            “For God speaks in one way, and in two, though man does not perceive it.”
+            <br />— Job 33:14
+          </div>
         </div>
-        <div className="sidebar-quote">
-          “For God speaks in one way, and in two, though man does not perceive it.”
-          <br />— Job 33:14
+
+        <div className="sidebar-mobile-menu">
+          <LogoLink onNavigate={onMenuNavigate} />
+          {signedIn && newReadingHref ? (
+            <Link
+              href={newReadingHref}
+              className="mobile-menu-new"
+              onClick={() => onMenuNavigate(newReadingHref)}
+            >
+              + New Mapping
+            </Link>
+          ) : null}
+          <nav className="mobile-menu-nav" aria-label="Member">
+            {signedIn ? (
+              <>
+                <p className="mobile-menu-label">YOUR DREAMS</p>
+                {MOBILE_DREAM_LINKS.map((item) => (
+                  <MobileMenuRow
+                    key={item.href}
+                    href={item.href}
+                    label={item.label}
+                    active={active === item.href}
+                    onNavigate={onMenuNavigate}
+                  />
+                ))}
+              </>
+            ) : null}
+            <p className="mobile-menu-label">DREAM REALM</p>
+            {MOBILE_SITE_LINKS.map((item) => (
+              <MobileMenuRow
+                key={item.href}
+                href={item.href}
+                label={item.label}
+                active={active === item.href}
+                onNavigate={onMenuNavigate}
+              />
+            ))}
+            {signedIn ? (
+              <MobileMenuRow
+                href="/account"
+                label="Account"
+                active={active === '/account'}
+                onNavigate={onMenuNavigate}
+              />
+            ) : (
+              MOBILE_GUEST_LINKS.map((item) => (
+                <MobileMenuRow
+                  key={item.href}
+                  href={item.href}
+                  label={item.label}
+                  active={active === item.href}
+                  onNavigate={onMenuNavigate}
+                />
+              ))
+            )}
+          </nav>
+          {signedIn ? (
+            <SignOutButton className="mobile-menu-signout" onClick={() => setMenuOpen(false)} />
+          ) : null}
+          <div className="mobile-menu-footer">
+            <p>
+              <Link href="/shared-dreams" onClick={() => onMenuNavigate('/shared-dreams')}>Shared Dreams</Link>
+              <span aria-hidden="true"> · </span>
+              <Link href="/about#faq" onClick={() => onMenuNavigate('/about#faq')}>FAQ</Link>
+            </p>
+            <p>
+              <Link href="/privacy" onClick={() => onMenuNavigate('/privacy')}>Privacy Policy</Link>
+              <span aria-hidden="true"> · </span>
+              <Link href="/terms" onClick={() => onMenuNavigate('/terms')}>Terms of Service</Link>
+            </p>
+          </div>
+          <p className="mobile-menu-quote">
+            “For God speaketh once, yea twice, yet man perceiveth it not.” — Job 33:14
+          </p>
         </div>
       </div>
     </aside>

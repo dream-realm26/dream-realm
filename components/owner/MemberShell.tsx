@@ -13,7 +13,7 @@ export async function MemberShell({
   return (
     <Providers>
       <div className="sidebar-shell">
-        <MemberSidebar active={active} plan={user?.effectivePlan ?? 'none'} />
+        <MemberSidebar active={active} plan={user?.effectivePlan ?? 'none'} signedIn={Boolean(user)} />
         <main className="sidebar-main">{children}</main>
       </div>
     </Providers>
