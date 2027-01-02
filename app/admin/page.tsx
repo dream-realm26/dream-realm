@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { AccountResetCard } from '@/components/owner/AccountResetCard'
 import { AdminSettingsForm } from '@/components/owner/AdminSettingsForm'
 import { MemberShell } from '@/components/owner/MemberShell'
 import {
@@ -233,6 +234,8 @@ export default async function AdminPage() {
           </p>
         </section>
       </div>
+
+      <AccountResetCard />
 
       <div className="admin-card-grid">
         {OWNER_PAGES.map((page) => (
