@@ -22,10 +22,7 @@ export const ONE_TIME_DREAM_IMAGE_ADDON = {
 }
 
 export const DREAM_IMAGE_PLANS_LINE =
-  'Dream Images (coming soon): a separate one-time add-on, not part of the Seeker or Disciple monthly or yearly subscription. Credit packs: 5 for $4, 12 for $8, 30 for $15. One credit makes one image. Credits do not expire, and packs never renew automatically. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.'
-
-export const DREAM_IMAGE_RESULT_SUMMARY =
-  'Dream Images are a separate add-on, not included in your plan. Packs: 5 for $4 · 12 for $8 · 30 for $15.'
+  'Dream Images (coming soon): available to all members as credit packs: 5 for $4, 12 for $8, 30 for $15. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.'
 
 export function dreamImageCreditBalanceLabel(credits: number): string {
   return `You have ${credits} ${credits === 1 ? 'credit' : 'credits'}.`

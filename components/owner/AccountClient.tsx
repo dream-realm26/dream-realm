@@ -3,9 +3,6 @@
 import { signOut } from 'next-auth/react'
 import { useState } from 'react'
 import type { Plan } from '@/lib/types'
-import { DreamImageCreditNote } from './DreamImageCreditNote'
-import { DreamImageCredits } from './DreamImageCredits'
-import { EphemeralDreamImage } from './EphemeralDreamImage'
 
 export function AccountClient({
   email,
@@ -15,10 +12,6 @@ export function AccountClient({
   testerAccessEndsAt,
   marketingOptIn,
   hasBillingAccount,
-  dreamImageCredits,
-  canBuyDreamImageCredits,
-  dreamImageCreditsOpen,
-  freeDreamImages,
 }: {
   email: string
   name: string
@@ -27,12 +20,7 @@ export function AccountClient({
   testerAccessEndsAt: string | null
   marketingOptIn: boolean
   hasBillingAccount: boolean
-  dreamImageCredits: number
-  canBuyDreamImageCredits: boolean
-  dreamImageCreditsOpen: boolean
-  freeDreamImages: boolean
 }) {
-  const [freeDream, setFreeDream] = useState('')
   const [profileName, setProfileName] = useState(name)
   const [editing, setEditing] = useState(false)
   const [changingPassword, setChangingPassword] = useState(false)
@@ -114,32 +102,6 @@ export function AccountClient({
           </button>
         ) : null}
       </div>
-
-      {canBuyDreamImageCredits ? (
-        <div className="account-section">
-          <h3>Dream Images</h3>
-          <DreamImageCreditNote credits={dreamImageCredits} plan={effectivePlan} />
-          <DreamImageCredits
-            credits={dreamImageCredits}
-            canBuy
-            creditsOpen={dreamImageCreditsOpen}
-            showBalance={false}
-          />
-          {freeDreamImages ? (
-            <>
-              <label htmlFor="free-dream-image">Dream</label>
-              <textarea id="free-dream-image" value={freeDream} onChange={(e) => setFreeDream(e.target.value)} />
-              <EphemeralDreamImage
-                dream={freeDream}
-                endpoint="/api/dream-image"
-                creditsOpen={dreamImageCreditsOpen}
-                showBuy={false}
-                initialCredits={dreamImageCredits}
-              />
-            </>
-          ) : null}
-        </div>
-      ) : null}
 
       <div className="account-section">
         <h3>Have a tester code?</h3>

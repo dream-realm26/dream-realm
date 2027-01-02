@@ -1,5 +1,7 @@
 import Link from 'next/link'
+import { cookies } from 'next/headers'
 import { DreamImageCredits } from '@/components/owner/DreamImageCredits'
+import { DreamImageStudio } from '@/components/owner/DreamImageStudio'
 import { MemberShell } from '@/components/owner/MemberShell'
 import { OwnerHeader } from '@/components/owner/OwnerHeader'
 import { OwnerFooter } from '@/components/owner/SiteChrome'
@@ -9,10 +11,11 @@ import {
   canBuyDreamImageCredits,
   dreamImageCreditBalanceLabel,
   dreamImageCreditsOpen,
+  savesDreamImages,
 } from '@/lib/dream-image-credits'
 import { pageMetadata } from '@/lib/page-metadata'
 import { getCurrentUser } from '@/lib/session'
-import { getDreamImageCredits } from '@/lib/store'
+import { getDreamImageCredits, getOneTimePassBySession, listDreamImages, listDreams } from '@/lib/store'
 
 export const metadata = pageMetadata(
   'Dream Images',
@@ -32,6 +35,19 @@ export default async function DreamImagesPage() {
   const creditsOpen = dreamImageCreditsOpen()
   const credits = user ? await getDreamImageCredits(user.id) : null
   const canBuy = Boolean(user && canBuyDreamImageCredits(user.effectivePlan))
+  const sessionId = (await cookies()).get('dream_realm_onetime')?.value
+  const oneTimePass = Boolean(sessionId && (await getOneTimePassBySession(sessionId)))
+  const savedDreams = user && savesDreamImages(user.effectivePlan) ? await listDreams(user.id) : []
+  const savedImages = user && savesDreamImages(user.effectivePlan) ? await listDreamImages(user.id) : []
+  const dreamChoices = savedDreams
+    .slice()
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+    .map((dream) => ({
+      id: dream.id,
+      title: dream.title,
+      createdAt: dream.createdAt,
+      imageDataUrl: savedImages.find((image) => image.dreamId === dream.id)?.imageDataUrl ?? null,
+    }))
 
   const body = (
     <article className="dream-images-doc">
@@ -103,6 +119,17 @@ export default async function DreamImagesPage() {
             {' '}to see your Dream Image credit balance.
           </p>
         )}
+      </section>
+
+      <section>
+        <h2>Create a Dream Image</h2>
+        <DreamImageStudio
+          signedIn={Boolean(user)}
+          savesImages={Boolean(user && savesDreamImages(user.effectivePlan))}
+          creditsOpen={creditsOpen}
+          dreams={dreamChoices}
+          oneTimePass={oneTimePass}
+        />
       </section>
 
       <section>

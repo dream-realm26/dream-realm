@@ -3,8 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { DreamImageCreditNote } from '@/components/owner/DreamImageCreditNote'
-import { DREAM_IMAGE_CREDITS_COMING_SOON, DREAM_IMAGE_PLANS_LINE, ONE_TIME_DREAM_IMAGE_ADDON } from '@/lib/dream-image-credits'
+import { DREAM_IMAGE_PLANS_LINE, ONE_TIME_DREAM_IMAGE_ADDON } from '@/lib/dream-image-credits'
 
 type BillingInterval = 'month' | 'year'
 
@@ -111,7 +110,6 @@ export function Page2Plans({ paymentsReady, creditsOpen }: { paymentsReady: bool
         <div className="plan">
           <h3>Seeker Access</h3>
           <p>Explore symbols, numbers, and biblical meanings to deepen your understanding.</p>
-          <DreamImageCreditNote plan="seeker" />
           <button disabled={planLocked || busy !== null} id="btn-seeker" onClick={() => goPaid('seeker')}>
             {yearly ? 'Yearly - $160' : 'Choose Seeker'}
           </button>

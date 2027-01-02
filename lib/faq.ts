@@ -89,7 +89,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
           '',
           'One-time report, $20: One Disciple-level mapping with similar passages, a prayer prompt and printing. It isn\'t saved to an account.',
           '',
-          'Dream Images (coming soon): a separate one-time add-on, not part of the Seeker or Disciple monthly or yearly subscription. Credit packs: 5 for $4, 12 for $8, 30 for $15. One credit makes one image. Credits do not expire, and packs never renew automatically. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.',
+          'Dream Images (coming soon): available to all members as credit packs: 5 for $4, 12 for $8, 30 for $15. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.',
         ].join('\n'),
         plans: [
           {

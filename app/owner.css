@@ -1966,6 +1966,36 @@
   color: var(--gold);
   margin-top: 0.9rem;
 }
+.dream-image-studio {
+  max-width: 36rem;
+  margin: 0.6rem auto 0;
+  text-align: center;
+}
+.dream-image-studio label {
+  display: block;
+  margin: 0.7rem 0 0.3rem;
+  color: var(--gold);
+}
+.dream-image-studio select,
+.dream-image-studio textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #111111;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+.dream-image-studio textarea { min-height: 7rem; }
+.dream-image-studio .gold-btn,
+.dream-image-studio .outline-btn { margin-top: 0.8rem; }
+.dream-image-studio img {
+  display: block;
+  max-width: 100%;
+  margin: 0.9rem auto 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
 @media (max-width: 760px) {
   .dream-image-pack-grid { grid-template-columns: 1fr; }
   .dream-images-doc h1 { font-size: 2rem; }

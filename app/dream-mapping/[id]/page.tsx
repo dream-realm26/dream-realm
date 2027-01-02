@@ -8,9 +8,7 @@ import { pageMetadata } from '@/lib/page-metadata'
 import type { RouteParams, SearchParamsInput } from '@/lib/page-props'
 import { pathWithQuery } from '@/lib/safe-next'
 import { DREAM_MAPPING_LIST_PATH, dreamMappingPath } from '@/lib/site-copy'
-import { dreamImageCreditsOpen } from '@/lib/dream-image-credits'
-import { isDreamImagesEnabled } from '@/lib/dream-images'
-import { getDream, getDreamImageCredits, listDreamImages } from '@/lib/store'
+import { getDream } from '@/lib/store'
 import { audienceFromPlan } from '@/lib/features'
 import type { DiscipleResult } from '@/lib/types'
 
@@ -30,11 +28,6 @@ export default async function DreamMappingDetailPage({
   const dream = await getDream(user.id, id)
   if (!dream) notFound()
 
-  const images = await listDreamImages(user.id, dream.id)
-  const creditsLeft = await getDreamImageCredits(user.id)
-  const dreamImagesEnabled = isDreamImagesEnabled()
-  const creditsOpen = dreamImageCreditsOpen()
-
   return (
     <MemberShell active={DREAM_MAPPING_LIST_PATH}>
       <p className="result-empty-actions">
@@ -45,10 +38,6 @@ export default async function DreamMappingDetailPage({
           dream={dream}
           audience={audienceFromPlan(user.effectivePlan)}
           accountName={user.name}
-          creditsLeft={creditsLeft}
-          dreamImagesEnabled={dreamImagesEnabled}
-          creditsOpen={creditsOpen}
-          existingImage={images[0]?.imageDataUrl ?? null}
         />
       ) : (
         <DiscipleResultView
@@ -57,10 +46,6 @@ export default async function DreamMappingDetailPage({
           createdAt={dream.createdAt}
           dreamDate={dream.dreamDate}
           dreamId={dream.id}
-          imagesLeft={creditsLeft}
-          dreamImagesEnabled={dreamImagesEnabled}
-          creditsOpen={creditsOpen}
-          existingImage={images[0]?.imageDataUrl ?? null}
           unfoldNote={dream.unfoldNote ?? ''}
           audience={audienceFromPlan(user.effectivePlan)}
           accountName={user.name}

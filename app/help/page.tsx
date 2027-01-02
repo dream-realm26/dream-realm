@@ -222,8 +222,7 @@ export default function HelpPage() {
           <ul>
             <li>Open a saved mapping, change its dream date, or search titles, dream text, dates, and symbols.</li>
             <li>On a mapping, Seeker and Disciple members can save “What came of this dream?”</li>
-            <li>A Seeker mapping shows the Dream Image block. Dream Images are a separate one-time add-on, not included in the Seeker subscription. Packs: 5 for $4, 12 for $8, 30 for $15. Seeker images are saved with your dreams. See Dream Image pricing on the Dream Images page.</li>
-            <li>Disciple mappings also offer private sharing and Download PDF. Dream Images (coming soon): a separate one-time add-on, not part of the Seeker or Disciple monthly or yearly subscription. Credit packs: 5 for $4, 12 for $8, 30 for $15. One credit makes one image. Credits do not expire, and packs never renew automatically. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.</li>
+            <li>Disciple mappings also offer private sharing and Download PDF. Dream Images (coming soon): available to all members as credit packs: 5 for $4, 12 for $8, 30 for $15. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.</li>
           </ul>
         </AreaSection>
 
@@ -299,7 +298,7 @@ export default function HelpPage() {
           <ul>
             <li>Start a free mapping, or choose Seeker, Disciple, or the one-time report.</li>
             <li>Yearly billing is shown as 2 months free. Seeker is $16 a month or $160 a year. Disciple is $29 a month or $290 a year.</li>
-            <li>Dream Images (coming soon): a separate one-time add-on, not part of the Seeker or Disciple monthly or yearly subscription. Credit packs: 5 for $4, 12 for $8, 30 for $15. One credit makes one image. Credits do not expire, and packs never renew automatically. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.</li>
+            <li>Dream Images (coming soon): available to all members as credit packs: 5 for $4, 12 for $8, 30 for $15. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.</li>
           </ul>
         </AreaSection>
 

@@ -21,11 +21,20 @@ assert(
   'Quota line must be replaced with the coming-soon message',
 )
 
+const studio = readFileSync(new URL('../components/owner/DreamImageStudio.tsx', import.meta.url), 'utf8')
+assert(studio.includes('DREAM_IMAGES_COMING_SOON_BUTTON'), 'Dream Images page must use the Coming soon button label')
+assert(studio.includes('dream-image-coming-soon'), 'Dream Images page must style the disabled Coming soon button')
+assert(studio.includes('aria-disabled="true"'), 'Coming soon button must be aria-disabled')
+assert(studio.includes('if (!creditsOpen || !canUse) return'), 'Coming soon button must not start image creation')
+assert(studio.includes('/api/dream-image'), 'Signed-in image creation must reuse the existing API')
+assert(studio.includes('/api/one-time/dream-image'), 'One-time image creation must reuse the existing API')
+
 const views = readFileSync(new URL('../components/owner/ResultViews.tsx', import.meta.url), 'utf8')
-assert(views.includes('DREAM_IMAGES_COMING_SOON_BUTTON'), 'Result view must use the Coming soon button label')
-assert(views.includes('dream-image-coming-soon'), 'Result view must style the disabled Coming soon button')
-assert(views.includes('aria-disabled="true"'), 'Coming soon button must be aria-disabled')
-assert(views.includes('if (!dreamImagesEnabled || !dreamId) return'), 'Coming soon button must not start image creation')
+assert(!views.includes('Create Dream Image'), 'Mapping results must not include the Dream Image generator')
+assert(!views.includes('dream-image-box'), 'Mapping results must not include the Dream Image block')
+
+const account = readFileSync(new URL('../components/owner/AccountClient.tsx', import.meta.url), 'utf8')
+assert(!account.includes('Dream Image'), 'Account must not include Dream Image controls')
 
 const route = readFileSync(new URL('../app/api/dream-image/route.ts', import.meta.url), 'utf8')
 assert(route.includes('isDreamImagesEnabled()'), 'Dream image API must check the on/off switch')

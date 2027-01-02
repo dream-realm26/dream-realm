@@ -19,7 +19,7 @@ assert(dreamImageCreditsOpen() === false, 'Credit packs must stay closed while D
 assert(DREAM_IMAGE_PACKS.map((pack) => `${pack.credits}:${pack.amountCents}`).join(',') === '5:400,12:800,30:1500', 'Pack prices changed')
 assert(
   DREAM_IMAGE_PLANS_LINE ===
-    'Dream Images (coming soon): a separate one-time add-on, not part of the Seeker or Disciple monthly or yearly subscription. Credit packs: 5 for $4, 12 for $8, 30 for $15. One credit makes one image. Credits do not expire, and packs never renew automatically. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.',
+    'Dream Images (coming soon): available to all members as credit packs: 5 for $4, 12 for $8, 30 for $15. Seeker and Disciple images are saved with your dreams. Free and one-time images are emailed to you and not stored.',
   'Plans line does not match the approved copy',
 )
 assert(canBuyDreamImageCredits('seeker') && canBuyDreamImageCredits('disciple') && canBuyDreamImageCredits('none'), 'Signed-in members should buy credits')
