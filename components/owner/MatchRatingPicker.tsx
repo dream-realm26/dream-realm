@@ -15,7 +15,7 @@ export function MatchRatingPicker({
     <fieldset className="match-rating-picker">
       <legend>How closely did the Dream Mapping match what happened?</legend>
       <p className="match-rating-help">This helps others see how the study tool compares with what unfolded.</p>
-      <div className="match-rating-pills" role="radiogroup" aria-label="How closely did the Dream Mapping match what happened?">
+      <div className="match-rating-pills" role="radiogroup" aria-required="true" aria-label="How closely did the Dream Mapping match what happened?">
         {MATCH_RATING_OPTIONS.map((option) => (
           <button
             key={option.value}

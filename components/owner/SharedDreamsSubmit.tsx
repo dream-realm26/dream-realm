@@ -94,6 +94,8 @@ export function SharedDreamsSubmit({
         className="unfold-textarea"
         value={whatHappened}
         maxLength={WHAT_HAPPENED_MAX}
+        required
+        aria-required="true"
         onChange={(e) => setWhatHappened(e.target.value)}
       />
       <MatchRatingPicker name="shared-match" value={matchRating} onChange={setMatchRating} />

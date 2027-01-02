@@ -225,6 +225,8 @@ export function UnfoldedStory({
             className="unfold-textarea"
             value={whatHappened}
             maxLength={4000}
+            required
+            aria-required="true"
             onChange={(e) => setWhatHappened(e.target.value)}
           />
           <p className="footer-note">
