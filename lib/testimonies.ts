@@ -72,6 +72,18 @@ export function isTestimonyStatus(value: unknown): value is TestimonyStatus {
   )
 }
 
+export function memberTestimonyStatusLabel(status: TestimonyStatus): string {
+  if (status === 'pending') return 'Waiting for review'
+  if (status === 'approved') return 'Published'
+  if (status === 'unpublished') return 'Unpublished by owner'
+  if (status === 'withdrawn') return 'Withdrawn'
+  return 'Not approved'
+}
+
+export function canMemberUnpublish(status: TestimonyStatus): boolean {
+  return status === 'pending' || status === 'approved'
+}
+
 /** Public label only. Never returns an email or a full account name. */
 export function publicDisplayName(choice: DisplayNameChoice, accountName: string): string | null {
   if (choice === 'anonymous') return 'Anonymous'

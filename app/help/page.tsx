@@ -56,7 +56,7 @@ const FAQ = [
   {
     question: 'How does a Dream Mapping become a Shared Dream?',
     answer:
-      'A Seeker or Disciple member can offer a saved mapping from the Shared Dreams page, or from the mapping after “What came of this dream?” is saved. The dream stays private until it is reviewed and approved. It can be withdrawn from the mapping page.',
+      'A Seeker or Disciple member can offer a saved mapping from the Shared Dreams page, or from the mapping after “What came of this dream?” is saved. The dream stays private until it is reviewed and approved. It can be withdrawn from the Shared Dreams page.',
   },
   {
     question: 'What does No biblical reference mean?',
@@ -284,6 +284,7 @@ export default function HelpPage() {
           <ul>
             <li>View approved shared dreams. They are personal experiences, not predictions and not advice.</li>
             <li>Offer a saved dream, choose a display name, and give consent. Nothing appears until it is reviewed.</li>
+            <li>Withdraw a dream you shared from Your shared dreams on this page. It stays saved in your account.</li>
           </ul>
         </AreaSection>
 
@@ -421,8 +422,8 @@ export default function HelpPage() {
           </p>
           <p>
             The shared dream stays pending until it is reviewed. If it is approved, it appears
-            on Shared Dreams with the chosen display name. It can be withdrawn from the mapping
-            page, which removes it from public view. Disciple members can also create a private
+            on Shared Dreams with the chosen display name. It can be withdrawn from the Shared
+            Dreams page, which removes it from public view. Disciple members can also create a private
             share link for one mapping. That private link is separate from Shared Dreams.
           </p>
         </section>

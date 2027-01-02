@@ -94,7 +94,7 @@ export default function PrivacyPage() {
         dream includes the dream text, a short excerpt of the mapping, any follow-up note the member
         chose to include, the dates, and the display name the
         member chose: a first name, initials, or Anonymous. Shared Dreams do not show email
-        addresses. A member can withdraw a shared dream from the mapping page, which removes it from
+        addresses. A member can withdraw a shared dream from the Shared Dreams page, which removes it from
         public view.
       </p>
 

@@ -95,29 +95,6 @@ export function UnfoldedStory({
     }
   }
 
-  async function withdraw() {
-    setBusy(true)
-    setMessage('')
-    try {
-      const res = await fetch('/api/testimonies', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dreamId }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        setMessage(data.error || 'This public share could not be withdrawn.')
-        return
-      }
-      setTestimony(null)
-      setMessage('Withdrawn. This story is no longer in public view.')
-    } catch {
-      setMessage('This public share could not be withdrawn.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
   async function ensureShareUrl(): Promise<string | null> {
     const res = await fetch('/api/share', {
       method: 'POST',
@@ -188,9 +165,6 @@ export function UnfoldedStory({
                 <p className="calm-notice" role="status">
                   {testimony.status === 'approved' ? 'Published' : 'Pending review'} as {testimony.displayName}.
                 </p>
-                <button type="button" className="outline-btn" onClick={() => void withdraw()} disabled={busy}>
-                  Withdraw
-                </button>
               </div>
             ) : (
               <button

@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { canUseFeature, featureUpsell } from '@/lib/features'
 import { RESULT_NOUN } from '@/lib/site-copy'
@@ -26,6 +27,7 @@ export function SharedDreamsSubmit({
   const [consent, setConsent] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const router = useRouter()
 
   const firstName = accountName.trim().split(/\s+/).filter(Boolean)[0] ?? ''
   const initials = useMemo(
@@ -66,6 +68,7 @@ export function SharedDreamsSubmit({
       setWhatHappened('')
       setMatchRating(null)
       setMessage('Saved as pending. It stays private until it is reviewed.')
+      router.refresh()
     } catch {
       setMessage('This shared dream could not be submitted.')
     } finally {
