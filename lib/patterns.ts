@@ -1,4 +1,4 @@
-import { SYMBOL_GROUP_PRIORITY, SYMBOL_SYNONYM_GROUPS, synonymKey } from './symbol-synonyms'
+import { SYMBOL_GROUP_PRIORITY, SYMBOL_SYNONYM_GROUPS, synonymKey, type SymbolSynonymGroup } from './symbol-synonyms'
 import type { DiscipleResult, DreamRecord, SeekerResult } from './types'
 
 export type PatternTrend = 'rising' | 'easing' | 'steady' | 'new'
@@ -67,21 +67,41 @@ const STOP_WORDS = new Set([
   'imagery',
 ])
 
-const GROUP_DISPLAY = new Map(SYMBOL_SYNONYM_GROUPS.map((group) => [synonymKey(group.canonical), group.canonical]))
-const GROUP_PRIORITY = SYMBOL_GROUP_PRIORITY.map(synonymKey)
-
+const GROUP_DISPLAY = new Map<string, string>()
+const GROUP_PRIORITY: string[] = []
 const SYNONYM_OF = new Map<string, string>()
 const PHRASE_SYNONYMS: { phrase: string; canonical: string }[] = []
-for (const group of SYMBOL_SYNONYM_GROUPS) {
-  const canonical = synonymKey(group.canonical)
-  SYNONYM_OF.set(canonical, canonical)
-  for (const word of group.variants) {
-    const normalized = word.trim().toLowerCase()
-    if (!normalized) continue
-    if (normalized.includes(' ')) PHRASE_SYNONYMS.push({ phrase: normalized, canonical })
-    else SYNONYM_OF.set(normalized, canonical)
+let ACTIVE_GROUPS: SymbolSynonymGroup[] = SYMBOL_SYNONYM_GROUPS
+
+export function applySynonymGroups(groups: SymbolSynonymGroup[], priority: string[] = groups.map((group) => group.canonical)) {
+  ACTIVE_GROUPS = groups
+  GROUP_DISPLAY.clear()
+  SYNONYM_OF.clear()
+  PHRASE_SYNONYMS.length = 0
+  GROUP_PRIORITY.length = 0
+  for (const group of groups) {
+    const canonical = synonymKey(group.canonical)
+    if (!canonical) continue
+    GROUP_DISPLAY.set(canonical, group.canonical)
+    SYNONYM_OF.set(canonical, canonical)
+    for (const word of group.variants) {
+      const normalized = word.trim().toLowerCase()
+      if (!normalized) continue
+      if (normalized.includes(' ')) PHRASE_SYNONYMS.push({ phrase: normalized, canonical })
+      else SYNONYM_OF.set(normalized, canonical)
+    }
+  }
+  for (const item of priority) {
+    const key = synonymKey(item)
+    if (key) GROUP_PRIORITY.push(key)
   }
 }
+
+export function currentSynonymGroups(): SymbolSynonymGroup[] {
+  return ACTIVE_GROUPS
+}
+
+applySynonymGroups(SYMBOL_SYNONYM_GROUPS, SYMBOL_GROUP_PRIORITY)
 
 export function normalizeSymbolName(name: string): string {
   return canonicalSymbolKey(name)

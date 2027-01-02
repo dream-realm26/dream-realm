@@ -533,6 +533,8 @@ function withCanonicalSymbols(dream: DreamRecord): DreamRecord {
 }
 
 export async function saveDream(dream: DreamRecord): Promise<DreamRecord> {
+  const { ensureSynonymMapLoaded } = await import('./synonym-map')
+  await ensureSynonymMapLoaded()
   const stored = withCanonicalSymbols(dream)
   if (!hasDatabase()) {
     memory().dreams.unshift(stored)
@@ -547,6 +549,8 @@ export async function saveDream(dream: DreamRecord): Promise<DreamRecord> {
 }
 
 export async function listDreams(userId: string): Promise<DreamRecord[]> {
+  const { ensureSynonymMapLoaded } = await import('./synonym-map')
+  await ensureSynonymMapLoaded()
   if (!hasDatabase()) {
     return sortDreamsByDate(memory().dreams.filter((d) => d.userId === userId).map(withCanonicalSymbols))
   }
@@ -579,6 +583,8 @@ export async function deleteDream(userId: string, id: string): Promise<boolean> 
 }
 
 export async function getDream(userId: string, id: string): Promise<DreamRecord | null> {
+  const { ensureSynonymMapLoaded } = await import('./synonym-map')
+  await ensureSynonymMapLoaded()
   if (!hasDatabase()) {
     const found = memory().dreams.find((d) => d.userId === userId && d.id === id)
     return found ? withCanonicalSymbols(found) : null

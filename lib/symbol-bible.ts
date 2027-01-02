@@ -1,5 +1,5 @@
 import { canonicalSymbolName } from './patterns'
-import { SYMBOL_SYNONYM_GROUPS } from './symbol-synonyms'
+import { currentSynonymGroups } from './patterns'
 import { kjvVerseByReference, kjvVerses, type KjvVerse } from './kjv-corpus'
 
 export type BiblicalLink = {
@@ -42,6 +42,7 @@ const PREFERRED_REFERENCES: Record<string, string> = {
   infant: 'Luke 18:15',
   child: 'Isaiah 9:6',
   light: 'Genesis 1:3',
+  lamp: 'Genesis 15:17',
   sword: 'Genesis 3:24',
   mountain: 'Genesis 8:4',
   sea: 'Genesis 1:10',
@@ -52,19 +53,30 @@ const PREFERRED_REFERENCES: Record<string, string> = {
   book: 'Exodus 17:14',
   horse: 'Genesis 47:17',
   bird: 'Genesis 7:14',
+  dove: 'Genesis 8:8',
   tree: 'Genesis 1:11',
   stone: 'Genesis 28:18',
   bread: 'Genesis 3:19',
   wine: 'Genesis 9:21',
+  cup: 'Genesis 40:11',
   bride: 'Isaiah 62:5',
+  wife: 'Genesis 2:24',
   bridegroom: 'Psalm 19:5',
+  husband: 'Genesis 3:6',
   angel: 'Genesis 16:7',
   answer: 'Genesis 41:16',
 }
 
-const VARIANTS_BY_CANONICAL = new Map(
-  SYMBOL_SYNONYM_GROUPS.map((group) => [group.canonical.toLowerCase(), group.variants.map((item) => item.toLowerCase())]),
-)
+function variantsByCanonical(): Map<string, string[]> {
+  return new Map(
+    currentSynonymGroups().map((group) => [group.canonical.toLowerCase(), group.variants.map((item) => item.toLowerCase())]),
+  )
+}
+
+export function clearBiblicalCaches() {
+  linkCache.clear()
+  versesCache.clear()
+}
 
 const linkCache = new Map<string, BiblicalLink | null>()
 const versesCache = new Map<string, BiblicalVerseList>()
@@ -125,7 +137,7 @@ function searchTerms(canonical: string): string[] {
     for (const form of inflections(trimmed)) terms.add(form)
   }
   add(key)
-  for (const variant of VARIANTS_BY_CANONICAL.get(key) ?? []) add(variant)
+  for (const variant of variantsByCanonical().get(key) ?? []) add(variant)
   return Array.from(terms).sort((a, b) => b.length - a.length || a.localeCompare(b))
 }
 

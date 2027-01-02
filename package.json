@@ -26,6 +26,7 @@
     "test:features": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-member-features.ts",
     "test:dream-images": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-dream-images-flag.ts",
     "test:pattern-bible": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-pattern-bible.ts",
+    "test:synonyms": "node --experimental-strip-types --import ./scripts/register-ts-resolve.mjs scripts/test-synonym-map.ts",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit"
   },

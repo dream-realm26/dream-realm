@@ -26,6 +26,8 @@ export default async function AccountPage({
           <Link href="/owner/testimonies">Shared Dreams review</Link>
           {' · '}
           <Link href="/owner/marketing-export">Marketing opt-in export</Link>
+          {' · '}
+          <Link href="/owner/symbol-synonyms">Symbol synonym map</Link>
         </p>
       ) : null}
       <AccountClient

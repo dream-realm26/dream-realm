@@ -24,6 +24,7 @@ import {
 } from '@/lib/limits'
 import { clientIp, hashSubject, idempotencyKey, readJsonBody } from '@/lib/request'
 import { getCurrentUser } from '@/lib/session'
+import { ensureSynonymMapLoaded } from '@/lib/synonym-map'
 import {
   claimOneTimePass,
   countDreamsThisMonth,
@@ -52,6 +53,7 @@ function jsonError(error: string, status: number, extra?: Record<string, unknown
 }
 
 export async function POST(req: Request) {
+  await ensureSynonymMapLoaded()
   const parsed = await readJsonBody<InterpretBody>(req)
   if (!parsed.ok) return parsed.response
 

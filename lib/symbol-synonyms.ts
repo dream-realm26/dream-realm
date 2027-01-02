@@ -20,6 +20,20 @@ export type SymbolSynonymGroup = {
   variants: string[]
 }
 
+export type SynonymMapDocument = {
+  groups: SymbolSynonymGroup[]
+  priority: string[]
+}
+
+export type SynonymHistoryEntry = {
+  id: string
+  summary: string
+  createdAt: string
+  createdBy: string
+  groups: SymbolSynonymGroup[]
+  priority: string[]
+}
+
 export const SYMBOL_SYNONYM_GROUPS: SymbolSynonymGroup[] = [
   { canonical: 'Vehicle', variants: ['vehicle', 'car', 'chariot', 'automobile', 'carriage', 'wagon', 'cart', 'truck'] },
   { canonical: 'Garment', variants: ['garment', 'garments', 'clothing', 'suit', 'robe', 'clothes', 'apparel', 'attire', 'business-like garments'] },
@@ -49,7 +63,8 @@ export const SYMBOL_SYNONYM_GROUPS: SymbolSynonymGroup[] = [
   { canonical: 'Serpent', variants: ['serpent', 'snake'] },
   { canonical: 'Infant', variants: ['infant', 'baby'] },
   { canonical: 'Child', variants: ['child', 'kid'] },
-  { canonical: 'Light', variants: ['light', 'lamp'] },
+  { canonical: 'Light', variants: ['light'] },
+  { canonical: 'Lamp', variants: ['lamp', 'lamps'] },
   { canonical: 'Sword', variants: ['sword', 'blade'] },
   { canonical: 'Mountain', variants: ['mountain', 'hill'] },
   { canonical: 'Sea', variants: ['sea', 'ocean'] },
@@ -59,13 +74,17 @@ export const SYMBOL_SYNONYM_GROUPS: SymbolSynonymGroup[] = [
   { canonical: 'Key', variants: ['key', 'keys'] },
   { canonical: 'Book', variants: ['book', 'scroll'] },
   { canonical: 'Horse', variants: ['horse', 'steed'] },
-  { canonical: 'Bird', variants: ['bird', 'dove'] },
+  { canonical: 'Bird', variants: ['bird', 'birds'] },
+  { canonical: 'Dove', variants: ['dove', 'doves'] },
   { canonical: 'Tree', variants: ['tree', 'trees'] },
   { canonical: 'Stone', variants: ['stone', 'rock'] },
   { canonical: 'Bread', variants: ['bread', 'loaf'] },
-  { canonical: 'Wine', variants: ['wine', 'cup'] },
-  { canonical: 'Bride', variants: ['bride', 'wife'] },
-  { canonical: 'Bridegroom', variants: ['bridegroom', 'husband'] },
+  { canonical: 'Wine', variants: ['wine'] },
+  { canonical: 'Cup', variants: ['cup', 'cups'] },
+  { canonical: 'Bride', variants: ['bride'] },
+  { canonical: 'Wife', variants: ['wife', 'wives'] },
+  { canonical: 'Bridegroom', variants: ['bridegroom'] },
+  { canonical: 'Husband', variants: ['husband', 'husbands'] },
   { canonical: 'Angel', variants: ['angel', 'messenger'] },
 ]
 
@@ -98,14 +117,17 @@ export const SYMBOL_GROUP_PRIORITY: string[] = [
   'River',
   'Sea',
   'Light',
+  'Lamp',
   'Fire',
   'Serpent',
   'Horse',
   'Bird',
+  'Dove',
   'Tree',
   'Stone',
   'Bread',
   'Wine',
+  'Cup',
   'Crown',
   'Key',
   'Book',
@@ -114,7 +136,9 @@ export const SYMBOL_GROUP_PRIORITY: string[] = [
   'Infant',
   'Child',
   'Bride',
+  'Wife',
   'Bridegroom',
+  'Husband',
   'Angel',
   'Answer',
 ]

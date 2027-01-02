@@ -8,7 +8,8 @@ import { formatDay } from '@/lib/format'
 import { useLocalToday } from '@/lib/use-local-today'
 import { canUseFeature, featureUpsell } from '@/lib/features'
 import { mappingSearchEmptyMessage, searchDreamMappings } from '@/lib/mapping-search'
-import { buildPatternInsights, dreamHasSymbol, type SymbolPattern } from '@/lib/patterns'
+import { applySynonymGroups, buildPatternInsights, dreamHasSymbol, type SymbolPattern } from '@/lib/patterns'
+import type { SymbolSynonymGroup } from '@/lib/symbol-synonyms'
 import { interpretationPath } from '@/lib/tester'
 import type { DreamRecord } from '@/lib/types'
 
@@ -39,12 +40,17 @@ export function ReadingsClient({
   dreams: initialDreams,
   biblicalLinks,
   initialTab = 'readings',
+  synonymGroups,
+  synonymPriority,
 }: {
   plan: 'seeker' | 'disciple'
   dreams: DreamRecord[]
   biblicalLinks: Record<string, BiblicalLink>
   initialTab?: Tab
+  synonymGroups: SymbolSynonymGroup[]
+  synonymPriority: string[]
 }) {
+  applySynonymGroups(synonymGroups, synonymPriority)
   const today = useLocalToday()
   const [tab, setTab] = useState<Tab>(initialTab)
   const [dreams, setDreams] = useState(initialDreams)
